@@ -120,6 +120,13 @@ function parseAmount(
   return { amount: min === max ? min : { min, max }, rest: rest.trim() };
 }
 
+// A loop, because the regular expression /[,;:]+$/ takes quadratic time.
+function trimPunctuation(text: string): string {
+  let end = text.length;
+  while (end > 0 && ',;:'.includes(text.charAt(end - 1))) end--;
+  return text.slice(0, end);
+}
+
 // Find the unit at the start, as in 'ounces each', or at the end, as in '14-ounce can'.
 function parseUnit(text: string): { unit?: Unit; rest: string } {
   const tokens = text.split(' ');
@@ -130,7 +137,7 @@ function parseUnit(text: string): { unit?: Unit; rest: string } {
     [-1, undefined],
   ] as const) {
     const name = tokens.slice(start, end).join(' ');
-    const unit = findUnit(name.replace(/[,;:]+$/, ''));
+    const unit = findUnit(trimPunctuation(name));
     if (unit) {
       const others = start === 0 ? tokens.slice(end) : tokens.slice(0, start);
       return { unit, rest: others.join(' ') };
