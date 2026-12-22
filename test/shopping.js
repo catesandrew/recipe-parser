@@ -200,8 +200,24 @@ describe('merging', function() {
     ['sliced almonds', 'almonds'], ['shredded fresh mozzarella', 'mozzarella'], ['shredded wheat', 'wheat'], ['diced green chiles', 'green chiles'],
     ['finely ground cornmeal', 'ground cornmeal'], ['cooked rice', 'rice'], ['smoked paprika', 'paprika'],
     ['milk (whole)', 'milk (skim)'], ['milk (whole)', 'milk'], ['milk (2%)', 'milk'], ['milk, whole', 'milk, skim'],
-    ['chicken broth (low-sodium)', 'chicken broth'], ['peanuts (salted)', 'peanuts (unsalted)']
-  ].forEach(function(pair) {
+    ['chicken broth (low-sodium)', 'chicken broth'], ['peanuts (salted)', 'peanuts (unsalted)'],
+    ['boiling onions', 'onions'], ['pearl onions', 'onions'], ['green onions', 'onions'],
+    ['cubed steak', 'steak'], ['chopped liver', 'liver'], ['chopped steak', 'steak'], ['chopped beef', 'beef'],
+    ['boiling potatoes', 'potatoes'], ['boiling bacon', 'bacon'], ['boiling chicken', 'chicken'],
+    ['boiling fowl', 'fowl'], ['boiling sausage', 'sausage'], ['beaten rice', 'rice'],
+    ['crushed wheat', 'wheat'], ['minced chicken', 'chicken'], ['minced turkey', 'turkey'],
+    ['minced veal', 'veal'], ['minced clams', 'clams'], ['large lima beans', 'lima beans'],
+    ['small red beans', 'red beans'], ['small white beans', 'white beans'], ['medium firm tofu', 'firm tofu'],
+    ['ripe plantains', 'plantains'], ['cream cheese', 'cream'], ['ice cream', 'cream'],
+    ['sweet potatoes', 'potatoes'], ['hot dogs', 'dogs'], ['pie crust', 'pie']
+  ].concat([
+    'spaghetti', 'penne', 'tagliatelle', 'pappardelle', 'fettuccine', 'linguine', 'gnocchi', 'lasagne',
+    'lasagna sheets', 'angel hair', 'bucatini', 'cannelloni', 'capellini', 'cavatelli', 'fettucine', 'fusilli',
+    'linguini', 'macaroni', 'manicotti', 'orecchiette', 'ramen', 'rice noodles', 'rigatoni', 'soba',
+    'tagliolini', 'tortelloni', 'udon', 'vermicelli', 'ziti'
+  ].flatMap(function(shape) {
+    return [['fresh ' + shape, shape], ['fresh ' + shape, 'dried ' + shape], ['dried ' + shape, shape]];
+  })).forEach(function(pair) {
     it('should not merge ' + pair[0] + ' and ' + pair[1], function() {
       ['ci', 'se'].forEach(function(site) {
         var recipes = pair.map(function(name, i) {
@@ -238,6 +254,11 @@ describe('merging', function() {
     var items = itemsOf(build([[{ quantity: '2', description: 'tomatoes', direction: 'diced' }]]));
 
     expect([items[0].name, items[0].notes]).toStrictEqual(['tomatoes', ['diced']]);
+  });
+
+  it('should not take cubes of steak for cubed steak', function() {
+    expect(itemsFor(['1 pound steak, cubed', '1 pound steak']).map(function(item) { return [item.name, item.amounts]; }))
+      .toStrictEqual([['steak', [{ amount: 2, unit: 'lb' }]]]);
   });
 
   it('should put back a word that the Serious Eats parser moved', function() {
