@@ -46,7 +46,8 @@
     "scrub-recipe": "dist/cli/launch.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=24"
@@ -61,6 +62,7 @@
     "smoke:pack": "node scripts/smoke-pack.mjs",
     "check:goldens": "sh scripts/check-goldens.sh",
     "check:package": "publint --strict && attw --pack .",
+    "release:check": "sh scripts/release-check.sh",
     "precoverage": "npm run build",
     "coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
