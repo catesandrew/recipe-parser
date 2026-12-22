@@ -14,7 +14,6 @@ import type {
 } from '../model/pieces';
 import { compact, zip } from '../util/collections';
 import { trimMultipleWhiteSpace } from '../util/text';
-import { HookBus } from './hooks';
 import { measurements, uncountableWords } from './measurements';
 import { altMeasurementTerms } from './units';
 
@@ -83,29 +82,11 @@ interface ParserAttributes {
   dataFile: string;
 }
 
-abstract class BaseRecipeParser extends HookBus {
+abstract class BaseRecipeParser {
   // Words to cut from the front of a description.
   protected _words: string[] = [];
 
   private readonly attributes: Partial<ParserAttributes> = {};
-
-  constructor() {
-    super();
-    this.initialize();
-  }
-
-  // INTERIM: lets the JavaScript parsers keep the shape they had as Backbone
-  // models. Delete it, and `initialize`, when they become classes.
-  static extend<Members extends object>(
-    this: new () => BaseRecipeParser,
-    members: Members,
-  ): new () => BaseRecipeParser & Members {
-    const Parser = class extends this {};
-    Object.assign(Parser.prototype, members);
-    return Parser as new () => BaseRecipeParser & Members;
-  }
-
-  initialize(): void {}
 
   get<Name extends keyof ParserAttributes>(
     name: Name,
@@ -121,39 +102,27 @@ abstract class BaseRecipeParser extends HookBus {
     return this;
   }
 
-  // Template methods. A site parser overrides them to correct what the general
+  // Template methods. A site parser implements them to correct what the general
   // rules get wrong. Returning undefined keeps the pieces as they are.
 
-  protected stripParentheses(
+  protected abstract stripParentheses(
     parentheses: string,
     description: string,
-  ): StrippedParentheses | undefined {
-    return this.runHook(
-      'description:strip-parentheses',
-      parentheses,
-      description,
-    );
-  }
+  ): StrippedParentheses | undefined;
 
   // Unlike the others, this one must return a value.
-  protected adjustAndSplit(
+  protected abstract adjustAndSplit(
     descriptions: string[],
-  ): SplitDescriptions | undefined {
-    return this.runHook('description:split-on-and', descriptions);
-  }
+  ): SplitDescriptions | undefined;
 
   // `parentheses` is null when the split text is not from parentheses.
-  protected adjustOrSplit(
+  protected abstract adjustOrSplit(
     descriptions: string[],
     parentheses: string | null,
-  ): SplitDescriptions | undefined {
-    return this.runHook('description:split-on-or', descriptions, parentheses);
-  }
+  ): SplitDescriptions | undefined;
 
   // A changed measurement is passed back by mutating `pieces.measurementObjs`.
-  protected adjustPieces(pieces: Adjustable): Adjusted | undefined {
-    return this.runHook('adjust:qty-desc-direc', pieces);
-  }
+  protected abstract adjustPieces(pieces: Adjustable): Adjusted | undefined;
 
   splitComma(text: string): string[] {
     return this.splitOnRegex(commaSplitterRe, text);
