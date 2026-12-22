@@ -217,19 +217,48 @@ describe('normalizeQuantity', function() {
     var random = createRandom(2),
         pieces = ['1', '2', '0', '10', '/', '-', '\u2013', ' ', ' ', '.', ',', '(', ')', '%', '"', '\u00bd',
           '\u215b', '\u2044', 'a', 'half', 'one', 'and', 'to', 'or', 'x', 'cup', 'oz', 'fl oz', 'T', 'inch',
-          'large', 'about', 'pinch', 'to taste', '\n', '\u0000', '\ud83c', '\ud83c\udf4b', '$&', '\\', '9'.repeat(400)],
-        check = function(text) {
-          var result = quantity.normalizeQuantity(text),
-              amount = result.amount;
+          'large', 'about', 'pinch', 'to taste', '\n', '\u0000', '\ud83c', '\ud83c\udf4b', '$&', '\\', '9'.repeat(400), 'lb', 'minus',
+          'plus', ' 4 oz', 'quarter', 'e3', '14-ounce'],
+        checkShape = function(result) {
+          var amount = result.amount,
+              message = JSON.stringify(result);
 
-          expect(result.text).toBe(text);
-          if (amount !== undefined) {
-            var bounds = typeof amount === 'number' ? [amount, amount] : [amount.min, amount.max];
-            expect(bounds.every(Number.isFinite), JSON.stringify(text)).toBe(true);
-            expect(bounds[0], JSON.stringify(text)).toBeLessThanOrEqual(bounds[1]);
+          expect(['amount', 'unit', 'kind', 'note', 'uncertain', 'text'], message)
+            .toEqual(expect.arrayContaining(Object.keys(result)));
+          expect(typeof result.text, message).toBe('string');
+          expect(result.kind, message).toBe(result.unit && units.kindOf(result.unit));
+          if ('unit' in result) { expect(units.findUnit(result.unit), message).toBe(result.unit); }
+          if ('note' in result) { expect(result.note, message).toMatch(/./); }
+          if ('uncertain' in result) {
+            expect([result.uncertain, amount, result.unit], message).toStrictEqual([true, undefined, undefined]);
           }
-          quantity.normalizeIngredient({ quantity: text, measurement: text, description: text });
-          units.convertQuantity(1, text, 'g', text);
+          if ('amount' in result) {
+            var bounds = typeof amount === 'number' ? [amount, amount] : [amount.min, amount.max];
+            expect(bounds.every(Number.isFinite), message).toBe(true);
+            expect(bounds[0], message).toBeLessThanOrEqual(bounds[1]);
+          }
+        },
+        check = function(text) {
+          var result = quantity.normalizeQuantity(text);
+          expect(result.text).toBe(text);
+          checkShape(result);
+
+          [
+            { quantity: text, measurement: text, description: text },
+            { quantity: '1', description: text },
+            { quantity: '1', measurement: 'cup', description: text },
+            { quantity: '1', description: 'lb', alt: text }
+          ].forEach(function(ingredient) {
+            var actual = quantity.normalizeIngredient(ingredient),
+                normalized = actual.normalized;
+
+            if (normalized) { checkShape(normalized); }
+            delete actual.normalized;
+            expect(actual).toStrictEqual(ingredient);
+          });
+
+          var converted = units.convertQuantity(1, text, 'g', text);
+          expect(converted === undefined || Number.isFinite(converted), JSON.stringify(text)).toBe(true);
         };
 
     for (var i = 0; i < 5000; i++) {
