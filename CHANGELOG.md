@@ -35,6 +35,13 @@ this project follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - `parseIngredient(site, text)`.
+- `normalizeQuantity(text)` and `normalizeIngredient(parsed)`, which turn amounts into
+  numbers, ranges and canonical units. The parsers return what they did before. In the
+  regression data, 293 of 316 ingredients (92.7%) get a numeric amount: 94.8% for Cook's
+  Illustrated and 91.1% for Serious Eats. The others have no quantity. The Good Eats
+  list holds names without amounts, so only 0.2% of those get one.
+- `convertQuantity(amount, from, to, ingredient)`, which converts within volume, mass or
+  count. It converts between volume and mass only for about 15 pantry items.
 - The `timeoutMs` and `maxBytes` options of `scrape`.
 - The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.

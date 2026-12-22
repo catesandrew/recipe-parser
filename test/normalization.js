@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 
-var createRandom = require('./golden/plist-cases').createRandom,
+var fs = require('fs'),
+    path = require('path'),
+    util = require('util'),
+    createRandom = require('./golden/plist-cases').createRandom,
     recipeParser = require('../'),
     quantity = require('../dist/model/quantity'),
     units = require('../dist/parsing/units');
@@ -287,5 +290,21 @@ describe('normalization of the corpus', function() {
 
     expect(names.length).toBe(6474);
     expect(percentWithAmount('se', names)).toBeGreaterThanOrEqual(0.2);
+  });
+});
+
+describe('README example', function() {
+  it('should print what its comments say', function() {
+    var readme = fs.readFileSync(path.join(import.meta.dirname, '..', 'README.md'), 'utf8'),
+        section = readme.split('## Normalize amounts')[1],
+        code = /```ts\n([^]*?)```/.exec(section)[1],
+        expected = code.match(/^\/\/ .*/gm).map(function(line) { return line.slice(3); }),
+        script = code.replace(/^import (\{[^}]*\}) from 'recipe-parser';/, 'const $1 = api;'),
+        printed = [];
+
+    new Function('api', 'console', script)(recipeParser, {
+      log: function(value) { printed.push(util.inspect(value, { breakLength: Infinity })); }
+    });
+    expect(printed).toStrictEqual(expected);
   });
 });
