@@ -92,6 +92,18 @@ fixed in a change of its own.
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
+- The direction of a second ingredient with its own quantity is lost or misplaced.
+  `1 cup sugar and 2 cups finely chopped walnuts` loses `finely chopped`, and
+  `1 cup oil or 2 tablespoons butter, melted` gives `melted` to the oil. `getAllPieces`
+  in `src/parsing/base-recipe-parser.ts` adds an array where a single piece is expected.
+- The Food Network rules, which are mostly those of the other sites, parse some lines
+  poorly:
+  - `4 hard-cooked eggs whites and yolks separated and pressed through a fine sieve`
+    loses `hard-cooked`.
+  - `Juice of 1 lemon` is not split into an ingredient and a direction.
+  - `Salt` becomes `kosher salt`.
+  - `freshly grated nutmeg` keeps `freshly grated` in the description.
+  - `(or more)` gives an alternative ingredient with the name `more`.
 
 `npm audit` reports advisories for parse5 and css-what, which cheerio 1.x depends on.
 There is no fix that is not a breaking change: npm only offers cheerio 0.22.
