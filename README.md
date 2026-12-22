@@ -125,6 +125,10 @@ limes`. `five spice powder` and `twenty five-ounce steaks` are `uncertain`.
   more, and any other range from 10 times. The `note` is then `wide range: 2 to 12 oz`. A
   smaller range, such as the `2 to 6 oz` of `2 6 oz fillets`, looks like a real one and
   stays. Write `2 (6 oz) fillets`.
+- The parsers split a decimal with more than two digits, and make `2.12 to 5 cups` of
+  `2.125 cups`. Until that is fixed, a range from a number with two decimals to a whole
+  number is `uncertain`. So is a written `0.33 to 1 cup`. Ranges that start at `.25`, `.50`
+  or `.75`, such as `1.25 to 2 cups`, stay, so `1.252 cups` is still read as 1.25 to 2 cups.
 - Cups, spoons and ounces are US units. `oz` is always a mass, so `8 ounces milk` is
   read as a mass too, although the cook may mean fluid ounces.
 - Volume converts to mass only for about 15 pantry items, such as butter, sugar and

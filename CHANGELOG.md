@@ -116,6 +116,9 @@ fixed in a change of its own.
   `-ounce can black beans`. Its normalized amount is `uncertain`. So is that
   of `2 12 oz steaks`, which gets the quantity `2 to 12`, and of any other range of a
   volume or a mass whose end is at least 4 times its start.
+- `2.125 cups milk` gets the quantity `2.12 to 5`. Its normalized amount is `uncertain`, and
+  so is that of any range from a number with two decimals to a whole number, unless it
+  starts at a quarter, as `1.25 to 2` does.
 - `1 and 1/2 cups milk` parses as two ingredients, `1` and `1/2 cups milk`.
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and
   `juice of 1 orange`. Only lemons and limes give both their name.
