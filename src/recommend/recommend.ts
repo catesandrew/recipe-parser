@@ -7,6 +7,7 @@ import {
   compare,
   defaultPantry,
   identify,
+  isStaple,
   type Line,
   type Quantity,
   round,
@@ -313,7 +314,7 @@ function matchAll(
 function rate(
   { source, ingredients }: { source: string; ingredients: ShoppingIngredient },
   stocks: ReadonlyMap<string, Stock>,
-  pantry: ReadonlySet<string>,
+  pantry: ReadonlyMap<string, string>,
   names: NameFinder,
 ): Recommendation {
   const { findKey } = names;
@@ -322,8 +323,15 @@ function rate(
     .slice(0, maxIngredients)
     .filter((line) => findKey(line.name));
   const required = lines.filter((line) => !line.isOptional);
-  const needs = findNeeds(required, names).filter(
-    (alternatives) => !alternatives.some(({ key }) => pantry.has(key)),
+  // One staple is enough for a choice.
+  const staples = new Set(
+    required
+      .filter((line) => isStaple(line, pantry.get(findKey(line.name))))
+      .map((line) => line.choice ?? line),
+  );
+  const needs = findNeeds(
+    required.filter((line) => !staples.has(line.choice ?? line)),
+    names,
   );
   const matches = matchAll(needs, stocks, names);
 
@@ -403,7 +411,12 @@ export function recommend(
     findKey: remember(productKey),
     findBase: remember(baseName),
   };
-  const pantry = new Set((options.pantry ?? defaultPantry).map(names.findKey));
+  const pantry = new Map(
+    (options.pantry ?? defaultPantry).map((name) => [
+      names.findKey(name),
+      name,
+    ]),
+  );
   const stocks = takeStock(have, names);
   return identify(recipes)
     .map((recipe) => rate(recipe, stocks, pantry, names))

@@ -160,8 +160,11 @@ export function keyOf(name: string): string {
 // Nobody counts these.
 const uncountable = /\b(?:oil|pepper|salt|water)$/i;
 
-// Whether a line is the staple with the same key.
-function isStaple({ quantity }: Line, staple: string | undefined): boolean {
+/** Whether a line is the staple with the same key. */
+export function isStaple(
+  { quantity }: Line,
+  staple: string | undefined,
+): boolean {
   if (staple === undefined) return false;
   const isCounted = quantity?.unit === 'each' || quantity?.unit === 'dozen';
   return !isCounted || !uncountable.test(staple);

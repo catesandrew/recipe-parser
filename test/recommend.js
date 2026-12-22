@@ -167,6 +167,17 @@ describe('options', function() {
     });
   });
 
+  it('should tell pepper the spice from peppers', function() {
+    ['pepper to taste', '1 teaspoon pepper', 'freshly ground pepper', 'salt and pepper to taste'].forEach(function(line) {
+      expect([line, check([], ['2 eggs', line]).missingCount]).toStrictEqual([line, 1]);
+    });
+    ['1 pepper', '2 peppers', '1 water chestnut'].forEach(function(line) {
+      expect([line, check([], ['2 eggs', line]).missingCount]).toStrictEqual([line, 2]);
+    });
+    expect(check([], ['1 teaspoon pepper', '2 peppers']).missing)
+      .toStrictEqual([{ name: 'peppers', amounts: [{ amount: 2, unit: 'each' }], notes: [] }]);
+  });
+
   it('should replace the default staples', function() {
     var names = function(options) {
       return check([], ['1 cup water', '1 cup milk'], options).missing.map(function(item) { return item.name; });
