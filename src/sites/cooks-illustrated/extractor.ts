@@ -40,9 +40,15 @@ function extractImage($: PageQuery): ExtractedImage {
   const image = $('.recipe-image .image').first();
   if (!image.length) return {};
 
-  // FROZEN BUG: without a background, `src` is the text 'undefined'.
-  const background = splitCSS(String(image.css('background')))[0];
-  return { src: background.match(/\('(.+?)'\)/)?.[1] ?? background };
+  try {
+    // FROZEN BUG: without a background, `src` is the text 'undefined'.
+    const background = splitCSS(String(image.css('background')))[0];
+    return { src: background.match(/\('(.+?)'\)/)?.[1] ?? background };
+  } catch (err) {
+    // Too many nested parentheses overflow the stack.
+    if (err instanceof RangeError) return {};
+    throw err;
+  }
 }
 
 function extractIngredients($: PageQuery): IngredientLine[] {

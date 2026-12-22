@@ -261,6 +261,13 @@ describe('scraped recipes', function() {
     expect(recipe.course).toStrictEqual({ id: 3, name: 'Dessert' });
   });
 
+  it('should find no image in a style with too many nested parentheses', function() {
+    var extract = require('../dist/sites/cooks-illustrated/extractor').extract;
+
+    expect(extract('<div class="recipe-image"><div class="image" style="background: ' + '('.repeat(1000000) + '">x</div></div>').image)
+      .toStrictEqual({});
+  });
+
   it('should trim and decode the food network tags', async function() {
     var recipe = await scrape('food-network', new Response(read('food-network.html')));
 
