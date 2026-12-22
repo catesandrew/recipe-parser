@@ -19,10 +19,6 @@ them unchanged.
 The category averages are truncated floating point values. A new V8 or `natural`
 version could shift them by one.
 
-## Frozen suspected bugs
-
-- The category classifier returns nothing for fewer than two usable ingredients.
-
 ## Line coverage
 
 `npm run coverage` measures the build in `dist/`. It fails when the parsers fall below

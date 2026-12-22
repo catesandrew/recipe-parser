@@ -255,10 +255,17 @@ function rankCategories(
 }
 
 class CategoryClassifier {
+  // The best categories, best first. An ingredient votes for its best 10, and a
+  // category needs two votes, or one when there is only one usable ingredient. The
+  // result is empty when no ingredient is usable, or when no votes agree.
   guessCategories(ingredients: string[]): CategoryGuess[] {
     const model = getModel();
     const usable = usableIngredients(ingredients, model);
-    return rankCategories(scoreCategories(usable, model.classifier, 10), 1);
+    const minCount = usable.length > 1 ? 1 : 0;
+    return rankCategories(
+      scoreCategories(usable, model.classifier, 10),
+      minCount,
+    );
   }
 }
 

@@ -473,7 +473,48 @@
       "cilantro",
       "red onion"
     ],
-    "categories": []
+    "categories": [
+      {
+        "id": "Meats",
+        "avg": 29396
+      },
+      {
+        "id": "Chicken",
+        "avg": 19346
+      },
+      {
+        "id": "Desserts",
+        "avg": 19346
+      },
+      {
+        "id": "Beef",
+        "avg": 16833
+      },
+      {
+        "id": "Fruit",
+        "avg": 16833
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 16833
+      },
+      {
+        "id": "Vegetable",
+        "avg": 16833
+      },
+      {
+        "id": "Pork",
+        "avg": 16833
+      },
+      {
+        "id": "Seafood",
+        "avg": 16833
+      },
+      {
+        "id": "Spice Rubs",
+        "avg": 16833
+      }
+    ]
   },
   {
     "input": [

@@ -153,7 +153,7 @@ npm run smoke:pack # packs, installs and uses the package
 npm run check:package # checks the exports and types of the package
 ```
 
-`test/golden/README.md` describes the golden files and the known bugs they freeze.
+`test/golden/README.md` describes the golden files.
 
 ## License
 

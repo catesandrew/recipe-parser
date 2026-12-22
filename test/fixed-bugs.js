@@ -108,3 +108,23 @@ describe('missing values in a plist', function() {
       .toBe('\n<array>\n<string></string>\n<integer>0</integer>\n<false/></array>');
   });
 });
+
+describe('categories of a single known ingredient', function() {
+  var CategoryClassifier = require('../dist/category-classifier'),
+      guess = function(ingredients) { return new CategoryClassifier().guessCategories(ingredients); };
+
+  it('should be its best categories, best first', function() {
+    var guesses = guess(['salmon']),
+        averages = guesses.map(function(item) { return item.avg; });
+
+    expect(guesses).toHaveLength(10);
+    expect(averages.every(Number.isFinite)).toBe(true);
+    expect(averages).toStrictEqual(averages.slice().sort(function(a, b) { return b - a; }));
+    expect(guess(['salmon', 'unknownium'])).toStrictEqual(guesses);
+  });
+
+  it('should be empty when no ingredient is known', function() {
+    expect(guess([])).toStrictEqual([]);
+    expect(guess(['unknownium', 'xyzzy'])).toStrictEqual([]);
+  });
+});
