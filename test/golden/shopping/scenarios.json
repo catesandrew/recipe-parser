@@ -22,12 +22,12 @@
       ]
     },
     {
+      "Produce": [
+        "tomatoes | 2 each | no notes | 05"
+      ],
       "Canned": [
         "crushed tomatoes | 1 can | no notes | 04",
         "diced tomatoes | 2 can of 14 oz + 2 can of 28 oz | no notes | 01 02 03"
-      ],
-      "Other": [
-        "matoes | 2 each | no notes | 05"
       ]
     },
     {
@@ -39,16 +39,14 @@
     },
     {
       "Produce": [
-        "potato | 5 each | no notes | 07 08"
+        "potato | 5 each | no notes | 07 08",
+        "tomato | 4 each | no notes | 03 04"
       ],
       "Dairy": [
         "egg | 3 each | no notes | 01 02"
       ],
       "Spices": [
         "bay leaf | 3 each | no notes | 05 06"
-      ],
-      "Other": [
-        "mato | 4 each | no notes | 03 04"
       ]
     },
     {
@@ -295,12 +293,12 @@
       ]
     },
     {
+      "Produce": [
+        "tomatoes | 2 each | no notes | 05"
+      ],
       "Canned": [
         "crushed tomatoes | 1 can | no notes | 04",
         "diced tomatoes | 2 can of 14 oz + 2 can of 28 oz | no notes | 01 02 03"
-      ],
-      "Other": [
-        "matoes | 2 each | no notes | 05"
       ]
     },
     {
@@ -311,16 +309,14 @@
     },
     {
       "Produce": [
-        "potato | 5 each | no notes | 07 08"
+        "potato | 5 each | no notes | 07 08",
+        "tomato | 4 each | no notes | 03 04"
       ],
       "Dairy": [
         "egg | 3 each | no notes | 01 02"
       ],
       "Spices": [
         "bay leaf | 3 each | no notes | 05 06"
-      ],
-      "Other": [
-        "mato | 4 each | no notes | 03 04"
       ]
     },
     {
