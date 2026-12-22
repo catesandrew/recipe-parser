@@ -6,6 +6,7 @@ const require = createRequire(import.meta.url);
 var fs = require('fs'),
     path = require('path'),
     util = require('util'),
+    assertLinear = require('./support/cpu-time').assertLinear,
     recipeParser = require('../'),
     tables = require('../dist/recommend/aliases'),
     keyOf = require('../dist/shopping/shopping-list').keyOf,
@@ -412,28 +413,31 @@ describe('limits', function() {
     expect(cut.notes).toStrictEqual(['only the first 300 ingredients count']);
   });
 
-  it('should be fast for a very long text', function() {
-    var start = performance.now();
+  // The timeouts are above the time limit, so that a slow run fails with the time that it took.
+  it('should take linear time for a very long text', function() {
+    assertLinear(function(count) {
+      expect(recommend(['1 '.repeat(count), 'egg '.repeat(count)], [recipe('a', ['1 egg'])])[0].coverage).toBe(0);
+    }, 125000);
+  }, 60000);
 
-    expect(recommend(['1 '.repeat(500000), 'egg '.repeat(500000)], [recipe('a', ['1 egg'])])[0].coverage).toBe(0);
-    expect(performance.now() - start).toBeLessThan(200);
-  });
+  it('should take linear time for things in cans of different sizes', function() {
+    assertLinear(function(count) {
+      var have = Array.from({ length: count }, function(_, i) { return '1 (' + (i + 1) + '-ounce) can beans'; });
 
-  it('should rank 5,000 recipes of 20 ingredients in less than a second', function() {
+      expect(recommend(have, [recipe('a', ['1 can beans'])])).toHaveLength(1);
+    }, 2500);
+  }, 60000);
+
+  it('should take linear time for recipes of 20 ingredients', function() {
     var random = createRandom(7),
         lines = inputs.recipes().flatMap(function(item) { return item.ingredients; }),
         recipes = Array.from({ length: 5000 }, function(_, i) {
           return { id: 'recipe-' + i, ingredients: shuffle(lines, random).slice(0, 20) };
-        }),
-        // The best of three, because other processes can slow down one of them.
-        times = [1, 2, 3].map(function() {
-          var start = performance.now();
-
-          expect(recommend(inputs.cases['some of it'].have, recipes)).toHaveLength(5000);
-          return performance.now() - start;
         });
 
-    expect(Math.min.apply(null, times)).toBeLessThan(process.env.COVERAGE ? 5000 : 1000);
+    assertLinear(function(count) {
+      expect(recommend(inputs.cases['some of it'].have, recipes.slice(0, count))).toHaveLength(count);
+    }, 1250);
   }, 60000);
 });
 
