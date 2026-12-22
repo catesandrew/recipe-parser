@@ -601,6 +601,50 @@ describe('normalizeIngredient', function() {
       expect(normalize('2 lb beef or 1 and 1/2 lb pork')[1]).toStrictEqual(uncertain('1/2'));
     });
 
+    // The parsers split these into an amount alone, and one with the name.
+    it('should add up the parts of a compound amount', function() {
+      var normalized = { amount: 1.25, unit: 'lb', kind: 'mass', text: '1 pound and 4 ounces' },
+          joined = quantity.normalizeIngredient(recipeParser.parseIngredient(site, '1 pound and 4 ounces beef'));
+
+      expect(joined).toStrictEqual([
+        { quantity: '1', measurement: 'pound', description: 'and 4 ounces beef', normalized: normalized }
+      ]);
+      expect(quantity.normalizeIngredient(joined)).toStrictEqual(joined);
+      [
+        ['1 cup and 2 tablespoons milk', 1.125, 'cup'], ['1 lb and 4 oz beef', 1.25, 'lb'],
+        ['one pound and four ounces beef', 1.25, 'lb'], ['1 cup (packed) and 2 tablespoons sugar', 1.125, 'cup']
+      ].forEach(function(row) {
+        var actual = normalize(row[0]);
+
+        expect(actual).toHaveLength(1);
+        expect([actual[0].amount, actual[0].unit]).toStrictEqual(row.slice(1));
+      });
+    });
+
+    it('should be uncertain about all parts that do not add up', function() {
+      [
+        ['1 pound and 450 grams beef', '1 pound and 450 grams'], ['1 dozen and 2 eggs', '1 dozen and 2'],
+        ['1 stick and 2 tablespoons butter', '1 stick and 2 tablespoons'],
+        ['1 to 2 cups and 1 tablespoon milk', '1 to 2 cups and 1 tablespoon'],
+        ['1 cup and a half milk', '1 cup and a half'], ['a cup and a half of milk', 'a cup and a half']
+      ].forEach(function(row) {
+        var unclear = { note: row[1], uncertain: true, text: row[1] };
+        expect(normalize(row[0])).toStrictEqual([unclear, unclear]);
+      });
+      expect(normalize('1 cup and 2 tablespoons and 1 teaspoon milk').map(function(item) { return item.uncertain; }))
+        .toStrictEqual([true, true, true]);
+      expect(normalize('1 cup 2 tbsp 1 tsp milk')[0].uncertain).toBe(true);
+    });
+
+    it('should not join two ingredients', function() {
+      var amounts = function(line) { return normalize(line).map(function(item) { return item.amount; }); };
+
+      expect(amounts('2 cloves and 1 stick cinnamon')).toStrictEqual([2, 1]);
+      expect(amounts('2 fillets and 3 lemons')).toStrictEqual([2, 3]);
+      expect(amounts('1 cup milk and 2 tablespoons sugar')).toStrictEqual([1, 2]);
+      expect(amounts('1 cup or 240 ml milk')).toStrictEqual([1, 240]);
+    });
+
     it('should not copy an amount to an ingredient with its own', function() {
       expect(normalize('1 cup sugar and a pinch of salt')[1])
         .toStrictEqual({ amount: 1, unit: 'pinch', kind: 'count', text: 'a pinch' });

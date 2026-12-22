@@ -770,22 +770,12 @@
       {
         "quantity": "1",
         "measurement": "cup",
+        "description": "and 2 tablespoons milk",
         "normalized": {
-          "amount": 1,
+          "amount": 1.125,
           "unit": "cup",
           "kind": "volume",
-          "text": "1 cup"
-        }
-      },
-      {
-        "quantity": "2",
-        "measurement": "tablespoons",
-        "description": "milk",
-        "normalized": {
-          "amount": 2,
-          "unit": "tbsp",
-          "kind": "volume",
-          "text": "2 tablespoons"
+          "text": "1 cup and 2 tablespoons"
         }
       }
     ]
@@ -1980,22 +1970,12 @@
       {
         "quantity": "1",
         "measurement": "cup",
+        "description": "and 2 tablespoons milk",
         "normalized": {
-          "amount": 1,
+          "amount": 1.125,
           "unit": "cup",
           "kind": "volume",
-          "text": "1 cup"
-        }
-      },
-      {
-        "quantity": "2",
-        "measurement": "tablespoons",
-        "description": "milk",
-        "normalized": {
-          "amount": 2,
-          "unit": "tbsp",
-          "kind": "volume",
-          "text": "2 tablespoons"
+          "text": "1 cup and 2 tablespoons"
         }
       }
     ]
