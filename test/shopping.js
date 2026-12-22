@@ -8,6 +8,7 @@ var fs = require('fs'),
     util = require('util'),
     recipeParser = require('../'),
     shopping = require('../dist/shopping/aisles'),
+    nameParts = require('../dist/shopping/names'),
     inputs = require('./golden/shopping/recipes'),
     listGolden = require('./golden/shopping/shopping-list.json'),
     aislesGolden = require('./golden/shopping/aisles.json');
@@ -379,6 +380,42 @@ describe('recipes', function() {
       { id: 'a', title: 'Pie', ingredients: ingredients },
       { ingredients: ingredients[0] }
     ]))[0].sources).toStrictEqual(['Limeade', 'a', 'recipe 1', 'recipe 4']);
+  });
+});
+
+describe('speed', function() {
+  // The fastest of three, because other tests run at the same time.
+  var fastest = function(run) {
+    return Math.min.apply(null, [1, 2, 3].map(function() {
+      var start = performance.now();
+      run();
+      return performance.now() - start;
+    }));
+  };
+  var names = {
+    '100,000 times fresh': 'fresh '.repeat(100000) + 'basil', '10,000 times large': 'large '.repeat(10000) + 'onion',
+    '100,000 letters': 'a'.repeat(100000), '100,000 open parentheses': '('.repeat(100000) + 'onion',
+    '100,000 parentheses': '(a)'.repeat(100000) + 'onion', '100,000 commas': 'a' + ','.repeat(100000) + 'b',
+    '100,000 hyphens': 'a-'.repeat(100000) + 'onion', '100,000 products': 'cold brew '.repeat(100000)
+  };
+
+  Object.keys(names).forEach(function(title) {
+    it('should take less than 200 ms for a name with ' + title, function() {
+      build([[{ description: 'xyzzy' }]]); // trains the classifier, once
+
+      [
+        function() { nameParts.baseName(names[title]); },
+        function() { nameParts.nameWords(nameParts.shorten(names[title])); },
+        function() { build([[{ quantity: '1', description: names[title] }]]); }
+      ].forEach(function(run) { expect(fastest(run)).toBeLessThan(200); });
+    });
+  });
+
+  it('should not merge two long names with the same start', function() {
+    var long = 'x'.repeat(300);
+
+    expect(itemsOf(build([[{ description: long + ' one' }, { description: long + ' two' }]]))).toHaveLength(2);
+    expect(itemsOf(build([[{ description: long + ' one' }, { description: long + ' One' }]]))).toHaveLength(1);
   });
 });
 
