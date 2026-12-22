@@ -1,5 +1,5 @@
 // Pack the package, install the tarball in an empty directory, and use it the way
-// a consumer does. The install needs the network: `plist` comes from GitHub.
+// a consumer does. The install gets the dependencies from the npm registry.
 //
 // The directory is made under $SMOKE_DIR, or the system temp directory. It must be
 // outside this checkout, or node would find missing dependencies in node_modules/.

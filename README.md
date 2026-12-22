@@ -26,12 +26,6 @@ npm ci # also builds dist/
 
 The package has an ES module build, a CommonJS build and type declarations.
 
-> **Publishing is on hold.** `plist` is a git dependency on a
-> [fork](https://github.com/catesandrew/node-plist), because no `plist` release on
-> npm writes the same MacGourmet file: the fork writes `IMAGE` as `<data>`. If this
-> package were published now, every install would need git access to GitHub. Before
-> publishing, put the fork on npm, or change the exported file on purpose.
-
 ## Parse ingredients
 
 ```ts
@@ -156,3 +150,9 @@ npm run smoke:pack # packs, installs and uses the package
 ## License
 
 [MIT](LICENSE)
+
+### Third-party code
+
+`src/export/plist.ts` is ported from a
+[fork](https://github.com/catesandrew/node-plist) of node-plist, copyright (c)
+2010-2011 Nathan Rajlich, under the MIT license. The file contains the full notice.

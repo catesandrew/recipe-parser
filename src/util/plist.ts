@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import plist from 'plist';
+import { stringify } from '../export/plist';
 
 type WriteCallback = (err: Error | null, message?: string) => void;
 
@@ -10,7 +10,7 @@ function exportToPlist(obj: unknown): string {
     '<plist version="1.0">',
   ];
 
-  return headers.join('\n') + plist.stringify(obj) + '\n</plist>';
+  return headers.join('\n') + stringify(obj) + '\n</plist>';
 }
 
 // FROZEN BUG: after a failed write, `callback` runs a second time with success.

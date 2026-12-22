@@ -25,6 +25,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - **Breaking:** only the package itself and its `package.json` can be imported, not
   the files inside it.
 - The library no longer writes to stdout. The command line still does.
+- A serializer in this package replaces the `plist` git dependency, so an install no
+  longer needs GitHub. The MacGourmet file is unchanged.
 
 ### Added
 

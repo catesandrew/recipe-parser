@@ -7,6 +7,10 @@ them unchanged.
 - `regen.js` rewrites the golden files. `npm test` never runs it. Run it by hand
   with `node test/golden/regen.js`, only for an intended change, and review the diff.
 
+- `plist-cases.js` holds the inputs of the plist serializer, and `plist-cases.json`
+  what the node-plist fork wrote for them. The fork is no longer a dependency, so
+  `regen.js` does not write this file.
+
 The category averages are truncated floating point values. A new V8 or `natural`
 version could shift them by one.
 

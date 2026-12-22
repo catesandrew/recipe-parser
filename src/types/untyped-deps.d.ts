@@ -22,10 +22,6 @@ declare module 'natural' {
   }
 }
 
-declare module 'plist' {
-  export function stringify(value: unknown): string;
-}
-
 declare module 'pluralize' {
   export function plural(word: string): string;
   export function addUncountableRule(word: string): void;
