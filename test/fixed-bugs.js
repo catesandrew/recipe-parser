@@ -258,3 +258,54 @@ describe('decimals with three or more digits', function() {
     expect(mapTimes({ prepTime: '1.25 hours' })).toStrictEqual([{ kind: 9, hours: 1, minutes: 15 }]);
   });
 });
+
+describe('a long number', function() {
+  // The slow versions took more than cubic time. The sizes go up, so that a slow version
+  // fails at the first one instead of running for hours.
+  function expectFast(fn) {
+    [1000, 10000, 100000].forEach(function(size) {
+      ['9'.repeat(size), '1.' + '9'.repeat(size)].forEach(function(number) {
+        ['', ' ', '\n', ' \n', '\nx'].forEach(function(end) {
+          var start = process.cpuUsage();
+          fn(number + end);
+          var used = process.cpuUsage(start);
+
+          expect((used.user + used.system) / 1000).toBeLessThan(200);
+        });
+      });
+    });
+  }
+
+  ['fn', 'ci', 'se'].forEach(function(site) {
+    it('should take less than 200 ms of CPU time for ' + site, { timeout: 60000 }, function() {
+      expectFast(function(text) { parseIngredient(site, text); });
+    });
+  });
+
+  it('should not slow down on many `about`s before a line break', { timeout: 60000 }, function() {
+    expectFast(function(text) { parseIngredient('se', 'about '.repeat(text.length / 6) + '\n'); });
+  });
+
+  it('should take less than 200 ms of CPU time as a time', { timeout: 60000 }, function() {
+    expectFast(function(text) { mapTimes({ prepTime: text }); });
+    expectFast(function(text) { mapTimes({ prepTime: text + ' hours' }); });
+  });
+
+  it('should count with its last 15 digits in a time', function() {
+    expect(mapTimes({ prepTime: '7000000000000090 minutes' })).toStrictEqual([
+      { kind: 9, hours: 1, minutes: 30 }
+    ]);
+  });
+
+  it('should not change how a text with line breaks is read', function() {
+    expect(parseIngredient('se', 'about\n3 cups milk')).toStrictEqual({
+      quantity: '3', measurement: 'cups', description: 'milk'
+    });
+    expect(parseIngredient('se', '1 cup milk\n2 cups water')).toStrictEqual({
+      quantity: '2', measurement: 'cups', description: 'water'
+    });
+    expect(mapTimes({ prepTime: '2 hours\n1  1 / 2 hours 5 minutes' })).toStrictEqual([
+      { kind: 9, hours: 1, minutes: 35 }
+    ]);
+  });
+});
