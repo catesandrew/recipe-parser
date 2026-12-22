@@ -1,0 +1,95 @@
+import { decode } from '../parsing/entities';
+import { linefeed } from './text';
+
+export interface DomNode {
+  type?: string;
+  name?: string;
+  data?: string;
+  children: DomNode[];
+}
+
+// A cheerio selection. Only its first element is read.
+export interface DomSelection {
+  0: DomNode;
+  children: (...args: never[]) => unknown;
+}
+
+function childrenOf(elem: DomNode | DomSelection): DomNode[] {
+  return typeof elem.children === 'function'
+    ? (elem as DomSelection)[0].children
+    : elem.children;
+}
+
+// returns text immediately inside the selected element
+export function rawtext(elem: DomNode | DomSelection): string {
+  const children = childrenOf(elem);
+  let result = '';
+
+  for (let i = 0; i < children.length; i++) {
+    if (children[i].type === 'text') {
+      result += children[i].data;
+    }
+  }
+  return result;
+}
+
+//
+// <a href="hello.htm">Hello <b>World!</b></a>
+//
+// text($('a'))
+//   => outputs 'Hello'
+//
+// outputs the text DIRECTLY inside the tag. like rawtext but BR's
+// replaced with \n, and entities decoded
+export function text(elem: DomNode | DomSelection): string {
+  const children = childrenOf(elem);
+  let result = '';
+
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i];
+    if (child.type === 'text') {
+      result += child.data;
+    } else if (child.name === 'br') {
+      result += linefeed;
+    }
+  }
+  return decode(result);
+}
+
+// same as rawtext, but also includes text inside nested elems
+export function striptags(elem: DomNode | DomSelection): string {
+  let result = '';
+
+  // Nested nodes such as comments can lack `children`.
+  for (const child of childrenOf(elem) || []) {
+    if (child.type === 'text') {
+      result += child.data;
+    } else if (child.type === 'tag') {
+      result += striptags(child);
+    }
+  }
+  return result;
+}
+
+//
+// <a href="hello.htm">Hello <b>World!</b></a>
+//
+// fulltext($('a'))
+//   => outputs 'Hello World!'
+//
+// outputs the text inside the tag including the text inside of each nested
+// tag. BR's replaced with \n, and entities decoded;
+export function fulltext(elem: DomNode | DomSelection): string {
+  let result = '';
+
+  for (const child of childrenOf(elem) || []) {
+    if (child.type === 'text') {
+      result += child.data;
+    } else if (child.name === 'br') {
+      result += linefeed;
+    } else if (child.type === 'tag') {
+      result += fulltext(child);
+    }
+  }
+  return decode(result);
+}

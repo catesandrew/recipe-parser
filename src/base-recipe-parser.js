@@ -148,9 +148,9 @@ var orSplitterRe = /(?:\s+)?\bor\s+/i;
 // The module to be exported.
 module.exports = exports = Backbone.Model.extend({
   initialize: function() {
-    this.splitComma = _.bind(this.splitOnRegex, this, commaSplitterRe);
-    this.splitAnd = _.bind(this.splitOnRegex, this, andSplitterRe);
-    this.splitOr = _.bind(this.splitOnRegex, this, orSplitterRe);
+    this.splitComma = this.splitOnRegex.bind(this, commaSplitterRe);
+    this.splitAnd = this.splitOnRegex.bind(this, andSplitterRe);
+    this.splitOr = this.splitOnRegex.bind(this, orSplitterRe);
 
     this._words = [];
   },
