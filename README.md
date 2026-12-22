@@ -27,19 +27,16 @@ npm ci # also builds dist/
 ## Parse ingredients
 
 ```ts
-import RecipeParser = require('recipe-parser');
+import { parseIngredient } from 'recipe-parser';
 
-const parser = new RecipeParser().getParser('se');
-const parsed = parser?.parseIngredient('2 limes, cut into wedges');
+parseIngredient('se', '2 limes, cut into wedges');
 // { quantity: '2', description: 'limes', direction: 'cut into wedges' }
 ```
 
-The build has no type declarations yet, so this example type-checks only against
-`src/`.
+The first argument is the site whose rules to use. An id that is not in this table
+throws an `UnknownIdError`.
 
-`getParser` returns `undefined` for a name it does not know. The names are:
-
-| Name              | Site                                                       |
+| Id                | Site                                                       |
 | ----------------- | ---------------------------------------------------------- |
 | `se`              | Serious Eats                                               |
 | `ci`, `atk`, `cc` | Cook's Illustrated, America's Test Kitchen, Cook's Country |

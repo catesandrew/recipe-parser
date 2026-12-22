@@ -2,7 +2,8 @@ import { type Fetch, fetchOk } from './fetch';
 
 export interface RecipeImage {
   src?: string;
-  data?: string; // base64
+  /** The content in base64. */
+  data?: string;
 }
 
 interface WithImage {

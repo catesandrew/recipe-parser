@@ -1,3 +1,4 @@
+/** The part of the global `fetch` that the scrapers use. */
 export type Fetch = (url: string) => Promise<Response>;
 
 // Rejects on an error status, as well as when the request fails.

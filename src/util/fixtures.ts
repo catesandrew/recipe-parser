@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
-// saveIngredients and saveJustIngredients append scraped ingredients to a
-// parser's `dataFile`, which is a regression fixture under test/data/. They
+// saveIngredients and saveJustIngredients append scraped ingredients to the
+// regression fixture of a site under test/data/, which only a checkout has. They
 // rewrite that file in place, so they only run when the CLI user opts in with
 // `--save`, or answers yes to a prompt under `--ingredients`. Tests must never
 // call them against test/data/. The classifier corpus in data/ is never written.

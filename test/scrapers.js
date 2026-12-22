@@ -5,14 +5,13 @@ const require = createRequire(import.meta.url);
 
 var fs = require('fs'),
     path = require('path'),
-    RecipeParser = require('../');
+    recipeParser = require('../');
 
 // Offline only: every scrape gets a stub `fetch`. fixtures/<site>.html is
 // hand-made, and fixtures/<site>.json is what the extractor returns for it.
 //
 // Suspected bugs in the shared text helpers, frozen in these files: `&frac12;`
 // decodes to œ, and '325 degrees for' becomes '325°For'.
-RecipeParser.log.muted = true;
 
 var sites = {
   'serious-eats': {
@@ -42,8 +41,7 @@ var normalize = function(value) {
 };
 
 var scrape = function(name, response, parser) {
-  var recipeParser = new RecipeParser(),
-      id = sites[name].parser,
+  var id = sites[name].parser,
       urls = [];
 
   return recipeParser.getScraper(id)
@@ -94,13 +92,12 @@ Object.keys(sites).forEach(function(name) {
         expect(recipe[field], field).toHaveLength(counts[field]);
       });
       expect(recipe.title).toBe(JSON.parse(read(name + '.json')).title);
-      expect(new RecipeParser().getExporter('mgd').exportRecipe(recipe, '').URL)
+      expect(recipeParser.getExporter('mgd').exportRecipe(recipe, '').URL)
         .toBe('http://example.com/recipe');
     });
 
     it('should reject when the request fails', async function() {
       var failure = new Error('offline'),
-          recipeParser = new RecipeParser(),
           id = sites[name].parser;
 
       await expect(recipeParser.getScraper(id).scrape('http://example.com/', recipeParser.getParser(id), {

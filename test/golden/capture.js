@@ -1,12 +1,12 @@
 // Inputs and capture functions shared by the golden tests and regen.js.
 //
 // These run the build in dist/. `npm test` rebuilds it first.
-var RecipeParser = require('../../'),
+var recipeParser = require('../../'),
     CategoryClassifier = require('../../dist/category-classifier'),
     fs = require('fs'),
     path = require('path'),
-    util = RecipeParser.util,
-    log = RecipeParser.log,
+    util = require('../../dist/util'),
+    log = require('../../dist/log'),
     _ = util._;
 
 var normalize = exports.normalize = function(value) {
@@ -99,7 +99,7 @@ exports.foodNetworkInputs = [
 // way to reach its replacement rules today.
 exports.captureFoodNetwork = function(input) {
   return quietly(function() {
-    var parser = new RecipeParser().getParser('fn');
+    var parser = recipeParser.getParser('fn');
 
     return normalize({
       input: input,
@@ -186,7 +186,7 @@ var hookMethods = exports.hookMethods = {
 // Values are copied at call time because hooks mutate arguments.
 exports.captureHooks = function(parserName, input) {
   return quietly(function() {
-    var parser = new RecipeParser().getParser(parserName),
+    var parser = recipeParser.getParser(parserName),
         trace = [];
 
     _.each(hookMethods, function(name, event) {
@@ -272,7 +272,7 @@ exports.recipes = {
 };
 
 exports.exportObject = function(name) {
-  return new RecipeParser().getExporter('mgd')
+  return recipeParser.getExporter('mgd')
     .exportRecipe(exports.recipes[name], 'Serious Eats');
 };
 

@@ -1,5 +1,9 @@
 import natural from 'natural';
-import type { Ingredient, ParsedIngredient } from '../model/ingredient';
+import type {
+  Ingredient,
+  IngredientParser,
+  ParsedIngredient,
+} from '../model/ingredient';
 import type {
   Adjustable,
   Adjusted,
@@ -77,30 +81,9 @@ const wordTokenizer = new natural.RegexpTokenizer({
   pattern: /[^-a-z0-9_]+/i,
 });
 
-interface ParserAttributes {
-  // The regression fixture that the CLI adds scraped ingredients to.
-  dataFile: string;
-}
-
-abstract class BaseRecipeParser {
+abstract class BaseRecipeParser implements IngredientParser {
   // Words to cut from the front of a description.
   protected _words: string[] = [];
-
-  private readonly attributes: Partial<ParserAttributes> = {};
-
-  get<Name extends keyof ParserAttributes>(
-    name: Name,
-  ): ParserAttributes[Name] | undefined {
-    return this.attributes[name];
-  }
-
-  set<Name extends keyof ParserAttributes>(
-    name: Name,
-    value: ParserAttributes[Name],
-  ): this {
-    this.attributes[name] = value;
-    return this;
-  }
 
   // Template methods. A site parser implements them to correct what the general
   // rules get wrong. Returning undefined keeps the pieces as they are.

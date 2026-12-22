@@ -1,6 +1,6 @@
+import type { IngredientParser } from '../../model/ingredient';
 import type { RecipeTime } from '../../model/recipe';
 import {
-  type IngredientParser,
   mapIngredients,
   mapPublicationPage,
   mapUrl,

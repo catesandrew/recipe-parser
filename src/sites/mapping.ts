@@ -2,23 +2,25 @@ import { format, parse } from 'node:url';
 import CategoryClassifier from '../category-classifier';
 import log from '../log';
 import { constants } from '../mac-gourmet-constants';
-import type { Ingredient, ParsedIngredient } from '../model/ingredient';
+import type {
+  Ingredient,
+  IngredientParser,
+  ParsedIngredient,
+} from '../model/ingredient';
 import type {
   Category,
   IngredientNode,
   IngredientSection,
   Recipe,
 } from '../model/recipe';
-import type BaseRecipeParser from '../parsing/base-recipe-parser';
 import type { IngredientLine } from './page';
 
-export type IngredientParser = Pick<BaseRecipeParser, 'parseIngredient'>;
-
-// A recipe, plus what only the CLI and the report use.
+/** A recipe, plus what only the CLI and the report use. */
 export interface ScrapedRecipe extends Recipe {
   datePublished?: string;
-  totalTime?: string; // 'PT1H20M'
-  // Each ingredient line and its result, in the format of the files in test/data/.
+  /** `PT1H20M` */
+  totalTime?: string;
+  /** Each ingredient line and its result. */
   saveIngredients: Record<string, ParsedIngredient>[];
 }
 

@@ -1,13 +1,17 @@
-import type BaseRecipeParser from '../parsing/base-recipe-parser';
+import type { IngredientParser } from '../model/ingredient';
 import { type Fetch, fetchOk } from '../util/fetch';
-import type { IngredientParser, ScrapedRecipe } from './mapping';
+import type { ScrapedRecipe } from './mapping';
 import { reportRecipe } from './report';
 
+/** Reads a recipe from a page of one site. */
 export interface Scraper {
-  // Rejects when the page cannot be fetched.
+  /**
+   * Fetch a page and read its recipe. Rejects when the page cannot be fetched.
+   * `options.fetch` replaces the global `fetch`.
+   */
   scrape(
     url: string,
-    parser: BaseRecipeParser,
+    parser: IngredientParser,
     options?: { fetch?: Fetch },
   ): Promise<ScrapedRecipe[]>;
 }

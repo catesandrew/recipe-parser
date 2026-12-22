@@ -1,4 +1,3 @@
-import nodePath from 'node:path';
 import log from '../../log';
 import type {
   Adjustable,
@@ -213,14 +212,6 @@ class SeriousEatsParser extends BaseRecipeParser {
     'squeezed',
     'toasted',
   ];
-
-  constructor() {
-    super();
-    this.set(
-      'dataFile',
-      nodePath.resolve(__dirname, '../../../test/data/serious-eats.js'),
-    );
-  }
 
   protected override stripParentheses(
     parentheses: string,

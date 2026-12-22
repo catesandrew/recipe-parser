@@ -1,4 +1,3 @@
-import nodePath from 'node:path';
 import log from '../../log';
 import type {
   Adjustable,
@@ -128,14 +127,6 @@ class CooksIllustratedParser extends BaseRecipeParser {
     'shredded',
     'toasted',
   ];
-
-  constructor() {
-    super();
-    this.set(
-      'dataFile',
-      nodePath.resolve(__dirname, '../../../test/data/cooks-illustrated.js'),
-    );
-  }
 
   protected override stripParentheses(
     parentheses: string,

@@ -1,11 +1,18 @@
 import { spawn } from 'node:child_process';
+import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { Command } from 'commander';
+import {
+  getExporter,
+  getParser,
+  getScraper,
+  type SiteId,
+  version,
+} from '../index';
 import log from '../log';
 import type { IngredientNode } from '../model/recipe';
 import { substituteFraction } from '../parsing/fractions';
 import { substituteDegree } from '../parsing/units';
-import RecipeParser from '../recipe-parser';
 import type { ScrapedRecipe } from '../sites/mapping';
 import type { Fetch } from '../util/fetch';
 import { saveIngredients, saveJustIngredients } from '../util/fixtures';
@@ -20,8 +27,6 @@ interface Options {
   exporter: string;
   save?: boolean;
   ingredients?: boolean;
-  verbose?: boolean;
-  debugLog?: boolean;
   loop?: boolean;
   parsers?: boolean;
   exporters?: boolean;
@@ -51,7 +56,7 @@ const defaultEffects: Effects = {
   },
 };
 
-const parsers: Readonly<Record<string, { name: string; site: string }>> = {
+const parsers: Readonly<Record<SiteId, { name: string; site: string }>> = {
   se: { name: 'Serious Eats', site: 'seriouseats.com' },
   fn: { name: 'Food Network', site: 'foodnetwork.com' },
   ci: { name: 'Cooks Illustrated', site: 'cooksillustrated.com' },
@@ -61,9 +66,23 @@ const parsers: Readonly<Record<string, { name: string; site: string }>> = {
 
 const exporters = { mgd: 'MacGourmet Deluxe' };
 
+// The regression fixture that --save and --ingredients add to. Only a checkout
+// has these files.
+const dataFiles: Readonly<Record<SiteId, string>> = {
+  se: 'serious-eats.js',
+  fn: 'food-network.js',
+  ci: 'cooks-illustrated.js',
+  atk: 'cooks-illustrated.js',
+  cc: 'cooks-illustrated.js',
+};
+
+function hasKey<T extends object>(obj: T, key: PropertyKey): key is keyof T {
+  return Object.hasOwn(obj, key);
+}
+
 function createProgram(): Command {
   return new Command('scrub-recipe')
-    .version(RecipeParser.version)
+    .version(version)
     .description('Scrub a recipe.')
     .option('-u, --url <url>', 'url of recipe to scrub from.')
     .option('-P, --parser <name>', 'specify the parser to use', 'se')
@@ -129,22 +148,17 @@ export async function run(
     return;
   }
 
-  const recipeParser = new RecipeParser({
-    debug: options.debugLog,
-    verbose: options.verbose,
-  });
-  const parser = recipeParser.getParser(options.parser);
-  const scraper = recipeParser.getScraper(options.parser);
-  const exporter = recipeParser.getExporter(options.exporter);
-  if (!parser || !scraper) {
-    return program.error(`error: unknown parser '${options.parser}'`);
+  const { parser: site, exporter: exporterId } = options;
+  if (!hasKey(parsers, site)) {
+    return program.error(`error: unknown parser '${site}'`);
   }
-  if (!exporter) {
-    return program.error(`error: unknown exporter '${options.exporter}'`);
+  if (!hasKey(exporters, exporterId)) {
+    return program.error(`error: unknown exporter '${exporterId}'`);
   }
-
-  // Every site parser sets it.
-  const dataFile = parser.get('dataFile') as string;
+  const parser = getParser(site);
+  const scraper = getScraper(site);
+  const exporter = getExporter(exporterId);
+  const dataFile = resolve(__dirname, '../../test/data', dataFiles[site]);
   let confirm: Confirm | undefined;
   const ask = (question: string, defaultAnswer: boolean) =>
     (confirm ??= effects.createConfirm())(question, defaultAnswer);
@@ -179,9 +193,7 @@ export async function run(
     await downloadAllImages(collateAllImages(recipes), effects);
 
     for (const recipe of recipes) {
-      effects.savePlist(
-        exporter.exportRecipe(recipe, parsers[options.parser].name),
-      );
+      effects.savePlist(exporter.exportRecipe(recipe, parsers[site].name));
       log.ok('Recipe Title:' + recipe.title);
       if (options.ingredients) await checkIngredients(recipe);
     }
@@ -217,6 +229,7 @@ export async function run(
 }
 
 export function main(): void {
+  log.muted = false;
   run(process.argv.slice(2)).catch((err: unknown) => {
     log.error(err);
     process.exitCode = 1;

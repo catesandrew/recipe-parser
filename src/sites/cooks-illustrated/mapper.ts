@@ -1,8 +1,8 @@
 import { constants } from '../../mac-gourmet-constants';
+import type { IngredientParser } from '../../model/ingredient';
 import type { Category, Note, Recipe } from '../../model/recipe';
 import { linefeed } from '../../util/text';
 import {
-  type IngredientParser,
   mapIngredients,
   mapPublicationPage,
   mapUrl,

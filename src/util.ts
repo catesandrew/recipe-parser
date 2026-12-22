@@ -1,5 +1,5 @@
-// The helpers under one name, for the public `RecipeParser.util`. Typed
-// code imports the focused modules.
+// The helpers under one name, for the tests. Typed code imports the focused
+// modules.
 import { decodeFractions, substituteFraction } from './parsing/fractions';
 import { altMeasurementTerms, substituteDegree } from './parsing/units';
 import * as collections from './util/collections';

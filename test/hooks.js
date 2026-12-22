@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 
 var capture = require('./golden/capture'),
-    RecipeParser = require('../');
+    recipeParser = require('../');
 
 var STRIP = 'description:strip-parentheses',
     AND = 'description:split-on-and',
@@ -56,7 +56,7 @@ capture.hookParsers.forEach(function(parserName) {
     }
 
     function parserWith(event, handler) {
-      var parser = new RecipeParser().getParser(parserName);
+      var parser = recipeParser.getParser(parserName);
       override(parser, event, handler);
       return parser;
     }

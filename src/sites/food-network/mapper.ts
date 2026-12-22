@@ -1,9 +1,5 @@
-import {
-  type IngredientParser,
-  mapIngredients,
-  mapUrl,
-  type ScrapedRecipe,
-} from '../mapping';
+import type { IngredientParser } from '../../model/ingredient';
+import { mapIngredients, mapUrl, type ScrapedRecipe } from '../mapping';
 import type { FoodNetworkPage } from './extractor';
 
 export function mapPage(

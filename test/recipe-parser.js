@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 
-var RecipeParser = require('../'),
+var recipeParser = require('../'),
     CooksIllustratedParser = require('../dist/cooks-illustrated-parser'),
     SeriousEatsParser = require('../dist/serious-eats-parser'),
     FoodNetworkParser = require('../dist/food-network-parser'),
@@ -13,15 +13,16 @@ var RecipeParser = require('../'),
     foodNetworkScraper = require('../dist/scrub-food-network'),
     pkg = require('../package.json');
 
-describe('RecipeParser factory', function() {
-  var recipeParser = new RecipeParser(),
-      aliases = [
-        ['se', SeriousEatsParser, seriousEatsScraper],
-        ['ci', CooksIllustratedParser, cooksIllustratedScraper],
-        ['atk', CooksIllustratedParser, cooksIllustratedScraper],
-        ['cc', CooksIllustratedParser, cooksIllustratedScraper],
-        ['fn', FoodNetworkParser, foodNetworkScraper]
-      ];
+var UnknownIdError = recipeParser.UnknownIdError;
+
+describe('public api', function() {
+  var aliases = [
+    ['se', SeriousEatsParser, seriousEatsScraper],
+    ['ci', CooksIllustratedParser, cooksIllustratedScraper],
+    ['atk', CooksIllustratedParser, cooksIllustratedScraper],
+    ['cc', CooksIllustratedParser, cooksIllustratedScraper],
+    ['fn', FoodNetworkParser, foodNetworkScraper]
+  ];
 
   aliases.forEach(function(alias) {
     it('should resolve parser and scraper for ' + alias[0], function() {
@@ -32,7 +33,7 @@ describe('RecipeParser factory', function() {
       expect(recipeParser.getParser(alias[0])).not.toBe(parser);
       expect(scraper).toBe(alias[2]);
       expect(scraper.scrape).toBeTypeOf('function');
-      expect(recipeParser.getExporter(alias[0])).toBe(undefined);
+      expect(function() { recipeParser.getExporter(alias[0]); }).toThrow(UnknownIdError);
     });
   });
 
@@ -41,30 +42,41 @@ describe('RecipeParser factory', function() {
 
     expect(exporter.constructor).toBe(MacGourmetExport);
     expect(recipeParser.getExporter('mgd')).not.toBe(exporter);
-    expect(recipeParser.getParser('mgd')).toBe(undefined);
-    expect(recipeParser.getScraper('mgd')).toBe(undefined);
+    expect(function() { recipeParser.getParser('mgd'); }).toThrow(UnknownIdError);
+    expect(function() { recipeParser.getScraper('mgd'); }).toThrow(UnknownIdError);
   });
 
-  it('should return undefined for unknown, miscased and missing names', function() {
-    ['nope', 'SE', '', undefined].forEach(function(name) {
-      expect(recipeParser.getParser(name)).toBe(undefined);
-      expect(recipeParser.getScraper(name)).toBe(undefined);
-      expect(recipeParser.getExporter(name)).toBe(undefined);
+  it('should throw for unknown, miscased and missing names', function() {
+    ['nope', 'SE', '', undefined, 'constructor'].forEach(function(name) {
+      expect(function() { recipeParser.getParser(name); }).toThrow(UnknownIdError);
+      expect(function() { recipeParser.getScraper(name); }).toThrow(UnknownIdError);
+      expect(function() { recipeParser.getExporter(name); }).toThrow(UnknownIdError);
+      expect(function() { recipeParser.parseIngredient(name, '1 cup sugar'); }).toThrow(UnknownIdError);
     });
   });
 
-  it('should keep the options it is given', function() {
-    var options = { debug: true };
+  it('should describe the unknown name in the error', function() {
+    var error;
 
-    expect(new RecipeParser(options).options).toBe(options);
-    expect(new RecipeParser().options).toStrictEqual({});
+    try { recipeParser.getParser('nope'); } catch (e) { error = e; }
+    expect(error).toBeInstanceOf(Error);
+    expect([error.name, error.kind, error.id, error.message])
+      .toStrictEqual(['UnknownIdError', 'site', 'nope', "unknown site 'nope'"]);
   });
 
-  it('should expose util, log, package and version', function() {
-    expect(Object.keys(RecipeParser)).toStrictEqual(['util', 'log', 'package', 'version']);
-    expect(RecipeParser.util).toBe(require('../dist/util'));
-    expect(RecipeParser.log).toBe(require('../dist/log'));
-    expect(RecipeParser.package).toBe(pkg);
-    expect(RecipeParser.version).toBe(pkg.version);
+  it('should parse an ingredient like the parser of the site', function() {
+    var line = '2 limes, cut into wedges';
+
+    expect(recipeParser.parseIngredient('se', line))
+      .toStrictEqual({ quantity: '2', description: 'limes', direction: 'cut into wedges' });
+    expect(recipeParser.parseIngredient('se', line))
+      .toStrictEqual(recipeParser.getParser('se').parseIngredient(line));
+  });
+
+  it('should export only the documented names', function() {
+    expect(Object.keys(recipeParser).sort()).toStrictEqual([
+      'UnknownIdError', 'getExporter', 'getParser', 'getScraper', 'parseIngredient', 'version'
+    ]);
+    expect(recipeParser.version).toBe(pkg.version);
   });
 });
