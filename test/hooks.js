@@ -27,8 +27,8 @@ describe('parser hooks golden', function() {
     expect(Object.keys(events)).toHaveLength(capture.hookParsers.length * 4);
   });
 
-  // Event order, arguments and callback values. The adjust call of 'fn' has no
-  // `returned` because its subscriber throws; see food-network.js.
+  // Event order, arguments and return values. The adjust call of 'fn' has no
+  // `returned` because its method throws; see food-network.js.
   capture.hookParsers.forEach(function(parserName) {
     capture.hookInputs.forEach(function(input) {
       var expected = golden[index++];
@@ -43,10 +43,21 @@ describe('parser hooks golden', function() {
 // Replace one hook and check that the base parser uses what it returns.
 capture.hookParsers.forEach(function(parserName) {
   describe('hook return values, ' + parserName, function() {
+    // Override the template method of a hook. An error keeps the method from
+    // returning a value.
+    function override(parser, event, handler) {
+      parser[capture.hookMethods[event]] = function() {
+        var result;
+        handler.apply(parser, Array.from(arguments).concat(function(err, retval) {
+          if (!err) { result = retval; }
+        }));
+        return result;
+      };
+    }
+
     function parserWith(event, handler) {
       var parser = new RecipeParser().getParser(parserName);
-      parser.off(event);
-      parser.on(event, handler);
+      override(parser, event, handler);
       return parser;
     }
 
@@ -73,7 +84,7 @@ capture.hookParsers.forEach(function(parserName) {
           parser = parserWith(AND, function(descriptions, callback) {
             callback(null, { descriptions: ['A', 'B'] });
           });
-      parser.on(OR, function() { orCalls++; });
+      override(parser, OR, function() { orCalls++; });
 
       var result = parser.getDescriptions('1 cup walnuts');
       expect(result.descriptions).toStrictEqual(['A', 'B']);

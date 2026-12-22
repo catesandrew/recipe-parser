@@ -110,14 +110,13 @@ exports.captureFoodNetwork = function(input) {
       directions: attempt(function() { return parser.getDirectionsAndAlts(input); }),
       adjusted: attempt(function() {
         var measurementObj = parser.getMeasurement(input);
-        return parser.adjustQtyDescriptionsDirections({
+        var retval = parser.adjustQtyDescriptionsDirections({
           quantity: parser.getQuantity(input),
           measurementObj: measurementObj,
           descriptions: parser.getDescriptions(input).descriptions,
           directions: parser.getDirectionsAndAlts(input)
-        }, function(err, retval) {
-          return { retval: retval, measurement: measurementObj.matched };
         });
+        return { retval: retval, measurement: measurementObj.matched };
       })
     });
   });
@@ -174,26 +173,35 @@ exports.hookInputs = [
   '10 ounce bag tortilla chips'
 ];
 
-// Trace each hook call: event name, arguments, and what the subscriber handed to
-// the callback. Values are copied at call time because hooks mutate arguments.
+// The template method behind each event name in hooks.json. The names date from
+// when the site parsers subscribed to Backbone events.
+var hookMethods = exports.hookMethods = {
+  'description:strip-parentheses': 'stripParentheses',
+  'description:split-on-and': 'adjustAndSplit',
+  'description:split-on-or': 'adjustOrSplit',
+  'adjust:qty-desc-direc': 'adjustPieces'
+};
+
+// Trace each hook call: event name, arguments, and what the site parser returned.
+// Values are copied at call time because hooks mutate arguments.
 exports.captureHooks = function(parserName, input) {
   return quietly(function() {
     var parser = new RecipeParser().getParser(parserName),
-        trigger = parser.trigger,
         trace = [];
 
-    parser.trigger = function(event) {
-      var args = _.toArray(arguments),
-          callback = args.pop(),
-          call = { event: event, args: normalize(args.slice(1)) };
+    _.each(hookMethods, function(name, event) {
+      var method = parser[name];
 
-      trace.push(call);
-      args.push(function(err, retval) {
-        call.returned = normalize({ err: err, retval: retval });
-        return callback.apply(this, arguments);
-      });
-      return trigger.apply(parser, args);
-    };
+      parser[name] = function() {
+        var call = { event: event, args: normalize(_.toArray(arguments)) },
+            retval;
+
+        trace.push(call);
+        retval = method.apply(parser, arguments);
+        call.returned = normalize({ err: null, retval: retval });
+        return retval;
+      };
+    });
 
     var result = attempt(function() { return parser.parseIngredient(input); });
 

@@ -1,22 +1,20 @@
 import natural from 'natural';
 import type { Ingredient, ParsedIngredient } from '../model/ingredient';
 import type {
+  Adjustable,
+  Adjusted,
   Descriptions,
   DirectionAlt,
   DirectionPiece,
   IngredientPieces,
   Measurement,
   QuantityParts,
+  SplitDescriptions,
+  StrippedParentheses,
 } from '../model/pieces';
 import { compact, zip } from '../util/collections';
 import { trimMultipleWhiteSpace } from '../util/text';
-import {
-  type Adjustable,
-  type Adjusted,
-  HookBus,
-  type SplitDescriptions,
-  type StrippedParentheses,
-} from './hooks';
+import { HookBus } from './hooks';
 import { measurements, uncountableWords } from './measurements';
 import { altMeasurementTerms } from './units';
 

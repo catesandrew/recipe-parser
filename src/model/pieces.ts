@@ -37,3 +37,28 @@ export interface IngredientPieces {
   descriptionObj: Descriptions;
   directions: DirectionPiece[];
 }
+
+// What the template methods of BaseRecipeParser take and return.
+
+export interface StrippedParentheses {
+  parentheses?: string;
+  description: string;
+}
+
+export interface SplitDescriptions {
+  parentheses?: string | null;
+  descriptions: string[];
+}
+
+export interface Adjustable {
+  quantities: (string | undefined)[];
+  measurementObjs: Measurement[];
+  descriptionObj: Descriptions;
+  directions: DirectionPiece[];
+}
+
+export interface Adjusted {
+  quantities: (string | undefined)[];
+  descriptions: string[];
+  directions: DirectionPiece[];
+}

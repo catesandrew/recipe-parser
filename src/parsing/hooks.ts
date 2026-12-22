@@ -1,31 +1,9 @@
 import type {
-  Descriptions,
-  DirectionPiece,
-  Measurement,
+  Adjustable,
+  Adjusted,
+  SplitDescriptions,
+  StrippedParentheses,
 } from '../model/pieces';
-
-export interface StrippedParentheses {
-  parentheses?: string;
-  description: string;
-}
-
-export interface SplitDescriptions {
-  parentheses?: string | null;
-  descriptions: string[];
-}
-
-export interface Adjustable {
-  quantities: (string | undefined)[];
-  measurementObjs: Measurement[];
-  descriptionObj: Descriptions;
-  directions: DirectionPiece[];
-}
-
-export interface Adjusted {
-  quantities: (string | undefined)[];
-  descriptions: string[];
-  directions: DirectionPiece[];
-}
 
 interface Hooks {
   'description:strip-parentheses': {
