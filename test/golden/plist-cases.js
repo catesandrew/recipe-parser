@@ -24,7 +24,9 @@ exports.randomValue = function(random, depth) {
 
   switch (kind) {
     case 0: return int(2000) - 1000;
-    case 1: return (random() - 0.5) * Math.pow(10, int(60) - 30);
+    // `Number('1e' + n)` is exact on every CPU. `Math.pow` is not, and one value differed
+    // by a unit in the last place between arm64 and x86 CI.
+    case 1: return (random() - 0.5) * Number('1e' + (int(60) - 30));
     case 2: return random() < 0.5;
     case 3: return new Date(Math.floor(random() * 4e12) - 1e12);
     case 4: return random() < 0.5 ? undefined : null;
