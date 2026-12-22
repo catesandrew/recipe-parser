@@ -286,6 +286,10 @@ garnish`, or under a heading that is just `Garnish`, `Topping` or `Optional`. A 
 - Names match as in a shopping list, so `flour` is not `all-purpose flour`. The Serious
   Eats parser writes `all-purpose flour` for `flour`. A table of about 45 synonyms adds
   pairs such as `scallion` and `green onion`.
+- `juice of 1 lemon` needs 1 lemon, with the note `juice only`. `zest of 1 lemon` needs a lemon
+  too, but its amount is not compared, because one lemon gives both. The shopping list keeps
+  such a line as it is. In `juice and zest of 1 lemon`, the parsers give the `juice` no fruit,
+  so it counts as an ingredient of its own. `lemon juice` does not match a lemon.
 - Of `butter or margarine`, one is enough. What one ingredient of a recipe takes is not
   there for the others: `1 cup butter` is not enough for `1 cup butter` and `1 cup butter or
 margarine`. Alternatives come last, in the order of the recipe, and take the first of what
