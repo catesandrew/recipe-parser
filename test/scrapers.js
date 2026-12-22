@@ -261,11 +261,43 @@ describe('scraped recipes', function() {
     expect(recipe.course).toStrictEqual({ id: 3, name: 'Dessert' });
   });
 
-  it('should find no image in a style with too many nested parentheses', function() {
-    var extract = require('../dist/sites/cooks-illustrated/extractor').extract;
+  it('should read the image from a background, up to its limits', function() {
+    var extract = require('../dist/sites/cooks-illustrated/extractor').extract,
+        limits = require('../dist/sites/limits'),
+        image = function(background) {
+          return extract('<div class="recipe-image"><div class="image" style="background: ' +
+            background.replaceAll('"', '&quot;') + '"></div></div>').image;
+        },
+        nest = function(depth) { return '('.repeat(depth) + 'a' + ')'.repeat(depth); },
+        long = 'a'.repeat(limits.MAX_BACKGROUND_LENGTH);
 
-    expect(extract('<div class="recipe-image"><div class="image" style="background: ' + '('.repeat(1000000) + '">x</div></div>').image)
-      .toStrictEqual({});
+    expect(image("#fff url('a.jpg') no-repeat, url('b.jpg')")).toStrictEqual({ src: 'a.jpg' });
+    expect(image("url('a,(b).jpg')")).toStrictEqual({ src: 'a,(b).jpg' });
+    expect(image('url("a.jpg")')).toStrictEqual({ src: 'url("a.jpg")' });
+    expect(image(nest(limits.MAX_BACKGROUND_DEPTH))).toStrictEqual({ src: nest(limits.MAX_BACKGROUND_DEPTH) });
+    expect(image(nest(limits.MAX_BACKGROUND_DEPTH + 1))).toStrictEqual({});
+    expect(image(long)).toStrictEqual({ src: long });
+    expect(image(long + 'a')).toStrictEqual({});
+  });
+
+  it('should split a CSS value', function() {
+    var splitCSS = require('../dist/util/text').splitCSS;
+
+    [
+      ['', ['']],
+      ['a, b ,', ['a', 'b', '']],
+      ['url("a,\'(b") no-repeat, red', ['url("a,\'(b")', 'red']],
+      ["f(g( 'a)' , b), url(\"it's\")), c", ["f(g('a)',b),url(\"it's\"))", 'c']],
+      ['f(a) g(b), c', ['f(a)']],
+      ['a), b', ['a']],
+      ['f(g(a', ['f(g(a))']],
+      // A quote without an end runs to the end.
+      ["a, 'b), c(", ['a', "'b), c("]],
+      ['f("a", "b), c', ['f("a","b), c)']],
+    ].forEach(function(test) {
+      expect(splitCSS(test[0], 2), test[0]).toStrictEqual(test[1]);
+    });
+    expect(splitCSS('a, f(g(h(b)))', 2)).toStrictEqual([]);
   });
 
   it('should trim and decode the food network tags', async function() {

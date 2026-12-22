@@ -40,6 +40,12 @@ export const MAX_SUMMARIES = 20;
 /** Characters in all these paragraphs together. The rest is left out. */
 export const MAX_SUMMARY_LENGTH = 1_000_000;
 
+/** Characters in the CSS background that `ci` reads an image from. A longer one gives none. */
+export const MAX_BACKGROUND_LENGTH = 4096;
+
+/** Levels of nested parentheses in this background. One with more gives no image. */
+export const MAX_BACKGROUND_DEPTH = 32;
+
 /**
  * Characters of each title, summary, ingredient, direction or other text in the report that
  * the command line prints. A longer text ends with `…` there. The recipe keeps all of it.

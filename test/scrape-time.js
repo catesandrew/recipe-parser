@@ -48,18 +48,21 @@ var summaries = {
   'a slash and a long value': none,
   'a long value before =': none,
   'a long value before a quote': none,
-  'an image style of 1,000,000 parentheses': { se: [], fn: undefined, ci: [], generic: undefined },
 };
+
+// Only `ci` reads a style.
+var styled = { se: [], fn: undefined, ci: [], generic: undefined };
 
 describe('the time of a scrape', { timeout: 90000 }, function() {
   pages.forEach(function(page) {
     it('should be short: ' + page, async function() {
       var results = await run([page]),
-          expected = summaries[page] || nested;
+          isStyle = page.startsWith('an image style'),
+          expected = isStyle ? styled : summaries[page] || nested;
 
       Object.keys(results).forEach(function(id) {
         expect(results[id].summaries, id).toStrictEqual(expected[id]);
-        expect(results[id].ms, id).toBeLessThan(3000);
+        expect(results[id].ms, id).toBeLessThan(isStyle ? 1000 : 3000);
       });
     });
   });
@@ -74,11 +77,16 @@ describe('the time of a scrape', { timeout: 90000 }, function() {
     });
   });
 
-  it('should find no image in a style that is nested too much', async function() {
-    var results = await run(['an image style of 1,000,000 parentheses']);
+  it('should find no image in a style that is over a limit', async function() {
+    var results = await Promise.all(['1,000,000 parentheses', '1,000,000 commas', '100,001 quotes',
+      '100,000 quotes and another one', 'a quote, parentheses and commas'].map(function(name) {
+      return run(['an image style of ' + name]);
+    }));
 
-    expect(results.ci.found).toBe(true);
-    expect(results.ci.image).toStrictEqual({});
+    results.forEach(function(result) {
+      expect(result.ci.found).toBe(true);
+      expect(result.ci.image).toStrictEqual({});
+    });
   });
 
   // Four times the size takes 4 times as long when the work is linear, and 16 times when it

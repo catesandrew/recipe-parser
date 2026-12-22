@@ -99,8 +99,9 @@ this project follows [Semantic Versioning](https://semver.org/).
 
 - The report of a recipe no longer takes quadratic time for a long text. A paragraph of
   200 KB took 7 seconds, also when nothing was printed.
-- The `ci` scraper returns no image, instead of throwing a `RangeError`, when the style of
-  the image has too many nested parentheses.
+- The `ci` scraper reads the background of an image in linear time. A style with 45 quotes
+  took half a minute, and one with 1,000,000 parentheses threw a `RangeError`. A background
+  of more than 4096 characters, or 32 levels of parentheses, gives no image.
 - The MacGourmet file no longer contains characters that XML forbids. A number or date
   without a value throws a `TypeError`.
 - A page that declares another charset than UTF-8 is decoded with it. Its fractions
