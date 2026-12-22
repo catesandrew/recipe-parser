@@ -119,7 +119,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - `325 degrees for 5 minutes` becomes `325°F for 5 minutes`, and not `325°For 5 minutes`.
 - A text with a very long number no longer takes seconds to convert.
 - A decimal with three or more digits is one number. `1.125 cups` used to parse as the
-  quantity `1.12 to 5`, and a time of `1.125 hours` was read as 125 hours.
+  quantity `1.12 to 5`, and a time of `1.125 hours` was read as 125 hours. Its normalized
+  amount is 1.125, and `0.33 to 1 cup` is normalized to a range like any other.
 - A long number before a line break, or in a time, no longer takes seconds or longer to
   parse. In a time, only the last 15 digits of a longer whole number count.
 - A fraction with a numerator of several digits is one fraction. `16/3 tablespoons` used
@@ -148,9 +149,6 @@ fixed in a change of its own.
   as in `2 6 oz fillets`.
 - `4 6 oz steaks` gets the quantity `4 to 6`, exactly like `4-6 oz steaks`. Its normalized
   amount is therefore a range of 4 to 6 oz, and that of `2 3 lb chickens` 2 to 3 lb.
-- `2.125 cups milk` gets the quantity `2.12 to 5`. Its normalized amount is `uncertain`, and
-  so is that of any range from a number with two decimals to a whole number, unless it
-  starts at a quarter, as `1.25 to 2` does.
 - `1 and 1/2 cups milk` parses as two ingredients, `1` and `1/2 cups milk`.
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and
   `juice of 1 orange`. Only lemons and limes give both their name.

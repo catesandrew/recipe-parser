@@ -188,12 +188,6 @@ function parseWords(text: string): number {
   return last === first ? numerator : numerator + (words.get(last) ?? 0);
 }
 
-// A stopgap for a bug of the parsers, which split a decimal after two digits: '2.125 cups'
-// becomes '2.12 to 5 cups'. A written '0.33 to 1' looks the same, so it is not clear either.
-// Quarters stay, because cooks do write '1.25 to 2'. Remove this when the parsers read
-// '2.125' as one number.
-const splitDecimal = /^\d*\.(?!25|50|75)\d\d to \d+$/;
-
 function parseAmount(
   text: string,
 ): { amount: Amount; rest: string } | undefined {
@@ -209,7 +203,7 @@ function parseAmount(
 
   const [min = 0, max = min] = numbers;
   // '1 1/2 to 1/2' is what the parsers make of '1 1/2 1/2'.
-  if (min > max || splitDecimal.test(match[0])) return undefined;
+  if (min > max) return undefined;
   return { amount: min === max ? min : { min, max }, rest: rest.trim() };
 }
 
