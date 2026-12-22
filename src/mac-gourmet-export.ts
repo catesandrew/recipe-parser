@@ -26,7 +26,6 @@ interface ExportedSection {
 
 type ExportedNode = ExportedIngredient | ExportedSection;
 
-// A key that is present but undefined is written to the plist, so leave it out.
 function exportImage(image?: RecipeImage): { IMAGE?: string } {
   return image?.data ? { IMAGE: image.data } : {};
 }

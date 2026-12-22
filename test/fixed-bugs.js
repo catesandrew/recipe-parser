@@ -93,3 +93,18 @@ describe('words that start with the letters `to`', function() {
     });
   });
 });
+
+describe('missing values in a plist', function() {
+  var stringify = require('../dist/export/plist').stringify;
+
+  it('should be left out, with their key', function() {
+    expect(stringify({ a: undefined, b: 1, c: null, IMAGE: undefined }))
+      .toBe('\n<dict>\n<key>b</key>\n<integer>1</integer>\n</dict>');
+    expect(stringify([undefined, 1, null])).toBe('\n<array>\n<integer>1</integer></array>');
+  });
+
+  it('should not leave out empty values', function() {
+    expect(stringify(['', 0, false]))
+      .toBe('\n<array>\n<string></string>\n<integer>0</integer>\n<false/></array>');
+  });
+});

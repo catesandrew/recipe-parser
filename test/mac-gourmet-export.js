@@ -12,8 +12,6 @@ describe('mac gourmet exporter golden', function() {
     expect(Object.keys(capture.recipes)).toStrictEqual(['full', 'minimal']);
   });
 
-  // Suspected bug frozen in the minimal plist: missing values are written as the
-  // bare text `undefined`, which is not a valid plist.
   Object.keys(capture.recipes).forEach(function(name) {
     it('should export the ' + name + ' recipe object', function() {
       expect(capture.normalize(capture.exportObject(name)))

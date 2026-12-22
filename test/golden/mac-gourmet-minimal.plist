@@ -31,7 +31,6 @@
 <array></array>
 <key>NUTRITION</key>
 <string></string>
-<key>PUBLICATION_PAGE</key>undefined
 <key>SERVINGS</key>
 <integer>1</integer>
 <key>SOURCE</key>
@@ -42,6 +41,5 @@
 <integer>102</integer>
 <key>URL</key>
 <string></string>
-<key>YIELD</key>undefined
 </dict></array>
 </plist>

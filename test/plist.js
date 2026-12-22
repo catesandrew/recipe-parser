@@ -23,6 +23,13 @@ var withoutIllegal = function(text) {
   return text.replace(/[\0\x1f\ufffe]|\ud83c(?!\udf4b)/g, '');
 };
 
+// The fork wrote a missing value as bare text, or as the data of IMAGE.
+var withoutMissing = function(text) {
+  return text
+    .replace(/\n<key>[^<]*<\/key>(?:undefined|<data>(?:undefined|null)<\/data>)/g, '')
+    .replace(/>(?:undefined)+(?=[\n<])/g, '>');
+};
+
 describe('plist serializer golden', function() {
   var expected = capture.readJson('plist-cases.json'),
       cases = plistCases.cases.map(function(value, index) {
@@ -31,12 +38,12 @@ describe('plist serializer golden', function() {
       accepted = cases.filter(function(item) { return !isRejected(item.value); }),
       rejected = cases.filter(function(item) { return isRejected(item.value); });
 
-  it('should write what the node-plist fork wrote, without illegal characters', function() {
+  it('should write what the node-plist fork wrote, without illegal characters and missing values', function() {
     expect(cases).toHaveLength(expected.length);
     expect(accepted).toHaveLength(141);
     accepted.forEach(function(item) {
       // In an array, because the fork returned `undefined` for a missing root value.
-      expect(plist.stringify([item.value])).toBe(withoutIllegal(item.expected));
+      expect(plist.stringify([item.value])).toBe(withoutMissing(withoutIllegal(item.expected)));
     });
   });
 
