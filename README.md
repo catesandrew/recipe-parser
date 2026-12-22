@@ -175,8 +175,8 @@ for (const { aisle, items } of list.aisles) {
   recipe is then `recipe 2`, or `recipe 2 (2)` if another recipe has that id.
 - Ingredients are the same when their names differ only in case, plural, accents, or
   words at the start such as `fresh`, `large` or `chopped`. `flour` and
-  `all-purpose flour` are two items. So are `pasta` and `fresh pasta`, or `pineapple` and
-  `crushed pineapple`: a table lists the products whose name starts with such a word.
+  `all-purpose flour` are two items. So are `pasta` and `fresh pasta`, `penne` and
+  `fresh penne`, or `pineapple` and `crushed pineapple`: a table lists the products whose name starts with such a word.
 - A remark that names a variant goes in front of the name: `milk (skim)` is `skim milk`,
   and not the same as `milk (whole)`. A list of about 40 words, such as `whole`,
   `unsalted`, `low-sodium` and `frozen`, decides that. Any other remark, such as `cut into

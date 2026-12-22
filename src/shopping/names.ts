@@ -41,6 +41,7 @@ const preparations: ReadonlySet<string> = new Set([
 const work: ReadonlySet<string> = new Set([
   'chopped',
   'crushed',
+  'cubed',
   'diced',
   'peeled',
 ]);
@@ -55,6 +56,10 @@ const choices: ReadonlySet<string> = new Set([
   'small',
 ]);
 
+// The parsers write `chopped liver` as `liver, chopped`. That can be the product or work for
+// the cook, so it is not merged with `liver`.
+const choppedMeat = /^chopped (?:beef|liver|steak)/;
+
 /**
  * Products whose name starts with a preparation or a choice. They differ from the food
  * without that word: `crushed pineapple` is canned, and `toasted sesame oil` is a
@@ -62,8 +67,18 @@ const choices: ReadonlySet<string> = new Set([
  * hyphen counts as a space.
  */
 const products = [
+  'beaten rice',
+  'boiling bacon',
+  'boiling chicken',
+  'boiling fowl',
+  'boiling onion',
+  'boiling potato',
+  'boiling sausage',
+  'chopped beef',
   'chopped clam',
   'chopped green chil',
+  'chopped liver',
+  'chopped steak',
   'chopped tomato',
   'cold brew',
   'cold cut',
@@ -78,11 +93,18 @@ const products = [
   'crushed red chil',
   'crushed red pepper',
   'crushed tomato',
+  'crushed wheat',
+  'cubed steak',
   'diced green chil',
   'diced tomato',
   'fresh anchov',
+  'fresh angel hair',
   'fresh bread crumb',
   'fresh breadcrumb',
+  'fresh bucatini',
+  'fresh cannelloni',
+  'fresh capellini',
+  'fresh cavatelli',
   'fresh cheese',
   'fresh chorizo',
   'fresh clam',
@@ -91,42 +113,68 @@ const products = [
   'fresh egg noodle',
   'fresh egg pasta',
   'fresh fettuccine',
+  'fresh fettucine',
+  'fresh fusilli',
+  'fresh gnocchi',
   'fresh goat cheese',
   'fresh ham',
   'fresh horseradish',
-  'fresh lasagna',
+  'fresh lasagn',
   'fresh linguine',
+  'fresh linguini',
+  'fresh macaroni',
+  'fresh manicotti',
   'fresh mozzarella',
   'fresh noodle',
+  'fresh orecchiette',
+  'fresh pappardelle',
   'fresh pasta',
+  'fresh penne',
+  'fresh ramen',
   'fresh ravioli',
+  'fresh rice noodle',
+  'fresh rigatoni',
   'fresh salmon',
   'fresh sardine',
   'fresh sausage',
+  'fresh soba',
   'fresh spaghetti',
+  'fresh tagliatelle',
+  'fresh tagliolini',
   'fresh tortellini',
+  'fresh tortelloni',
   'fresh tuna',
   'fresh turmeric',
+  'fresh udon',
+  'fresh vermicelli',
   'fresh yeast',
+  'fresh ziti',
   'grated horseradish',
   'large curd',
   'large flake',
+  'large lima',
   'large pearl',
   'large shell',
   'medium cheddar',
   'medium dry',
+  'medium firm',
   'medium grain',
   'medium hot',
   'medium roast',
   'medium salsa',
-  'medium sherry',
   'medium shell',
+  'medium sherry',
   'minced beef',
+  'minced chicken',
+  'minced clam',
   'minced lamb',
   'minced meat',
   'minced pork',
+  'minced turkey',
+  'minced veal',
   'peeled tomato',
   'ripe olive',
+  'ripe plantain',
   'shredded chicken',
   'shredded coconut',
   'shredded wheat',
@@ -137,7 +185,9 @@ const products = [
   'small curd',
   'small pasta',
   'small pearl',
+  'small red bean',
   'small shell',
+  'small white bean',
   'toasted bread crumb',
   'toasted breadcrumb',
   'toasted coconut',
@@ -271,7 +321,7 @@ export function addVariants(
   const namesVariant = (word: string) =>
     variants.has(word) ||
     ((choices.has(word) || preparations.has(word)) &&
-      !work.has(word) &&
+      (!work.has(word) || choppedMeat.test(`${word} ${words[0]}`)) &&
       isProduct([word, ...words]));
   // 'skim', or 'shredded fresh' before 'mozzarella'.
   const isVariant = (remark: string) => {
