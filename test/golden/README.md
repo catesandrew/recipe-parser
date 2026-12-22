@@ -9,7 +9,9 @@ them unchanged.
 
 - `plist-cases.js` holds the inputs of the plist serializer, and `plist-cases.json`
   what the node-plist fork wrote for them. The fork is no longer a dependency, so
-  `regen.js` does not write this file.
+  `regen.js` does not write this file. The serializer now differs from it on purpose:
+  it strips characters that XML forbids, and throws for NaN, infinity, invalid dates
+  and binary data. `test/plist.js` allows for that.
 
 The category averages are truncated floating point values. A new V8 or `natural`
 version could shift them by one.

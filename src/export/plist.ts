@@ -26,27 +26,43 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 */
 
+// XML 1.0 has no way to write these: most control characters, U+FFFE, U+FFFF and
+// unpaired surrogates.
+function stripIllegal(text: string): string {
+  return text.replace(
+    /[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu,
+    '',
+  );
+}
+
 function escapeXml(text: string): string {
-  return text
+  return stripIllegal(text)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
 
-// The output must stay byte-identical to the fork's. So the numbers in a date have
+// The output must stay byte-identical to the fork's, except that the fork kept illegal
+// characters, and wrote invalid output where this throws a TypeError. So the numbers in a date have
 // no leading zeros, and `</array>` does not start on a new line.
 export function stringify(value: unknown): string {
   // Unlike `typeof`, the tag also recognizes boxed primitives, as the fork does.
   switch (Object.prototype.toString.call(value)) {
     case '[object Number]': {
       const text = String(value);
+      if (!Number.isFinite(Number(value))) {
+        throw new TypeError(`a plist cannot hold the number ${text}`);
+      }
       // `parseInt` stops at the `e` of `1e+21`, so such a number is a <real>.
       const tag = parseFloat(text) === parseInt(text, 10) ? 'integer' : 'real';
       return `\n<${tag}>${text}</${tag}>`;
     }
     case '[object Date]': {
       const date = value as Date;
+      if (Number.isNaN(date.getTime())) {
+        throw new TypeError('a plist cannot hold an invalid date');
+      }
       const day = `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}-${date.getUTCDate()}`;
       const time = `${date.getUTCHours()}:${date.getUTCMinutes()}:${date.getUTCSeconds()}`;
       return `\n<date>${day}T${time}Z</date>`;
@@ -71,12 +87,16 @@ export function stringify(value: unknown): string {
     return 'undefined';
   }
 
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
+    throw new TypeError('binary data is only supported under the key IMAGE');
+  }
+
   let entries = '';
   for (const [key, entry] of Object.entries(value)) {
     // IMAGE holds base64 text. It is written as it is, on the line of its key.
     entries +=
       key === 'IMAGE'
-        ? `\n<key>IMAGE</key><data>${entry}</data>`
+        ? `\n<key>IMAGE</key><data>${stripIllegal(String(entry))}</data>`
         : `\n<key>${escapeXml(key)}</key>${stringify(entry)}`;
   }
   return `\n<dict>${entries}\n</dict>`;

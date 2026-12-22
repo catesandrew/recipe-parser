@@ -30,7 +30,7 @@ this project follows [Semantic Versioning](https://semver.org/).
   after 30 seconds, and after 10 MiB for a page or 20 MiB for an image.
 - The library no longer writes to stdout. The command line still does.
 - A serializer in this package replaces the `plist` git dependency, so an install no
-  longer needs GitHub. The MacGourmet file is unchanged.
+  longer needs GitHub.
 
 ### Added
 
@@ -41,6 +41,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The MacGourmet file no longer contains characters that XML forbids. A number or date
+  without a value throws a `TypeError`.
 - A page that declares another charset than UTF-8 is decoded with it. Its fractions
   used to be lost.
 
