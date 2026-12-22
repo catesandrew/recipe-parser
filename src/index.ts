@@ -33,7 +33,7 @@ export type {
 } from './model/recipe';
 export type { ScrapedRecipe } from './sites/mapping';
 export type { Scraper } from './sites/scraper';
-export type { Fetch } from './util/fetch';
+export type { Fetch, FetchResponse } from './util/fetch';
 export type { RecipeImage } from './util/images';
 
 /**

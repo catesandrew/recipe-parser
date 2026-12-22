@@ -67,6 +67,21 @@ try {
 console.log(JSON.stringify({ names: Object.keys(api).sort(), version: api.version, unknown, parsed }));
 `;
 
+function tsconfig(lib, files) {
+  return JSON.stringify({
+    compilerOptions: {
+      strict: true,
+      noEmit: true,
+      module: 'nodenext',
+      target: 'es2024',
+      skipLibCheck: false,
+      types: [],
+      lib,
+    },
+    files,
+  });
+}
+
 const files = {
   'package.json': '{ "private": true }',
   'empty.npmrc': '',
@@ -98,6 +113,16 @@ export { exported, first, scraped, UnknownIdError };
   'types.cts': `import recipeParser = require('recipe-parser');
 export const parsed: recipeParser.ParsedIngredient = recipeParser.getParser('se').parseIngredient('1 egg');
 `,
+  // The global fetch and Response fit the types of this package.
+  'dom.mts': `import { getParser, getScraper, type Fetch } from 'recipe-parser';
+const fetches: Fetch[] = [globalThis.fetch, async () => new Response('')];
+export const scraped = fetches.map((fetch) =>
+  getScraper('se').scrape('http://example.com/', getParser('se'), { fetch }),
+);
+`,
+  // No DOM library and no @types/node: the types must not need them.
+  'tsconfig.json': tsconfig(['es2024'], ['types.mts', 'types.cts']),
+  'tsconfig.dom.json': tsconfig(['es2024', 'dom'], ['dom.mts']),
 };
 
 try {
@@ -121,21 +146,15 @@ try {
   check(`parses ${lines.length} lines`, parsed.length === lines.length * 2);
   check('exports', names.length === 6);
 
-  // No @types/node here, so this also shows that the types do not need it.
-  run(process.execPath, [
-    tsc,
-    '--strict',
-    '--noEmit',
-    '--module',
-    'nodenext',
-    '--target',
-    'es2024',
-    '--lib',
-    'es2024,dom',
-    'types.mts',
-    'types.cts',
-  ]);
-  check('types', true);
+  // tsc prints its errors to stdout, which the exception does not show.
+  for (const config of ['tsconfig.json', 'tsconfig.dom.json']) {
+    execFileSync(process.execPath, [tsc, '--project', config], {
+      cwd: dir,
+      env,
+      stdio: 'inherit',
+    });
+    check(`types with ${config}`, true);
+  }
 
   const bin = path.join(dir, 'node_modules', '.bin', 'scrub-recipe');
   check('cli --version', run(bin, ['--version']).trim() === pkg.version);
