@@ -156,6 +156,12 @@ fixed in a change of its own.
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
+- Other quantities are still read wrongly, with no warning. `1,000 g` gives `1`, `1½ cups`
+  gives `1`, `1-1/2` gives `1 to 1/2`, `1.125/2 cups` gives `1`, and `1 and 1/2 cups` splits
+  into two ingredients. In times, `1/0 hours` gives a number that is not finite.
+- Some regular expressions take quadratic time on a very long line. Ten thousand `(` take
+  about 2 seconds, and 50,000 digits followed by 50,000 spaces and a `/` take about 17
+  seconds, in the patterns that split on `and` and `or`.
 - The direction of a second ingredient with its own quantity is lost or misplaced.
   `1 cup sugar and 2 cups finely chopped walnuts` loses `finely chopped`, and
   `1 cup oil or 2 tablespoons butter, melted` gives `melted` to the oil. `getAllPieces`
