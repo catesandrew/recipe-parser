@@ -311,6 +311,97 @@ describe('normalizeIngredient', function() {
   });
 });
 
+// Lines through the real parsers, with every field of `normalized` except `kind`.
+['ci', 'se'].forEach(function(site) {
+  describe('normalizeIngredient after the parser ' + site, function() {
+    var normalize = function(line) {
+      var parsed = quantity.normalizeIngredient(recipeParser.parseIngredient(site, line)),
+          list = Array.isArray(parsed) ? parsed : parsed.isDivider ? parsed.ingredients : [parsed];
+
+      return list.map(function(ingredient) { return ingredient.normalized; });
+    };
+
+    [
+      ['lb', 'lb'], ['oz', 'oz'], ['g', 'g'], ['kg', 'kg'], ['ml', 'ml'], ['l', 'l'], ['tsp', 'tsp'],
+      ['tbsp', 'tbsp'], ['T', 'tbsp'], ['t', 'tsp'], ['c', 'cup'], ['fl oz', 'fl oz'], ['pt', 'pint'],
+      ['qt', 'quart'], ['pkg', 'package'], ['lbs.', 'lb'], ['Oz.', 'oz'], ['Tbsp.', 'tbsp'], ['C.', 'cup'],
+      ['fl. oz.', 'fl oz'], ['fluid ounces', 'fl oz'], ['doz', 'dozen']
+    ].forEach(function(row) {
+      it('should find the unit ' + row[0], function() {
+        expect(normalize('2 ' + row[0] + ' foo'))
+          .toStrictEqual([{ amount: 2, unit: row[1], kind: units.kindOf(row[1]), text: '2 ' + row[0] }]);
+      });
+    });
+
+    [
+      ['250g flour', { amount: 250, unit: 'g', text: '250 g' }],
+      ['250ml milk', { amount: 250, unit: 'ml', text: '250 ml' }],
+      ['1-2 lb beef', { amount: range(1, 2), unit: 'lb', text: '1 to 2 lb' }],
+      ['100 to 150 g flour', { amount: range(100, 150), unit: 'g', text: '100 to 150 g' }],
+      ['4 oz (113 g) butter', { amount: 4, unit: 'oz', text: '4 oz' }],
+      ['8 ounces milk', { amount: 8, unit: 'oz', text: '8 ounces' }],
+      ['1 cup 2% milk', { amount: 1, unit: 'cup', text: '1 cup' }],
+      // Not a unit
+      ['2 limes', { amount: 2, unit: 'each', text: '2' }],
+      ['2 T-bone steaks', { amount: 2, unit: 'each', text: '2' }],
+      ['2 large eggs', { amount: 2, unit: 'each', note: 'large', text: '2 large' }],
+      // Fractions
+      ['1\u00bd lb beef', { amount: 1.5, unit: 'lb', text: '1 \u00bd lb' }],
+      ['1\u00bd cups milk', { amount: 1.5, unit: 'cup', text: '1 \u00bd cups' }],
+      ['\u00bd tsp salt', { amount: 0.5, unit: 'tsp', text: '\u00bd tsp' }],
+      // Compound amounts
+      ['1 lb 4 oz beef', { amount: 1.25, unit: 'lb', text: '1 lb 4 oz' }],
+      ['1 lb, 4 oz beef', { amount: 1.25, unit: 'lb', text: '1 lb 4 oz' }],
+      ['1 pound 4 ounces beef', { amount: 1.25, unit: 'lb', text: '1 pound 4 ounces' }],
+      ['2 cups, 3 tbsp milk', { amount: 2.1875, unit: 'cup', text: '2 cups 3 tbsp' }],
+      ['2 cups plus 3 tbsp milk', { amount: 2.1875, unit: 'cup', text: '2 cups plus 3 tbsp' }],
+      // Package sizes
+      ['2 (14 oz) cans tomatoes', { amount: 2, unit: 'can', note: '14 oz', text: '2 (14 oz) cans' }],
+      ['1 package 10 ounces spinach', { amount: 1, unit: 'package', note: '10 ounces', text: '1 package 10 ounces' }],
+      ['2 x 400g', { amount: 2, unit: 'each', note: '400g', text: '2 x 400g' }],
+      ['2x400g', { amount: 2, unit: 'each', note: '400g', text: '2 x 400g' }],
+      ['2 x 400g tins tomatoes', { amount: 2, unit: 'tin', note: '400g', text: '2 x 400g tins' }],
+      ['2x400g tins tomatoes', { amount: 2, unit: 'tin', note: '400g', text: '2 x 400g tins' }],
+      // The parser drops an amount in words.
+      ['two thirds cup milk', undefined],
+      ['a quarter cup milk', undefined]
+    ].forEach(function(row) {
+      it('should normalize ' + JSON.stringify(row[0]), function() {
+        var expected = row[1] && Object.assign({ kind: units.kindOf(row[1].unit) }, row[1]);
+        expect(normalize(row[0])).toStrictEqual([expected]);
+      });
+    });
+
+    // The line, and the text that is not clear.
+    [
+      ['2 T', '2 T'], ['2 c', '2 c'], ['2 T bone steaks', '2 T'],
+      ['1 cup minus 1 tbsp flour', '1 cup minus 1 tbsp'], ['1 cup to 2 cups milk', '1 cup to 2 cups'],
+      ['1 cup/240 ml milk', '1 cup 240 ml'], ['1 quarter cup milk', '1 quarter cup milk'],
+      ['1e3 g flour', '1 e3 g flour'], ['1 000 g flour', '1 to 000 g'], ['1 500 g flour', '1 to 500 g'],
+      ['1,000 g flour', '1 000 g flour'], ['1 1/2 1/2 cups milk', '1 1/2 to 1/2 cups'],
+      ['1 1/0 cups milk', '1 1/0 cups'], ['2% milk', '2 % milk'],
+      ['3 pounds \u00bd-inch-thick steaks', '3 pounds \u00bd-inch-thick steaks'],
+      ['2 \u00bd-inch pieces ginger', '2 \u00bd-inch pieces ginger'], ['1\u00bd-2 cups milk', '1 \u00bd-2 cups milk'],
+      // The parsers make a range of these.
+      ['2 14 oz cans tomatoes', '2 to 14 oz cans'], ['2 14 ounce cans tomatoes', '2 to 14 ounce cans'],
+      ['1 14-oz can tomatoes', '1 to 14 -oz can tomatoes']
+    ].forEach(function(row) {
+      it('should be uncertain about ' + JSON.stringify(row[0]), function() {
+        expect(normalize(row[0]))
+          .toStrictEqual([{ note: row[1].replaceAll('\u00bd', '1/2'), uncertain: true, text: row[1] }]);
+      });
+    });
+
+    it('should not count an ingredient that lost its unit', function() {
+      var beef = { amount: 2, unit: 'lb', kind: 'mass', text: '2 lb' },
+          unclear = { note: '2', uncertain: true, text: '2' };
+
+      expect(normalize('2 lb beef and pork')).toStrictEqual([beef, unclear]);
+      expect(normalize('2 lb beef or pork')).toStrictEqual([beef, unclear]);
+    });
+  });
+});
+
 describe('normalization of the corpus', function() {
   var flatten = function(parsed) {
     if (Array.isArray(parsed)) { return parsed.flatMap(flatten); }
@@ -342,15 +433,16 @@ describe('normalization of the corpus', function() {
     expect(percentWithAmount('se', linesOf('serious-eats'))).toBeGreaterThanOrEqual(91.1);
   });
 
-  // Measured: 15 of 6670, 0.22%. This is a list of names, such as `kosher salt`, so
-  // there is hardly an amount to find. The test shows that no name throws.
+  // Measured: 10 of 6670, 0.15%. This is a list of names, such as `kosher salt`, so
+  // there is hardly an amount to find. The test shows that no name throws. `2% milk`
+  // must not count as 2.
   it('should normalize the Good Eats names', function() {
     var names = Object.values(require('../src/data/good-eats')).flatMap(function(episode) {
       return episode.ingredients;
     });
 
     expect(names.length).toBe(6474);
-    expect(percentWithAmount('se', names)).toBeGreaterThanOrEqual(0.2);
+    expect(percentWithAmount('se', names)).toBeCloseTo(0.15, 2);
   });
 });
 

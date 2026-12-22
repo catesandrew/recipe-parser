@@ -329,6 +329,96 @@ function build(
   };
 }
 
+// What cannot follow a number that stands alone: a size, a cut number or a joiner, as in
+// '-inch pieces', '000 g', 'quarter cup' and '-2 cups'.
+const continuesNumber =
+  /^(?:[-\u2013\u2014+/*×%°\d]|\.\d|"(?![a-z])|e\d|(?:x|to|or|and|plus|minus|less|inch|inches|half|third|quarter|fourth|fifth|sixth|eighth)(?![\w'\u2019-]))/i;
+
+// These letters are units only before the name of a food: 'T butter', but not 'T bone'.
+const isLetterUnit = /^[tc]\.?$/i;
+const isFood = /^(?!bone\b)[a-z]{2}/i;
+
+/**
+ * Find the text of the amount. The parsers know only units that are written out, and one
+ * number. The rest of the amount is still at the start of the description: '1 lb 4 oz
+ * beef' has the quantity '1' and the description 'lb 4 oz beef'.
+ */
+function findAmountText(ingredient: Ingredient): {
+  text: string;
+  isClear: boolean;
+} {
+  const {
+    quantity = '',
+    measurement = '',
+    description = '',
+    alt = '',
+  } = ingredient;
+  const join = (...parts: string[]) => parts.filter(Boolean).join(' ');
+  // Enough to show what is not clear.
+  const start = (text: string) => text.split(' ', 3).join(' ');
+
+  let rest = description;
+  // '1½ cups milk' is 1 cup of '½ milk'. Put the fraction back.
+  const fraction = /^[\u00bc-\u00be\u2150-\u215e]/.exec(rest)?.[0] ?? '';
+  if (fraction) {
+    rest = rest.slice(1).trimStart();
+    // '½-inch-thick steaks', '½-2 cups milk'
+    if (continuesNumber.test(rest)) {
+      const text = join(quantity, measurement, start(description));
+      return { text, isClear: false };
+    }
+  }
+
+  let text = join(quantity, fraction, measurement);
+  if (!measurement) {
+    const multiple = times.exec(rest)?.[0];
+    const size = multiple && parsePackage(rest.slice(multiple.length));
+    if (size) {
+      const container = findLeadingUnit(size.rest)?.name ?? '';
+      return {
+        text: join(text, multiple.trim(), size.text, container),
+        isClear: true,
+      };
+    }
+
+    // The parsers cut '1,000 g flour' and '1 lb, 4 oz beef' at the comma.
+    const leading = findLeadingUnit(rest);
+    if (alt && (leading ? !leading.rest : !rest)) rest = join(rest, alt);
+    if (continuesNumber.test(rest)) {
+      return { text: join(text, start(rest)), isClear: false };
+    }
+
+    const found = findLeadingUnit(rest);
+    if (!found) return { text, isClear: true };
+    text = join(text, found.name);
+    rest = found.rest;
+    if (isLetterUnit.test(found.name) && !isFood.test(rest)) {
+      return { text, isClear: false };
+    }
+  } else if (!rest) {
+    rest = alt;
+  }
+
+  // '4 oz beef', 'plus 3 tbsp milk'
+  const part = parseMeasure(rest.replace(joiner, ''));
+  if (part) {
+    const end = rest.length - part.rest.length;
+    return { text: join(text, rest.slice(0, end).trim()), isClear: true };
+  }
+  if (otherJoiner.test(rest)) {
+    return { text: join(text, start(rest)), isClear: false };
+  }
+  // The parsers make '2 to 14' of '2 14 oz cans', so look at the word after the unit.
+  const container = / to /.test(quantity) && findLeadingUnit(rest)?.name;
+  return { text: join(text, container || ''), isClear: true };
+}
+
+// The parsers also write ' to ' between two numbers without a word: '1 500 g' becomes
+// '1 to 500'. No cook asks for a range that wide.
+function isTooWide(amount: Amount | undefined): boolean {
+  return typeof amount === 'object' && amount.max >= 10 * amount.min;
+}
+
 function normalizeOne(ingredient: Ingredient): Ingredient {
   const {
     quantity,
@@ -337,23 +427,20 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
     direction = '',
   } = ingredient;
 
-  // The parsers leave a unicode fraction in the description: '1½ cups milk' is 1 cup
-  // of '½ milk'. Put it back.
-  const fraction = /^[\u00bc-\u00be\u2150-\u215e]/.exec(description)?.[0];
-  const quantityText = [quantity, fraction].filter(Boolean).join(' ');
-
-  if (quantityText) {
-    const { text, ...rest } = normalizeQuantity(
-      `${quantityText} ${measurement}`.trim(),
-    );
-    const isCount = rest.amount !== undefined && !rest.unit && !measurement;
+  if (quantity || /^[\u00bc-\u00be\u2150-\u215e]/.test(description)) {
+    const { text, isClear } = findAmountText(ingredient);
+    const normalized = isClear ? normalizeQuantity(text) : unclear(text);
+    if (isTooWide(normalized.amount)) {
+      return { ...ingredient, normalized: unclear(text) };
+    }
+    const isCount =
+      normalized.amount !== undefined && !normalized.unit && !measurement;
     return {
       ...ingredient,
       normalized: {
-        ...rest,
+        ...normalized,
         // '2' limes
         ...(isCount && { unit: 'each', kind: 'count' }),
-        text,
       },
     };
   }
@@ -376,11 +463,32 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
     : { ...ingredient };
 }
 
+// '2 lb beef and pork' becomes '2' of 'lb beef' and '2' of 'pork'. The second one lost
+// its unit, so it is not a count.
+function normalizeAll(ingredients: readonly Ingredient[]): Ingredient[] {
+  const all = ingredients.map(normalizeOne);
+  const [first] = all;
+  const lostUnit =
+    first?.normalized?.unit !== 'each' &&
+    !first?.measurement &&
+    first?.quantity;
+  return all.map((ingredient) => {
+    const { normalized, quantity } = ingredient;
+    return lostUnit && quantity === lostUnit && normalized?.unit === 'each'
+      ? { ...ingredient, normalized: unclear(normalized.text) }
+      : ingredient;
+  });
+}
+
 /**
  * Add the field `normalized` to what `parseIngredient` returns. The argument does
  * not change, and neither does any other field.
  *
  * An ingredient without a quantity, such as `Cooking spray`, gets no `normalized`.
+ *
+ * The parsers do not know abbreviated units: `2 lb beef` has the description `lb beef`.
+ * The unit is taken from there. The single letters `T`, `t` and `c` count as a unit only
+ * before the name of a food. Without one, as in `2 c`, the result is `uncertain`.
  *
  * @example
  * ```ts
@@ -399,7 +507,7 @@ export function normalizeIngredient(parsed: ParsedIngredient): ParsedIngredient;
 export function normalizeIngredient(
   parsed: ParsedIngredient,
 ): ParsedIngredient {
-  if (Array.isArray(parsed)) return parsed.map(normalizeOne);
+  if (Array.isArray(parsed)) return normalizeAll(parsed);
   if (!parsed.isDivider) return normalizeOne(parsed);
-  return { ...parsed, ingredients: parsed.ingredients.map(normalizeOne) };
+  return { ...parsed, ingredients: normalizeAll(parsed.ingredients) };
 }
