@@ -3,6 +3,9 @@
 `.github/workflows/release.yml` publishes to npm when a `v*` tag is pushed. A published
 version cannot be replaced, and its number can never be used again.
 
+A real publish needs a tag whose commit is on `master`. The workflow stops a manual run
+from a branch with `dry_run` off, and a tag on a side branch, before it builds anything.
+
 ## Once: configure trusted publishing
 
 With [trusted publishing](https://docs.npmjs.com/trusted-publishers), npm accepts the

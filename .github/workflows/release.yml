@@ -23,6 +23,25 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The guard below needs the history of master.
+          fetch-depth: 0
+      # A real publish comes only from a version tag whose commit is on master. A manual
+      # run from a branch, or a tag on a side branch, stops here.
+      - name: Guard a real publish
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          if [ "$REF_TYPE" != tag ]; then
+            echo "A real publish needs a version tag; this run is on a $REF_TYPE." >&2
+            exit 1
+          fi
+          git fetch --no-tags origin master
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "The tag $GITHUB_REF_NAME is not on master." >&2
+            exit 1
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 24
