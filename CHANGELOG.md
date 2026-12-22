@@ -110,6 +110,9 @@ fixed in a change of its own.
   Illustrated scraper is unverified, because the site is paywalled. See
   [docs/scraper-status.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/scraper-status.md).
 - The scrapers that read JSON-LD lose the headings of ingredient groups.
+- `1 14-ounce can black beans` gets the quantity `1 to 14` and the description
+  `-ounce can black beans`. Its normalized amount is `uncertain`. Two numbers that could
+  be a range, as in `2 12 oz steaks`, do become one: 2 to 12 oz.
 - `1 and 1/2 cups milk` parses as two ingredients, `1` and `1/2 cups milk`.
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and
   `juice of 1 orange`. Only lemons and limes give both their name.
