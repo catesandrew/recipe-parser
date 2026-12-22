@@ -197,6 +197,32 @@ describe('options', function() {
     });
   });
 
+  // A size does not hide the spoon form.
+  [
+    'large pinch', 'small pinch', 'large dash', 'medium pinch', 'big pinch', 'generous pinch', 'good pinch', 'healthy pinch',
+    'tiny pinch', 'hefty pinch', 'heaping teaspoon', 'scant tablespoon', 'small splash', 'generous drizzle', 'large pinches',
+    'a pinch', 'a dash', 'a splash', 'a drizzle', 'one pinch', '1 large pinch', 'a large pinch', '1 big dash', '1 large drizzle',
+    '2 large pinches', 'a good splash'
+  ].forEach(function(amount) {
+    it('should not take the whole food for ' + amount + ', or the other way around', function() {
+      ['ci', 'se'].forEach(function(site) {
+        [['red pepper', '2 red peppers'], ['coriander', '1 bunch coriander'], ['fennel', '1 bulb fennel']].forEach(function([name, whole]) {
+          ['', 'of '].forEach(function(of) {
+            var line = amount + ' ' + of + name,
+                find = function(have, text) {
+                  return recommend([have], [[recipeParser.parseIngredient(site, text)]], { pantry: [] })[0];
+                };
+
+            expect(find(whole, line)).toMatchObject({ coverage: 0, missingCount: 1, notes: [] });
+            expect(find(line, whole)).toMatchObject({ coverage: 0, missingCount: 1, notes: [] });
+            // A bare `red pepper` is the vegetable.
+            expect(find(name, line).coverage).toBe(name === 'red pepper' ? 0 : 1);
+          });
+        });
+      });
+    });
+  });
+
   it('should need both forms of a name', function() {
     var lines = ['1 bunch coriander', '1 teaspoon coriander', 'coriander'];
 
