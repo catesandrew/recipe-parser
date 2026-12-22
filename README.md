@@ -44,6 +44,7 @@ The first argument is the site whose rules to use:
 | `se`              | Serious Eats                                               |
 | `ci`, `atk`, `cc` | Cook's Illustrated, America's Test Kitchen, Cook's Country |
 | `fn`              | Food Network                                               |
+| `generic`         | Any other site. `parseIngredient` never throws.            |
 
 `parseIngredient` returns one of:
 
@@ -306,6 +307,8 @@ margarine`. Alternatives come last, in the order of the recipe, and take the fir
 - `getExporter('mgd')` creates the MacGourmet Deluxe exporter.
 - `getScraper(site)` returns the scraper of a site. It is
   [experimental](#scrapers-are-experimental).
+- `scraperForUrl(url)` returns the scraper for a page, and `siteForUrl(url)` the id of
+  its site. For a site that is not in the table, that is [`generic`](#scrape-any-site).
 - `version` is the version of this package.
 - `UnknownIdError` is thrown for an id that does not exist. It has the fields `kind`
   and `id`.
@@ -342,9 +345,54 @@ This scrapes the page and writes `chili.mgourmet4`. Without `--output`, the file
 `~/Desktop/recipe.mgourmet4`. A file that already exists is replaced only with
 `--force`. If the file cannot be written, the exit code is 1. `--help` lists every option. In a checkout, run `bin/scrub-recipe`.
 
+`--parser generic` reads a page of any site that has a schema.org `Recipe`. If the page
+has none, the exit code is 1.
+
 `--save`, and answering yes under `--ingredients`, add the scraped ingredients to the
 regression data in `test/data/`. The package does not contain that data, and there is
-none for Food Network. Without it, `--save` exports the recipe and prints a warning.
+none for Food Network and `generic`. Without it, `--save` exports the recipe and prints a warning.
+
+## Scrape any site
+
+Many recipe sites describe their recipes with schema.org data. The `generic` scraper
+reads the `Recipe` in the JSON-LD of a page, or else in its microdata.
+
+```ts
+import { getParser, scraperForUrl, siteForUrl } from 'recipe-parser';
+
+const url = 'https://example.com/soup';
+const page = `<script type="application/ld+json">{
+  "@type": "Recipe",
+  "name": "Tomato Soup",
+  "totalTime": "PT1H20M",
+  "recipeIngredient": ["2 tomatoes, diced", "1½ cups stock"],
+  "recipeInstructions": [{ "@type": "HowToStep", "text": "Simmer." }]
+}</script>`;
+
+const [recipe] = await scraperForUrl(url).scrape(
+  url,
+  getParser(siteForUrl(url)),
+  {
+    fetch: async () => new Response(page), // Leave this out to fetch the page.
+  },
+);
+console.log(recipe.title, recipe.totalTime, recipe.ingredients);
+// Tomato Soup PT1H20M [
+//   { quantity: '2', description: 'tomatoes', direction: 'diced' },
+//   { quantity: '1 1/2', measurement: 'cups', description: 'stock' }
+// ]
+```
+
+The list of recipes is empty if the page has none. If it has several, you get the first
+of the most complete ones. `authors`, `cookTime`, `videoUrl`, `nutrition` and `rating`
+are set too, if the page has them.
+
+The scraper limits what it reads from a page, and leaves out the rest. For example, it
+skips a JSON-LD block of more than 1,000,000 characters, and reads at most 300
+ingredients. `src/sites/jsonld/limits.ts` lists every limit.
+
+It was written from the schema.org specification and tested on hand-made pages only.
+Check that a site allows you to scrape it.
 
 ## Scrapers are experimental
 
