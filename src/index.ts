@@ -42,6 +42,16 @@ export {
   type Unit,
   type UnitKind,
 } from './parsing/units';
+export type { Aisle } from './shopping/aisles';
+export {
+  buildShoppingList,
+  type Quantity,
+  type ShoppingAisle,
+  type ShoppingItem,
+  type ShoppingList,
+  type ShoppingListOptions,
+  type ShoppingRecipe,
+} from './shopping/shopping-list';
 export type { ScrapedRecipe } from './sites/mapping';
 export type { Scraper } from './sites/scraper';
 export type {

@@ -76,10 +76,10 @@ describe('public api', function() {
   it('should export only the documented names', function() {
     // The names with `normalize` and `convert` turn the strings of the parsers into
     // numbers. They are separate functions so that `parseIngredient` returns what it
-    // always did.
+    // always did. `buildShoppingList` is the feature that uses them.
     expect(Object.keys(recipeParser).sort()).toStrictEqual([
-      'UnknownIdError', 'convertQuantity', 'getExporter', 'getParser', 'getScraper',
-      'normalizeIngredient', 'normalizeQuantity', 'parseIngredient', 'version'
+      'UnknownIdError', 'buildShoppingList', 'convertQuantity', 'getExporter', 'getParser',
+      'getScraper', 'normalizeIngredient', 'normalizeQuantity', 'parseIngredient', 'version'
     ]);
     expect(recipeParser.version).toBe(pkg.version);
   });

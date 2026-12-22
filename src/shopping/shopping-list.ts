@@ -1,0 +1,297 @@
+import type { Ingredient } from '../model/ingredient';
+import { normalizeIngredient, normalizeQuantity } from '../model/quantity';
+import type { IngredientNode } from '../model/recipe';
+import {
+  type Amount,
+  convertQuantity,
+  findUnit,
+  kindOf,
+  type Unit,
+} from '../parsing/units';
+import { type Aisle, aisles, findAisle } from './aisles';
+import { baseName, nameWords } from './names';
+
+/** An amount to buy. */
+export interface Quantity {
+  amount: Amount;
+  unit: Unit;
+  /** The size of each counted thing: 14 oz for `2 (14-ounce) cans`. */
+  size?: { amount: Amount; unit: Unit };
+}
+
+/** A recipe to shop for. What the scrapers return fits. */
+export interface ShoppingRecipe {
+  /** The default is the title, or else `recipe 1` for the first in the list. */
+  id?: string;
+  title?: string;
+  ingredients: IngredientNode;
+}
+
+export interface ShoppingListOptions {
+  /**
+   * The names of what is usually at home. They replace the default: water, cooking
+   * spray, and the common kinds of salt and black pepper.
+   */
+  pantry?: readonly string[];
+}
+
+export interface ShoppingItem {
+  /** The name as the first recipe has it. */
+  name: string;
+  /** One for each group of units that convert into each other. */
+  amounts: Quantity[];
+  /**
+   * What `amounts` does not say: remarks such as `large`, amounts that are not
+   * understood, headings in the recipe, and alternatives such as `or margarine`.
+   */
+  notes: string[];
+  /** The ids of the recipes. */
+  sources: string[];
+  /** Whether it is usually at home. */
+  pantry: boolean;
+}
+
+export interface ShoppingAisle {
+  aisle: Aisle;
+  items: ShoppingItem[];
+}
+
+export interface ShoppingList {
+  aisles: ShoppingAisle[];
+}
+
+interface Line {
+  name: string;
+  quantity?: Quantity;
+  notes: string[];
+}
+
+const defaultPantry: readonly string[] = [
+  'salt',
+  'kosher salt',
+  'sea salt',
+  'table salt',
+  'pepper',
+  'black pepper',
+  'ground black pepper',
+  'water',
+  'hot water',
+  'ice water',
+  'cooking spray',
+  'nonstick cooking spray',
+  'non-stick cooking spray',
+];
+
+// Compare code units. The order of `localeCompare` depends on the machine.
+function compare(a: string, b: string): number {
+  return a < b ? -1 : Number(a > b);
+}
+
+function keyOf(name: string): string {
+  return nameWords(name).join(' ');
+}
+
+// Drop the noise of floating point numbers, such as in 0.1 + 0.2.
+function round(value: number): number {
+  return Number(value.toPrecision(12));
+}
+
+function add(a: Amount, b: Amount): Amount {
+  if (typeof a === 'number' && typeof b === 'number') return round(a + b);
+  const [first, second] = [a, b].map((amount) =>
+    typeof amount === 'number' ? { min: amount, max: amount } : amount,
+  );
+  return {
+    min: round(first.min + second.min),
+    max: round(first.max + second.max),
+  };
+}
+
+// The parsers do not know 'g' and 'ml': '200 g flour' is 200 of 'g flour'.
+function splitUnit(ingredient: Ingredient): Ingredient {
+  const { quantity, measurement, description = '' } = ingredient;
+  const match = /^(\S+)\s+(.+)$/.exec(description);
+  if (!match || !quantity || measurement) return ingredient;
+
+  const [, word, rest] = match;
+  const unit = findUnit(word);
+  if (!unit || kindOf(unit) === 'count') return ingredient;
+  return {
+    ...ingredient,
+    measurement: word,
+    description: rest,
+    normalized: undefined,
+  };
+}
+
+// The Serious Eats parser moves 'ground' and 'frozen' to the direction, but ground beef
+// is not beef.
+function nameOf({ description = '', direction = '' }: Ingredient): string {
+  if (!description.trim()) return '';
+  const form = direction
+    .split(',')
+    .map((part) => part.trim())
+    .find((part) => /^(?:ground|frozen)$/i.test(part));
+  return [form, description.trim()].filter(Boolean).join(' ');
+}
+
+// '14-ounce', '14 oz'
+function parseSize(note: string): Quantity['size'] {
+  const {
+    amount,
+    unit,
+    kind,
+    note: rest,
+  } = normalizeQuantity(note.replace(/(\d)-(?=[a-z])/gi, '$1 '));
+  if (amount === undefined || !unit || kind === 'count' || rest) {
+    return undefined;
+  }
+  return { amount, unit };
+}
+
+function toLine(original: Ingredient, labels: readonly string[]): Line {
+  const ingredient = splitUnit(original);
+  const { amount, unit, kind, note, text } =
+    ingredient.normalized ?? normalizeIngredient(ingredient).normalized ?? {};
+  const name = nameOf(ingredient);
+
+  let quantity: Quantity | undefined;
+  // Without a unit a number says too little, so keep all of the text.
+  let remark = text;
+  if (amount !== undefined && unit) {
+    const size = kind === 'count' && note ? parseSize(note) : undefined;
+    quantity = { amount, unit, ...(size && { size }) };
+    remark = size ? undefined : note;
+  }
+
+  const notes = [remark, ingredient.alt, ...labels].filter(
+    (item): item is string => Boolean(item),
+  );
+  return { name, quantity, notes };
+}
+
+function toLines(node: IngredientNode, labels: readonly string[] = []): Line[] {
+  if (Array.isArray(node)) return node.flatMap((item) => toLines(item, labels));
+  if (!node.isDivider) return [toLine(node, labels)];
+  if (node.description !== 'Or') {
+    return toLines(node.ingredients, [...labels, node.description]);
+  }
+
+  // Alternatives. List each of them, and say so.
+  const lines = toLines(node.ingredients, labels);
+  return lines.map((line) => ({
+    ...line,
+    notes: [
+      ...line.notes,
+      ...lines
+        .filter((other) => other !== line)
+        .map((other) => `or ${other.name}`),
+    ],
+  }));
+}
+
+function isSameSize(a: Quantity['size'], b: Quantity['size']): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function addQuantity(
+  amounts: readonly Quantity[],
+  added: Quantity,
+  name: string,
+): Quantity[] {
+  for (const [index, current] of amounts.entries()) {
+    const converted = isSameSize(current.size, added.size)
+      ? convertQuantity(added.amount, added.unit, current.unit, baseName(name))
+      : undefined;
+    if (converted !== undefined) {
+      const amount = add(current.amount, converted);
+      return amounts.with(index, { ...current, amount });
+    }
+  }
+  return [...amounts, added];
+}
+
+function isCanned({ amounts }: ShoppingItem): boolean {
+  return (
+    amounts.length > 0 &&
+    amounts.every(({ unit }) => unit === 'can' || unit === 'tin')
+  );
+}
+
+/**
+ * Make one shopping list for some recipes, by aisle of the store.
+ *
+ * Ingredients with the same name are one item. The case, plurals and words such as
+ * `fresh` or `chopped` do not matter. Amounts are added up when their units convert into
+ * each other, in the unit of the first one. Other amounts stay apart.
+ *
+ * The recipes are read in the order of their ids. So the order of the argument does not
+ * matter, if each recipe has an id or a title. The aisles have a fixed order, and the
+ * items are sorted by name.
+ *
+ * @example
+ * ```ts
+ * const list = buildShoppingList([
+ *   { id: 'bread', ingredients: parseIngredient('ci', '1 cup flour') },
+ *   { id: 'roux', ingredients: parseIngredient('ci', '8 tablespoons flour') },
+ * ]);
+ * list.aisles[0].items[0].amounts; // [{ amount: 1.5, unit: 'cup' }]
+ * ```
+ */
+export function buildShoppingList(
+  recipes: readonly (ShoppingRecipe | IngredientNode[])[],
+  options: ShoppingListOptions = {},
+): ShoppingList {
+  const pantry = new Set((options.pantry ?? defaultPantry).map(keyOf));
+  const items = new Map<string, ShoppingItem>();
+
+  const sorted = recipes
+    .map((recipe, index) => {
+      const { id, title, ingredients }: ShoppingRecipe = Array.isArray(recipe)
+        ? { ingredients: recipe }
+        : recipe;
+      return { source: id ?? title ?? `recipe ${index + 1}`, ingredients };
+    })
+    .sort(
+      (a, b) =>
+        compare(a.source, b.source) ||
+        compare(JSON.stringify(a.ingredients), JSON.stringify(b.ingredients)),
+    );
+
+  for (const { source, ingredients } of sorted) {
+    for (const { name, quantity, notes } of toLines(ingredients)) {
+      const key = keyOf(name);
+      if (!key) continue; // nothing to buy
+
+      const item = items.get(key) ?? {
+        name,
+        amounts: [],
+        notes: [],
+        sources: [],
+        pantry: pantry.has(key),
+      };
+      items.set(key, {
+        ...item,
+        amounts: quantity
+          ? addQuantity(item.amounts, quantity, name)
+          : item.amounts,
+        notes: [...new Set([...item.notes, ...notes])],
+        sources: [...new Set([...item.sources, source])],
+      });
+    }
+  }
+
+  // The names differ in more than their case, because their keys do.
+  const byAisle = Map.groupBy(
+    [...items.values()].sort((a, b) =>
+      compare(a.name.toLowerCase(), b.name.toLowerCase()),
+    ),
+    (item) => findAisle(item.name, isCanned(item)),
+  );
+  return {
+    aisles: aisles.flatMap((aisle) => {
+      const found = byAisle.get(aisle);
+      return found ? [{ aisle, items: found }] : [];
+    }),
+  };
+}
