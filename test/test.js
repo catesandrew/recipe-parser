@@ -60,18 +60,8 @@ function unwrapFinale(value) {
 }
 
 // Inputs where the parser output disagrees with the fixture. They are frozen
-// at the parser's current output so the migration stays behavior-preserving.
-// Fix each in its own change after the core port, then delete the entry.
-var knownQuirks = {
-  '10 ounce bag tortilla chips': {
-    // Fixture expects `altMeasurement: "10 ounce"`; parser drops it.
-    frozen: {
-      quantity: '1 (10 ounce)',
-      measurement: 'bag',
-      description: 'tortilla chips'
-    }
-  }
-};
+// at the parser's current output. Fix each in its own change, then delete the entry.
+var knownQuirks = {};
 
 describe('pluralize', function () {
   var pluralizeTests = [
