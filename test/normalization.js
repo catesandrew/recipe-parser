@@ -128,6 +128,22 @@ describe('normalizeQuantity', function() {
     ['An ounce', { amount: 1, unit: 'oz' }],
     ['half a dozen', { amount: 0.5, unit: 'dozen' }],
     ['one-half cup', { amount: 0.5, unit: 'cup' }],
+    ['twenty ounces', { amount: 20, unit: 'oz' }],
+    ['two thirds cup', { amount: 2 / 3, unit: 'cup' }],
+    ['two-thirds of a cup', { amount: 2 / 3, unit: 'cup' }],
+    ['a third of a cup', { amount: 1 / 3, unit: 'cup' }],
+    ['a quarter cup', { amount: 0.25, unit: 'cup' }],
+    ['three quarters cup', { amount: 0.75, unit: 'cup' }],
+    ['half a cup', { amount: 0.5, unit: 'cup' }],
+    ['Half an ounce', { amount: 0.5, unit: 'oz' }],
+    ['one and a half cups', { amount: 1.5, unit: 'cup' }],
+    ['1 and a half cups', { amount: 1.5, unit: 'cup' }],
+    ['two and three-quarters cups', { amount: 2.75, unit: 'cup' }],
+    ['one and 1/2 cups', { amount: 1.5, unit: 'cup' }],
+    ['one and a half to two cups', { amount: range(1.5, 2), unit: 'cup' }],
+    ['scant 1 cup', { amount: 1, unit: 'cup', note: 'scant' }],
+    ['a half-inch piece', { amount: 1, unit: 'piece', note: 'half-inch' }],
+    ['half-and-half', { note: 'half-and-half' }],
     // Fractions
     ['1/2', { amount: 0.5 }],
     ['1 1/2 cups', { amount: 1.5, unit: 'cup' }],
@@ -201,10 +217,11 @@ describe('normalizeQuantity', function() {
 
   // There is a number, but the amount is not clear.
   [
-    '1 cup minus 1 tbsp', '1 cup less 1 tbsp', '1 quarter cup', 'a quarter cup', 'two thirds cup', '1 half cup',
+    '1 cup minus 1 tbsp', '1 cup less 1 tbsp', '1 quarter cup', '1 half cup', 'two quarters cup', 'two half cups',
+    'third cup', 'one hundred grams', 'a hundred grams', 'twenty five grams', 'twenty-five grams', 'half inch piece',
     '1e3 g', '1E3 g', '1 000 g', '1 1/2 1/2', '1 1/2 1/2 cups', '1 1/2 to 1/2 cups', '2-1', '1 1/0 cups', '1/0 cup',
     '1 cup/240 ml', '1 cup 240 ml', '1 lb 16 oz', '1 lb 450 g', '1 lb 2 cups', '1 to 2 lb 4 oz', '1 lb 4 oz 2',
-    '1 cup and a half', '1 cup to 2 cups', '1 cup or 2', 'one and a half cups', '2 14', '2 14 oz',
+    '1 cup and a half', '1 cup to 2 cups', '1 cup or 2', '2 14', '2 14 oz',
     '2 to 14 ounce cans', '2 x 400', '2 x 2 inch', '2 x 400g 3', '1/0 x 400g', '14-ounce can', '1/2 inch thick',
     '1 metric cup', '1 imperial pint', '2% milk', '1,5 l', '1.2.3', '-1 cup'
   ].forEach(function(text) {
@@ -411,9 +428,23 @@ describe('normalizeIngredient', function() {
       ['2x400g', { amount: 2, unit: 'each', note: '400g', text: '2 x 400g' }],
       ['2 x 400g tins tomatoes', { amount: 2, unit: 'tin', note: '400g', text: '2 x 400g tins' }],
       ['2x400g tins tomatoes', { amount: 2, unit: 'tin', note: '400g', text: '2 x 400g tins' }],
-      // The parser drops an amount in words.
-      ['two thirds cup milk', undefined],
-      ['a quarter cup milk', undefined]
+      // The parsers leave an amount in words in the description, or in the measurement.
+      ['two thirds cup milk', { amount: 2 / 3, unit: 'cup', text: 'two thirds cup' }],
+      ['a quarter cup milk', { amount: 0.25, unit: 'cup', text: 'a quarter cup' }],
+      ['a third of a cup milk', { amount: 1 / 3, unit: 'cup', text: 'a third of a cup' }],
+      ['half a cup milk', { amount: 0.5, unit: 'cup', text: 'half a cup' }],
+      ['half cup milk', { amount: 0.5, unit: 'cup', text: 'half cup' }],
+      ['two cups milk', { amount: 2, unit: 'cup', text: 'two cups' }],
+      ['one to two cups milk', { amount: range(1, 2), unit: 'cup', text: 'one to two cups' }],
+      ['a scant cup flour', { amount: 1, unit: 'cup', note: 'scant', text: 'a scant cup' }],
+      ['scant 1 cup flour', { amount: 1, unit: 'cup', note: 'scant', text: 'scant 1 cup' }],
+      ['a pinch salt', { amount: 1, unit: 'pinch', text: 'a pinch' }],
+      ['two limes', { amount: 2, unit: 'each', text: 'two' }],
+      ['a large egg', { amount: 1, unit: 'each', text: 'a' }],
+      ['half an onion', { amount: 0.5, unit: 'each', text: 'half an' }],
+      // No amount
+      ['all-purpose flour', undefined],
+      ['a few sprigs thyme', undefined]
     ].forEach(function(row) {
       it('should normalize ' + JSON.stringify(row[0]), function() {
         var expected = row[1] && Object.assign({ kind: units.kindOf(row[1].unit) }, row[1]);
@@ -431,7 +462,11 @@ describe('normalizeIngredient', function() {
       ['1 1/0 cups milk', '1 1/0 cups'], ['2% milk', '2 % milk'],
       ['3 pounds \u00bd-inch-thick steaks', '3 pounds \u00bd-inch-thick steaks'],
       ['2 \u00bd-inch pieces ginger', '2 \u00bd-inch pieces ginger'], ['1\u00bd-2 cups milk', '1 \u00bd-2 cups milk'],
+      // The number can be a part of the name.
+      ['five spice powder', 'five spice powder'], ['seven grain crackers', 'seven grain crackers'],
+      ['a good olive oil', 'a good olive'],
       // An unknown word before the unit.
+      ['a metric cup milk', 'a metric cup milk'],
       ['1 metric cup milk', '1 metric cup milk'], ['1 slightly heaping cup flour', '1 slightly heaping cup'],
       ['2 big cans tomatoes', '2 big cans tomatoes'],
       // The parsers make a range of these.
@@ -494,7 +529,7 @@ describe('normalization of the corpus', function() {
     expect(percentWithAmount('se', linesOf('serious-eats'))).toBeGreaterThanOrEqual(91.1);
   });
 
-  // Measured: 10 of 6670, 0.15%. This is a list of names, such as `kosher salt`, so
+  // Measured: 11 of 6670, 0.16%. This is a list of names, such as `kosher salt`, so
   // there is hardly an amount to find. The test shows that no name throws. `2% milk`
   // must not count as 2.
   it('should normalize the Good Eats names', function() {
@@ -503,7 +538,7 @@ describe('normalization of the corpus', function() {
     });
 
     expect(names.length).toBe(6474);
-    expect(percentWithAmount('se', names)).toBeCloseTo(0.15, 2);
+    expect(percentWithAmount('se', names)).toBeCloseTo(0.165, 2);
   });
 });
 

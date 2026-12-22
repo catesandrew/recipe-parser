@@ -1011,14 +1011,26 @@
     "parser": "ci",
     "input": "a quarter cup milk",
     "result": {
-      "description": "a quarter cup milk"
+      "description": "a quarter cup milk",
+      "normalized": {
+        "amount": 0.25,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "a quarter cup"
+      }
     }
   },
   {
     "parser": "ci",
     "input": "two thirds cup milk",
     "result": {
-      "description": "two thirds cup milk"
+      "description": "two thirds cup milk",
+      "normalized": {
+        "amount": 0.6666666666666666,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "two thirds cup"
+      }
     }
   },
   {
@@ -2209,14 +2221,26 @@
     "parser": "se",
     "input": "a quarter cup milk",
     "result": {
-      "description": "a quarter cup milk"
+      "description": "a quarter cup milk",
+      "normalized": {
+        "amount": 0.25,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "a quarter cup"
+      }
     }
   },
   {
     "parser": "se",
     "input": "two thirds cup milk",
     "result": {
-      "description": "two thirds cup milk"
+      "description": "two thirds cup milk",
+      "normalized": {
+        "amount": 0.6666666666666666,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "two thirds cup"
+      }
     }
   },
   {

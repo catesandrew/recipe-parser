@@ -107,6 +107,9 @@ console.log(convertQuantity(1, 'cup', 'g', 'butter'));
 - Compound amounts add up: `1 lb 4 oz` is 1.25 lb. The second part must be of the same
   system and smaller than one unit of the first.
 - `2 x 400g tins` is 2 tins, and `2 x 400g` is 2 of `each`. The `note` is `400g`.
+- Numbers in words count up to `twenty`, with `half`, `third` and `quarter`: `two thirds
+cup` and `one and a half cups`. Without a unit they count only a plural, such as `two
+limes`. `five spice powder` is `uncertain`.
 - These words can stand before a unit, and become the `note`: `heaping`, `heaped`,
   `rounded`, `level`, `scant`, `generous`, `good`, `full`, `packed` (also `lightly`,
   `loosely`, `firmly` or `tightly packed`) and `US`. Any other word before a measure or
