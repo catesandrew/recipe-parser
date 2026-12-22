@@ -43,7 +43,10 @@ export function cleanLines(text: string): string[] {
 
 function textOf(value: unknown): string {
   if (typeof value === 'string') return cleanLines(value).join(' ');
-  if (typeof value === 'number') return String(value);
+  // JSON.parse reads 1e999 as Infinity.
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? String(value) : '';
+  }
   if (!isObject(value)) return '';
 
   // A language-tagged value, a Person, a DefinedTerm, a QuantitativeValue, ...
