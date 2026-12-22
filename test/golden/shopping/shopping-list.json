@@ -11,7 +11,10 @@
               "unit": "cup"
             }
           ],
-          "notes": [],
+          "notes": [
+            "fresh",
+            "torn"
+          ],
           "sources": [
             "tomato-pasta"
           ],
@@ -25,7 +28,9 @@
               "unit": "cup"
             }
           ],
-          "notes": [],
+          "notes": [
+            "fresh"
+          ],
           "sources": [
             "pancakes"
           ],
@@ -40,6 +45,7 @@
             }
           ],
           "notes": [
+            "chopped",
             "For the sauce"
           ],
           "sources": [
@@ -59,6 +65,7 @@
             }
           ],
           "notes": [
+            "minced",
             "For the sauce"
           ],
           "sources": [
@@ -77,6 +84,7 @@
             }
           ],
           "notes": [
+            "fresh",
             "For the sauce"
           ],
           "sources": [
@@ -92,7 +100,9 @@
               "unit": "each"
             }
           ],
-          "notes": [],
+          "notes": [
+            "cut into wedges"
+          ],
           "sources": [
             "skillet-chili"
           ],
@@ -108,7 +118,9 @@
           ],
           "notes": [
             "large",
-            "medium"
+            "finely chopped",
+            "medium",
+            "chopped"
           ],
           "sources": [
             "skillet-chili",
@@ -196,7 +208,9 @@
               "unit": "cup"
             }
           ],
-          "notes": [],
+          "notes": [
+            "shredded"
+          ],
           "sources": [
             "skillet-chili"
           ],
@@ -268,7 +282,10 @@
               "unit": "oz"
             }
           ],
-          "notes": [],
+          "notes": [
+            "softened",
+            "melted"
+          ],
           "sources": [
             "butter-cookies",
             "pancakes"
@@ -442,7 +459,9 @@
               }
             }
           ],
-          "notes": [],
+          "notes": [
+            "drained and rinsed"
+          ],
           "sources": [
             "skillet-chili"
           ],
@@ -499,7 +518,9 @@
         {
           "name": "black pepper",
           "amounts": [],
-          "notes": [],
+          "notes": [
+            "freshly ground"
+          ],
           "sources": [
             "roast-salmon",
             "skillet-chili"

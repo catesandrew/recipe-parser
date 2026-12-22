@@ -142,6 +142,55 @@ describe('merging', function() {
     ]);
   });
 
+  // Each pair must be two items, whatever the parser does with the first word.
+  [
+    ['fresh pasta', 'pasta'], ['toasted sesame oil', 'sesame oil'], ['crushed pineapple', 'pineapple'],
+    ['fresh yeast', 'yeast'], ['medium grain rice', 'rice'], ['medium-grain rice', 'rice'],
+    ['cold brew coffee', 'coffee'], ['fresh mozzarella', 'mozzarella'], ['fresh tuna', 'tuna'],
+    ['fresh chorizo', 'chorizo'], ['fresh bread crumbs', 'bread crumbs'], ['small shells', 'shells'],
+    ['sliced almonds', 'almonds'], ['shredded wheat', 'wheat'], ['diced green chiles', 'green chiles'],
+    ['finely ground cornmeal', 'ground cornmeal'], ['cooked rice', 'rice'], ['smoked paprika', 'paprika'],
+    ['milk (whole)', 'milk (skim)'], ['milk (whole)', 'milk'], ['milk (2%)', 'milk'], ['milk, whole', 'milk, skim'],
+    ['chicken broth (low-sodium)', 'chicken broth'], ['peanuts (salted)', 'peanuts (unsalted)']
+  ].forEach(function(pair) {
+    it('should not merge ' + pair[0] + ' and ' + pair[1], function() {
+      ['ci', 'se'].forEach(function(site) {
+        var recipes = pair.map(function(name, i) {
+              return { id: 'r' + i, ingredients: [recipeParser.parseIngredient(site, '1 cup ' + name)] };
+            }),
+            items = itemsOf(build(recipes));
+
+        expect(items).toHaveLength(2);
+        items.forEach(function(item) { expect(item.amounts).toStrictEqual([{ amount: 1, unit: 'cup' }]); });
+      });
+    });
+  });
+
+  it('should put a variant in front of the name, wherever it stands', function() {
+    var items = itemsFor(['1 cup whole milk', '1 cup milk (whole)', '1 cup milk, whole', '1 cup milk (skim), warmed']);
+
+    expect(items.map(function(item) { return [item.name, item.amounts, item.notes]; })).toStrictEqual([
+      ['skim milk', [{ amount: 1, unit: 'cup' }], ['warmed']], ['whole milk', [{ amount: 3, unit: 'cup' }], []]
+    ]);
+  });
+
+  it('should keep what it removes from a name as a note, except work for the cook', function() {
+    var items = itemsOf(build([[
+      { quantity: '1', description: 'onion' }, { quantity: '1', description: 'large ripe chopped onion (Vidalia)' },
+      { quantity: '1', description: 'onions', direction: 'peeled, preferably organic' }
+    ]]));
+
+    expect(items.map(function(item) { return [item.name, item.amounts, item.notes]; })).toStrictEqual([
+      ['onion', [{ amount: 3, unit: 'each' }], ['large', 'ripe', 'Vidalia', 'peeled', 'preferably organic']]
+    ]);
+  });
+
+  it('should not take the work of the cook for a product', function() {
+    var items = itemsOf(build([[{ quantity: '2', description: 'tomatoes', direction: 'diced' }]]));
+
+    expect([items[0].name, items[0].notes]).toStrictEqual(['tomatoes', ['diced']]);
+  });
+
   it('should put back a word that the Serious Eats parser moved', function() {
     var ingredients = ['1 pound ground beef', '1 pound beef', '1 cup frozen peas'].map(function(line) {
       return recipeParser.parseIngredient('se', line);
@@ -303,7 +352,7 @@ describe('recipes', function() {
   it('should list a single recipe', function() {
     expect(build([recipe('a', ['2 limes, juiced'])])).toStrictEqual({
       aisles: [{ aisle: 'Produce', items: [
-        { name: 'limes', amounts: [{ amount: 2, unit: 'each' }], notes: [], sources: ['a'], pantry: false }
+        { name: 'limes', amounts: [{ amount: 2, unit: 'each' }], notes: ['juiced'], sources: ['a'], pantry: false }
       ] }]
     });
   });

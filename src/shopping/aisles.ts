@@ -1,5 +1,5 @@
 import CategoryClassifier from '../category-classifier';
-import { nameWords } from './names';
+import { nameWords, shorten } from './names';
 
 /** The aisles, in the order of a shopping list. */
 export const aisles = [
@@ -155,16 +155,6 @@ const freshOrDry: ReadonlySet<Aisle | undefined> = new Set([
   'Seafood',
   'Pantry and Baking',
 ]);
-
-// Longer text is not the name of an ingredient.
-const maxNameLength = 200;
-
-// Cut a long name before the word that crosses the limit: `corn` is not `cornstarch`.
-function shorten(name: string): string {
-  return name.length > maxNameLength
-    ? name.slice(0, maxNameLength).replace(/\S+$/, '')
-    : name;
-}
 
 /**
  * Find the aisle of an ingredient. `isCanned` tells that it is bought in cans. Only the
