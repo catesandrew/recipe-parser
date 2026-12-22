@@ -39,7 +39,9 @@ this project follows [Semantic Versioning](https://semver.org/).
   numbers, ranges and canonical units. The parsers return what they did before. In the
   regression data, 293 of 316 ingredients (92.7%) get a numeric amount: 94.8% for Cook's
   Illustrated and 91.1% for Serious Eats. The others have no quantity. The Good Eats
-  list holds names without amounts, so only 0.2% of those get one.
+  list holds names without amounts, so only 0.1% of those get one.
+  Units that the parsers leave in the description, such as `lb` and `tbsp`, are found.
+  An amount that is not clear is left out and flagged as `uncertain`.
 - `convertQuantity(amount, from, to, ingredient)`, which converts within volume, mass or
   count. It converts between volume and mass only for about 15 pantry items.
 - The `timeoutMs` and `maxBytes` options of `scrape`.
