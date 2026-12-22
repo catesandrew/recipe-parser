@@ -62,19 +62,19 @@ const keywords: Record<Exclude<Aisle, 'Other'>, string> = {
     peanut, pecan, penne, pine nut, pistachio, polenta, popcorn, powdered milk, quinoa,
     raisin, rice, semolina, sesame seed, shortening, spaghetti, split pea, sugar, syrup,
     tapioca, vanilla, vanilla extract, walnut, wheat berry, yeast`,
-  Canned: `bouillon, broth, chopped tomato, coconut milk, condensed milk, crushed
+  Canned: `bouillon, broth, chopped tomato, coconut cream, coconut milk, condensed milk, crushed
     pineapple, crushed tomato, diced green chile, diced tomato, evaporated milk, peeled
     tomato, pumpkin puree, soup, stock, tomato paste, tomato puree, tomato sauce, water
     chestnut`,
-  Condiments: `almond butter, apple butter, apple cider vinegar, caper, cooking spray, curry paste, dressing,
-    horseradish, jam, jelly, ketchup, marmalade, mayonnaise, mirin, miso, mustard, oil,
+  Condiments: `almond butter, apple butter, apple cider vinegar, caper, chile paste, chili paste, cooking spray, curry paste, dressing,
+    horseradish, hot pepper sauce, jam, jelly, ketchup, marmalade, mayonnaise, mirin, miso, mustard, oil,
     olive, peanut butter, pickle, relish, salsa, sauce, sriracha, tahini, vinegar`,
   Spices: `${herbs.replace(/\w+/g, 'dried $&')}, allspice, allspice berry, anise, bay
-    leaf, caraway, cardamom, cayenne, celery seed, chile flake, chile powder, chili
-    powder, cinnamon, clove, coriander, cumin, curry, curry powder, dry mustard, fennel seed,
-    garlic powder, garlic salt, ginger powder, ground chili, ground ginger, ground mustard, ground red pepper, juniper
+    leaf, caraway, cardamom, cayenne, celery seed, chile flake, chile powder, chili flake, chili
+    powder, cinnamon, clove, coriander, cumin, curry, curry powder, dried minced onion, dried onion, dry mustard, fennel seed,
+    garlic powder, garlic salt, ginger powder, granulated garlic, ground chili, ground ginger, ground mustard, ground red pepper, juniper
     berry, mustard powder, mustard seed, nutmeg, onion flake, onion powder, oregano,
-    paprika, pepper, pepper flake, peppercorn, pie spice, poppy seed, crushed red pepper, saffron, salt, seasoning, spice,
+    paprika, powdered ginger, pepper, pepper flake, peppercorn, pie spice, poppy seed, crushed red pepper, saffron, salt, seasoning, spice,
     star anise, turmeric`,
   Beverages: `apple cider, beer, bourbon, brandy, champagne, club soda, coconut water,
     coffee, cognac, espresso, gin, ginger ale, juice, rum, sake, sherry, soda, tea,
