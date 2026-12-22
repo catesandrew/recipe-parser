@@ -72,6 +72,11 @@ this project follows [Semantic Versioning](https://semver.org/).
   optional if all of its remark or heading says so, not in `plus more for garnish`. Nothing counts for
   two ingredients of one recipe. A note names each amount
   that could not be compared. Each option can be `undefined`.
+- The site id `generic`, for `getParser`, `getScraper` and `--parser`. Its scraper reads
+  the schema.org `Recipe` of any page, from JSON-LD or else from microdata. Its parser
+  does not throw.
+- `scraperForUrl(url)` and `siteForUrl(url)`. They choose `generic` for a site without a
+  scraper of its own.
 - The `timeoutMs` and `maxBytes` options of `scrape`.
 - The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.
@@ -125,6 +130,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   parse. In a time, only the last 15 digits of a longer whole number count.
 - A fraction with a numerator of several digits is one fraction. `16/3 tablespoons` used
   to parse as the quantity `1 6/3`, and a time of `15/2 hours` as 1 5/2 hours.
+- Text such as `` $` `` inside parentheses is kept as it is. It used to insert other
+  parts of the line, which could use up the memory.
 
 ### Removed
 
