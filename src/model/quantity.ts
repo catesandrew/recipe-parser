@@ -1,3 +1,4 @@
+import { plural } from '../parsing/inflect';
 import {
   addPart,
   type Amount,
@@ -35,42 +36,50 @@ export interface NormalizedQuantity {
   text: string;
 }
 
-const words: ReadonlyMap<string, number> = new Map([
-  ['a', 1],
-  ['an', 1],
-  ['one', 1],
-  ['two', 2],
-  ['three', 3],
-  ['four', 4],
-  ['five', 5],
-  ['six', 6],
-  ['seven', 7],
-  ['eight', 8],
-  ['nine', 9],
-  ['ten', 10],
-  ['eleven', 11],
-  ['twelve', 12],
-  ['half', 0.5],
-  ['half a', 0.5],
-  ['half an', 0.5],
-  ['a half', 0.5],
-  ['one half', 0.5],
-  ['one-half', 0.5],
-]);
+const words: ReadonlyMap<string, number> = new Map(
+  [
+    'zero',
+    'one',
+    'two',
+    'three',
+    'four',
+    'five',
+    'six',
+    'seven',
+    'eight',
+    'nine',
+    'ten',
+    'eleven',
+    'twelve',
+    'thirteen',
+    'fourteen',
+    'fifteen',
+    'sixteen',
+    'seventeen',
+    'eighteen',
+    'nineteen',
+    'twenty',
+  ].map((word, value) => [word, value]),
+);
+const wordPattern = [...words.keys()].join('|');
 
-// The longest first, because a regular expression takes the first that matches.
-const wordPattern = [...words.keys()]
-  .sort((a, b) => b.length - a.length)
-  .join('|');
+// 'half', 'a half', 'two thirds', 'three-quarters of a'. No others, because 'two quarters'
+// or 'four thirds' can also count things.
+const fractionPattern =
+  '(?:(?:(?:an?|one)[ -])?(?:half|quarter)|(?:an?|one)[ -]third|two[ -]thirds|three[ -]quarters)' +
+  '(?: (?:of )?an?)?';
 
-// '1 1/2', '1-1/2', '1 and 1/2', '1/2', '1,000', '1.5', '.5' or 'two'. A number does
+// '1 1/2', '1-1/2', '1 and 1/2', '1/2', '1,000', '1.5', '.5', 'two', 'one and a half' or
+// 'half a'. A number does
 // not count when it is cut from a longer one, such as '1e3', or when it is a size or percentage:
 // '14-ounce', '2 inch', '2%'.
 const number =
   '(?:' +
+  `(?:(?:\\d+|${wordPattern}) and )?${fractionPattern}(?![\\w-]| inch)|` +
+  `(?:${wordPattern}) and \\d+/0*[1-9]\\d*(?![/\\d])|(?:` +
   '(?:\\d+(?: and | |-))?\\d+/0*[1-9]\\d*|\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?|\\.\\d+' +
   ')(?![.,/]?\\d|e\\d)(?! ?- ?[a-z"]| ?(?:inch|["%°]))' +
-  `|(?:${wordPattern})(?![\\w-])(?! (?:few|little|couple)\\b)`;
+  `|(?:${wordPattern}|an?)(?![\\w-])(?! (?:few|little|couple|hundred|thousand)\\b))`;
 
 const rangePattern = new RegExp(
   `^(${number})(?: ?[-\u2013\u2014] ?| to | or )(${number})`,
@@ -94,10 +103,15 @@ const times = /^ ?[x×] ?(?=[\d.])/i;
 
 // A number that is left over, except in a size: '2-inch', '14-ounce', '2%'.
 const sizeWord = /^[\d./]+(?:-[a-z]|["%°])/i;
-const numberWord =
-  /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|(?:third|quarter|fourth|fifth|sixth|eighth)s?)(?![\w-])/i;
+const numberWord = new RegExp(
+  `\\b(?:(?:${[...words.keys()].slice(2).join('|')}|hundred|thousand|half|` +
+    '(?:third|quarter|fourth|fifth|sixth|eighth)s?)(?![\\w-])|' +
+    '(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\\b)',
+  'i',
+);
 
-const approximately = /^(?:about|approximately|approx\.?|around|roughly|~) ?/i;
+const approximately =
+  /^(?:about|approximately|approx\.?|around|roughly|~|(?:heaping|heaped|rounded|level|scant|generous)(?= )) ?/i;
 // The words before a unit that do not change what it measures. They become a note. Another
 // word can change it, as in `1 metric cup`, so then the amount is uncertain.
 const qualifiers =
@@ -130,13 +144,29 @@ function cleanText(text: string): string {
 }
 
 function parseNumber(text: string): number {
-  const word = words.get(text.toLowerCase());
-  if (word !== undefined) return word;
+  // '1 and 1/2', 'one and a half'
+  const parts = text.split(/ and /i);
+  if (parts.length > 1) {
+    return parts.map(parseNumber).reduce((sum, part) => sum + part);
+  }
+  if (/^[a-z]/i.test(text)) return parseWords(text);
 
   const fraction = /^(?:(\d+)\D+)?(\d+)\/(\d+)$/.exec(text);
   if (!fraction) return Number(text.replaceAll(',', ''));
   const [, whole = '0', numerator, denominator] = fraction;
   return Number(whole) + Number(numerator) / Number(denominator);
+}
+
+// 'two', 'a', 'half an', 'three quarters of a'
+function parseWords(text: string): number {
+  const [first = '', last = first] = text
+    .toLowerCase()
+    .replace(/(?<=\w) (?:of )?an?$/, '')
+    .split(/[ -]/);
+  const numerator = words.get(first) ?? 1;
+  if (last === 'half') return numerator / 2;
+  if (last.startsWith('third')) return numerator / 3;
+  return last.startsWith('quarter') ? numerator / 4 : numerator;
 }
 
 function parseAmount(
@@ -280,9 +310,12 @@ export function normalizeQuantity(text: string): NormalizedQuantity {
   if (!parsed) {
     // 'pinch', or text such as 'to taste'
     const unit = findUnit(rest);
-    if (!unit && (/\d/.test(rest) || numberPattern.test(rest))) {
-      return unclear(text);
-    }
+    // 'half-and-half' is a food.
+    const hasAmount =
+      numberPattern.test(rest) ||
+      /\d/.test(rest) ||
+      numberWord.test(rest.replace(/\bhalf(?:-| )and(?:-| )half\b/i, ''));
+    if (!unit && hasAmount) return unclear(text);
     if (!unit) notes.push(rest);
     return build(text, undefined, unit, notes);
   }
@@ -394,6 +427,11 @@ const continuesNumber =
 const isLetterUnit = /^[tc]\.?$/i;
 const isFood = /^(?!bone\b)[a-z]{2}/i;
 
+// Enough to show what is not clear.
+function start(text: string): string {
+  return text.split(' ', 3).join(' ');
+}
+
 /**
  * Find the text of the amount. The parsers know only units that are written out, and one
  * number. The rest of the amount is still at the start of the description: '1 lb 4 oz
@@ -410,9 +448,6 @@ function findAmountText(ingredient: Ingredient): {
     alt = '',
   } = ingredient;
   const join = (...parts: string[]) => parts.filter(Boolean).join(' ');
-  // Enough to show what is not clear.
-  const start = (text: string) => text.split(' ', 3).join(' ');
-
   let rest = description;
   // '1½ cups milk' is 1 cup of '½ milk'. Put the fraction back.
   const fraction = /^[\u00bc-\u00be\u2150-\u215e]/.exec(rest)?.[0] ?? '';
@@ -485,6 +520,46 @@ function isTooWide(amount: Amount | undefined): boolean {
   return typeof amount === 'object' && amount.max >= 10 * amount.min;
 }
 
+// 'grain bread' after 'seven' and 'pot meal' after 'one': the number is a part of the name.
+const isNamePart =
+  /^(?:bean|cheese|course|grain|layer|minute|pan|pepper|pot|spice|star|way)\b/i;
+
+/**
+ * The parsers know only numbers in digits. They leave 'two thirds cup milk' in the
+ * description, and make the measurement 'half' of 'half a cup milk'. Move the number to
+ * the quantity.
+ */
+function findWordNumber(ingredient: Ingredient): Ingredient | undefined {
+  const { measurement = '', description = '' } = ingredient;
+  // The measurement 'half' of 'half and half' is not an amount.
+  const isHalf =
+    /^half [a-z]/i.test(measurement) ||
+    (/^half$/i.test(measurement) && /^(?:of )?an? /i.test(description));
+  if (measurement && !isHalf) return undefined;
+
+  const text = cleanText(`${measurement} ${description}`);
+  const prefix = approximately.exec(text)?.[0] ?? '';
+  const rest = text.slice(prefix.length);
+  const number = (rangePattern.exec(rest) ?? numberPattern.exec(rest))?.[0];
+  if (!number || (!prefix && /^\d/.test(number))) return undefined;
+  return {
+    ...ingredient,
+    quantity: prefix + number,
+    measurement: '',
+    description: rest.slice(number.length).trim(),
+  };
+}
+
+// 'two limes' and 'half an onion' count things. 'five spice powder' and 'a good oil' do
+// not, or it is not clear.
+function countsThings(quantity: string, description: string): boolean {
+  if (!description || isNamePart.test(description)) return false;
+  if (sizes.test(description)) return true;
+  if (/^an?$/i.test(quantity)) return false;
+  const last = description.slice(description.lastIndexOf(' ') + 1);
+  return /^one$|half|third|quarter/i.test(quantity) || plural(last) === last;
+}
+
 function normalizeOne(ingredient: Ingredient): Ingredient {
   const {
     quantity,
@@ -508,6 +583,22 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
         // '2' limes
         ...(isCount && { unit: 'each', kind: 'count' }),
       },
+    };
+  }
+
+  const worded = findWordNumber(ingredient);
+  if (worded) {
+    const { text, isClear } = findAmountText(worded);
+    const normalized = isClear ? normalizeQuantity(text) : unclear(text);
+    const { quantity: number = '', description: name = '' } = worded;
+    if (normalized.unit || normalized.uncertain) {
+      return { ...ingredient, normalized };
+    }
+    return {
+      ...ingredient,
+      normalized: countsThings(number, name)
+        ? { ...normalized, unit: 'each', kind: 'count' }
+        : unclear(start(`${number} ${name}`)),
     };
   }
 
@@ -551,6 +642,9 @@ function normalizeAll(ingredients: readonly Ingredient[]): Ingredient[] {
  * not change, and neither does any other field.
  *
  * An ingredient without a quantity, such as `Cooking spray`, gets no `normalized`.
+ *
+ * The parsers do not know numbers in words either: `two cups milk` is all description.
+ * Such a number counts things only before a plural, as in `two limes`.
  *
  * The parsers do not know abbreviated units: `2 lb beef` has the description `lb beef`.
  * The unit is taken from there. The single letters `T`, `t` and `c` count as a unit only
