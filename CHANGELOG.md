@@ -115,7 +115,10 @@ fixed in a change of its own.
 - `1 14-ounce can black beans` gets the quantity `1 to 14` and the description
   `-ounce can black beans`. Its normalized amount is `uncertain`. So is that
   of `2 12 oz steaks`, which gets the quantity `2 to 12`, and of any other range of a
-  volume or a mass whose end is at least 4 times its start.
+  volume or a mass whose end is at least 4 times its start, or that a counted unit follows,
+  as in `2 6 oz fillets`.
+- `4 6 oz steaks` gets the quantity `4 to 6`, exactly like `4-6 oz steaks`. Its normalized
+  amount is therefore a range of 4 to 6 oz, and that of `2 3 lb chickens` 2 to 3 lb.
 - `2.125 cups milk` gets the quantity `2.12 to 5`. Its normalized amount is `uncertain`, and
   so is that of any range from a number with two decimals to a whole number, unless it
   starts at a quarter, as `1.25 to 2` does.

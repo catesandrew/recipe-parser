@@ -122,9 +122,12 @@ limes`. `five spice powder` and `twenty five-ounce steaks` are `uncertain`.
 - The letters `T`, `t` and `c` are units only before the name of a food.
 - The parsers read two adjacent numbers as a range: `2 12 oz steaks` becomes `2 to 12 oz`.
   A range of a volume or a mass is therefore `uncertain` when its end is 4 times its start or
-  more, and any other range from 10 times. The `note` is then `wide range: 2 to 12 oz`. A
-  smaller range, such as the `2 to 6 oz` of `2 6 oz fillets`, looks like a real one and
-  stays. Write `2 (6 oz) fillets`.
+  more, and any other range from 10 times. The `note` is then `wide range: 2 to 12 oz`. It is
+  also `uncertain` when a package or another counted unit follows, as in `2 6 oz fillets` and
+  `2 5 oz cans tuna`.
+- A smaller range before any other word is a known limit: `4 6 oz steaks` is read as 4 to 6
+  oz, and `2 3 lb chickens` as 2 to 3 lb. The parsers return the same for `4-6 oz steaks`, so
+  the two cannot be told apart. Write `4 (6 oz) steaks`.
 - The parsers split a decimal with more than two digits, and make `2.12 to 5 cups` of
   `2.125 cups`. Until that is fixed, a range from a number with two decimals to a whole
   number is `uncertain`. So is a written `0.33 to 1 cup`. Ranges that start at `.25`, `.50`
