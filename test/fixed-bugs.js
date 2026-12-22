@@ -115,6 +115,22 @@ describe('words that start with the letters `to`', function() {
         });
       });
     });
+
+    it('should read `to` in a range in any case for ' + site, function() {
+      ['1 To 2 cups milk', '1 TO 2 cups milk'].forEach(function(line) {
+        expect(parseIngredient(site, line)).toStrictEqual({
+          quantity: '1 to 2', measurement: 'cups', description: 'milk'
+        });
+      });
+      expect(parseIngredient(site, '1/4 To 1/2 cup milk')).toStrictEqual({
+        quantity: '1/4 to 1/2', measurement: 'cup', description: 'milk'
+      });
+    });
+
+    it('should keep a `to` without a number after it for ' + site, function() {
+      expect(parseIngredient(site, 'to taste')).toStrictEqual({ description: 'to taste' });
+      expect(parseIngredient(site, '1 to-go box')).toStrictEqual({ quantity: '1', description: 'to-go box' });
+    });
   });
 });
 
