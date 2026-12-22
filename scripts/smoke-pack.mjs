@@ -144,7 +144,8 @@ try {
   check('require', version === pkg.version && unknown);
   check('import gives what require gives', esm === cjs);
   check(`parses ${lines.length} lines`, parsed.length === lines.length * 2);
-  check('exports', names.length === 10);
+  // test/recipe-parser.js lists the names. `recommend` is the eleventh.
+  check('exports', names.length === 11);
 
   // tsc prints its errors to stdout, which the exception does not show.
   for (const config of ['tsconfig.json', 'tsconfig.dom.json']) {
