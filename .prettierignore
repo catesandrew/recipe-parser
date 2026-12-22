@@ -1,10 +1,10 @@
 package-lock.json
 coverage/
+dist/
 
 # Legacy style. Remove each entry when its files are ported.
 README.md
 bin/
 data/
-index.js
-lib/**/*.js
+src/**/*.js
 test/

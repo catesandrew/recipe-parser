@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     include: ['test/*.js'],
     coverage: {
-      include: ['lib/**'],
+      include: ['dist/**'],
       reporter: ['text'],
     },
   },

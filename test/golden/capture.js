@@ -1,9 +1,8 @@
 // Inputs and capture functions shared by the golden tests and regen.js.
 //
-// Load '../../' before any lib/ module. The parsers and the index require each
-// other in a cycle, so requiring a lib/ parser or the classifier first throws.
+// These run the build in dist/. `npm test` rebuilds it first.
 var RecipeParser = require('../../'),
-    CategoryClassifier = require('../../lib/category-classifier'),
+    CategoryClassifier = require('../../dist/category-classifier'),
     fs = require('fs'),
     path = require('path'),
     util = RecipeParser.util,

@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['coverage/']),
+  globalIgnores(['coverage/', 'dist/']),
   js.configs.recommended,
   {
     files: ['**/*.ts'],
@@ -12,10 +12,9 @@ export default defineConfig([
   },
   {
     files: [
-      'index.js',
       'bin/{_,}scrub-recipe',
       'data/**/*.js',
-      'lib/**/*.js',
+      'src/**/*.js',
       'test/{data,golden}/*.js',
     ],
     languageOptions: { sourceType: 'commonjs', globals: globals.node },
@@ -26,7 +25,7 @@ export default defineConfig([
   },
   {
     // Legacy ES5 code. These recommended rules warn until the port: burn down in P4.
-    files: ['bin/{_,}scrub-recipe', 'lib/**/*.js', 'test/**/*.js'],
+    files: ['bin/{_,}scrub-recipe', 'src/**/*.js', 'test/**/*.js'],
     rules: {
       'no-cond-assign': 'warn',
       'no-constant-condition': 'warn',

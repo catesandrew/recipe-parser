@@ -8,12 +8,12 @@ var assert = require('assert'),
     natural = require('natural'),
     pluralize = require('pluralize'),
     RecipeParser = require('../'),
-    util = require('../lib/util'),
+    util = require('../dist/util'),
     _ = util._;
 
 var Parsers = [
-    require('../lib/cooks-illustrated-parser'),
-    require('../lib/serious-eats-parser'),
+    require('../dist/cooks-illustrated-parser'),
+    require('../dist/serious-eats-parser'),
   ],
   parsers = [
     new Parsers[0](),

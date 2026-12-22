@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["index.js", "lib", "data"]
+  "include": ["src", "data"]
 }

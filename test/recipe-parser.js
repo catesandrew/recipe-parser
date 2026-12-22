@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 
 var RecipeParser = require('../'),
-    CooksIllustratedParser = require('../lib/cooks-illustrated-parser'),
-    SeriousEatsParser = require('../lib/serious-eats-parser'),
-    FoodNetworkParser = require('../lib/food-network-parser'),
-    MacGourmetExport = require('../lib/mac-gourmet-export'),
-    cooksIllustratedScraper = require('../lib/scrub-cooks-illustrated'),
-    seriousEatsScraper = require('../lib/scrub-serious-eats'),
-    foodNetworkScraper = require('../lib/scrub-food-network'),
+    CooksIllustratedParser = require('../dist/cooks-illustrated-parser'),
+    SeriousEatsParser = require('../dist/serious-eats-parser'),
+    FoodNetworkParser = require('../dist/food-network-parser'),
+    MacGourmetExport = require('../dist/mac-gourmet-export'),
+    cooksIllustratedScraper = require('../dist/scrub-cooks-illustrated'),
+    seriousEatsScraper = require('../dist/scrub-serious-eats'),
+    foodNetworkScraper = require('../dist/scrub-food-network'),
     pkg = require('../package.json');
 
 describe('RecipeParser factory', function() {
@@ -62,8 +62,8 @@ describe('RecipeParser factory', function() {
 
   it('should expose util, log, package and version', function() {
     expect(Object.keys(RecipeParser)).toStrictEqual(['util', 'log', 'package', 'version']);
-    expect(RecipeParser.util).toBe(require('../lib/util'));
-    expect(RecipeParser.log).toBe(require('../lib/log'));
+    expect(RecipeParser.util).toBe(require('../dist/util'));
+    expect(RecipeParser.log).toBe(require('../dist/log'));
     expect(RecipeParser.package).toBe(pkg);
     expect(RecipeParser.version).toBe(pkg.version);
   });

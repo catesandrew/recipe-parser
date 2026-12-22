@@ -11,8 +11,8 @@ var async = require('async'),
 prompt.start();
 
 var RecipeParser = require('../'),
-    util = require('../lib/util'),
-    log = require('../lib/log'),
+    util = require('../dist/util'),
+    log = require('../dist/log'),
     _ = util._;
 
 // options

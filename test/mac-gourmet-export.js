@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 
 var fs = require('fs'),
     capture = require('./golden/capture'),
-    util = require('../lib/util');
+    util = require('../dist/util');
 
 describe('mac gourmet exporter golden', function() {
   it('should cover both recipes', function() {
