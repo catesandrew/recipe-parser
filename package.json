@@ -37,7 +37,7 @@
     "entities": "^7.0.1",
     "natural": "~0.1.25",
     "plist": "git://github.com/catesandrew/node-plist.git",
-    "pluralize": "0.0.6"
+    "pluralize": "^8.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
