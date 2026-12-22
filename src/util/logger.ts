@@ -1,12 +1,11 @@
-import nodeUtil from 'node:util';
-import colors from 'colors';
+import { format as formatText, styleText } from 'node:util';
 import { repeat } from './text';
 
 export interface LogOutput {
   write(message: string): unknown;
 }
 
-type ColorName = keyof typeof colors;
+type Style = Extract<Parameters<typeof styleText>[0], string>;
 
 type LogMethodName =
   | 'write'
@@ -44,11 +43,16 @@ export interface Logger extends LogMethods<Logger> {
   notverbose: ModeLogger;
   wordlist(
     items: readonly unknown[],
-    options?: { separator?: string; color?: ColorName | '' },
+    options?: { separator?: string; color?: Style | '' },
   ): string;
   uncolor(str: string): string;
   wraptext(width: number, text: string): string;
   table(widths: number[], texts: string[]): string;
+}
+
+// Always color, also when the output is not a terminal.
+function paint(style: Style, str: string): string {
+  return styleText(style, str, { validateStream: false });
 }
 
 // Make certain markup in strings to be logged visible.
@@ -58,12 +62,12 @@ function markup(str: string): string {
       // Make _foo_ underline.
       .replace(
         /(\s|^)_(\S|\S[\s\S]+?\S)_(?=[\s,.!?]|$)/g,
-        '$1' + colors.underline('$2'),
+        '$1' + paint('underline', '$2'),
       )
       // Make *foo* bold.
       .replace(
         /(\s|^)\*(\S|\S[\s\S]+?\S)\*(?=[\s,.!?]|$)/g,
-        '$1' + colors.bold('$2'),
+        '$1' + paint('bold', '$2'),
       )
   );
 }
@@ -72,8 +76,8 @@ function markup(str: string): string {
 // cast the first argument to a string and treat it as the format string.
 function format(args: unknown[]): string {
   return args.length > 0
-    ? nodeUtil.format(String(args[0]), ...args.slice(1))
-    : nodeUtil.format();
+    ? formatText(String(args[0]), ...args.slice(1))
+    : formatText();
 }
 
 // Return a string, uncolored (suitable for testing .length, etc).
@@ -192,13 +196,13 @@ export function createLogger(output: LogOutput = process.stdout): Logger {
   }
 
   // Start each line of a message with a colored `>> `.
-  function writeQuoted(args: unknown[], color: ColorName, empty: string): void {
+  function writeQuoted(args: unknown[], color: Style, empty: string): void {
     if (args.length > 0) {
-      const prefix = colors[color]('>> ');
-      const nextPrefix = colors[color]('\n>> ');
+      const prefix = paint(color, '>> ');
+      const nextPrefix = paint(color, '\n>> ');
       writeln(prefix + format(args).trim().replace(/\n/g, nextPrefix));
     } else {
-      writeln(colors[color](empty));
+      writeln(paint(color, empty));
     }
   }
 
@@ -234,11 +238,11 @@ export function createLogger(output: LogOutput = process.stdout): Logger {
       return log;
     },
     success(...args) {
-      writeln(colors.green(format(args)));
+      writeln(paint('green', format(args)));
       return log;
     },
     fail(...args) {
-      writeln(colors.red(format(args)));
+      writeln(paint('red', format(args)));
       return log;
     },
     header(...args) {
@@ -246,7 +250,7 @@ export function createLogger(output: LogOutput = process.stdout): Logger {
       if (hasLogged) {
         writeln();
       }
-      writeln(colors.underline(format(args)));
+      writeln(paint('underline', format(args)));
       return log;
     },
     subhead(...args) {
@@ -254,7 +258,7 @@ export function createLogger(output: LogOutput = process.stdout): Logger {
       if (hasLogged) {
         writeln();
       }
-      writeln(colors.bold(format(args)));
+      writeln(paint('bold', format(args)));
       return log;
     },
     // For debugging. The debug option was never connected, so this is silent.
@@ -305,7 +309,7 @@ export function createLogger(output: LogOutput = process.stdout): Logger {
     // Pretty-format a word list.
     wordlist(items, { separator = ', ', color = 'cyan' } = {}) {
       return items
-        .map((item) => (color ? colors[color](String(item)) : item))
+        .map((item) => (color ? paint(color, String(item)) : item))
         .join(separator);
     },
     uncolor,

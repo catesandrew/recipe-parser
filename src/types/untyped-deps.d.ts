@@ -4,26 +4,6 @@ declare module 'change-case' {
   export function titleCase(str: string): string;
 }
 
-// Version 0.6 also adds a getter per style to String.prototype.
-declare module 'colors' {
-  type Style =
-    | 'bold'
-    | 'underline'
-    | 'italic'
-    | 'inverse'
-    | 'grey'
-    | 'black'
-    | 'yellow'
-    | 'red'
-    | 'green'
-    | 'blue'
-    | 'white'
-    | 'cyan'
-    | 'magenta';
-  const colors: Record<Style, (str: string) => string>;
-  export = colors;
-}
-
 declare module 'natural' {
   export class BayesClassifier {
     addDocument(text: string, label: string): void;

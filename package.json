@@ -32,7 +32,6 @@
   "dependencies": {
     "change-case": "~1.0.4",
     "cheerio": "^1.2.0",
-    "colors": "~0.6.2",
     "commander": "^15.1.0",
     "entities": "^7.0.1",
     "natural": "~0.1.25",
