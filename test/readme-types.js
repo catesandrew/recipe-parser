@@ -66,3 +66,26 @@ describe('types of the shopping list', function() {
     expect(findErrors([code + '\nbuildShoppingList([{ ingredients: [1] }]);'])).toHaveLength(1);
   }, 60000);
 });
+
+describe('types of the recommendation', function() {
+  var code = [
+    "import { parseIngredient, recommend } from 'recipe-parser';",
+    "import type { Recommendation, RecommendOptions, ShoppingRecipe } from 'recipe-parser';",
+    'declare const count: number | undefined;',
+    'declare const names: readonly string[] | undefined;',
+    "const have = ['1 lime'] as const;",
+    "const recipes: readonly ShoppingRecipe[] = [{ id: undefined, ingredients: parseIngredient('ci', '1 lime') }];",
+    'const options: RecommendOptions = { minCoverage: count, maxMissing: count, limit: count, pantry: names };',
+    'const results: Recommendation[] = recommend(have, recipes, options);',
+    'recommend(have, recipes, { limit: results[0]?.missingCount });'
+  ].join('\n');
+
+  it('should take read-only and undefined values with exactOptionalPropertyTypes', function() {
+    expect(findErrors([code], { exactOptionalPropertyTypes: true })).toStrictEqual([]);
+    expect(findErrors([code])).toStrictEqual([]);
+  }, 60000);
+
+  it('should reject an option of another type', function() {
+    expect(findErrors([code + "\nrecommend(have, recipes, { limit: '1' });"])).toHaveLength(1);
+  }, 60000);
+});

@@ -20,16 +20,16 @@ import { productKey } from './aliases';
 
 export interface RecommendOptions {
   /** Leave out recipes with a lower coverage. The default is 0. */
-  minCoverage?: number;
+  minCoverage?: number | undefined;
   /** Leave out recipes with more missing ingredients. */
-  maxMissing?: number;
+  maxMissing?: number | undefined;
   /** The number of recipes to return. */
-  limit?: number;
+  limit?: number | undefined;
   /**
    * The names of staples, which do not count. They replace the default, which is that of
    * `buildShoppingList`.
    */
-  pantry?: readonly string[];
+  pantry?: readonly string[] | undefined;
 }
 
 export interface MissingIngredient {

@@ -149,6 +149,7 @@ describe('options', function() {
     ['minCoverage', { minCoverage: 0.5 }, ['a', 'b']],
     ['maxMissing', { maxMissing: 0 }, ['a']],
     ['limit', { limit: 2 }, ['a', 'b']],
+    ['undefined options', { minCoverage: undefined, maxMissing: undefined, limit: undefined, pantry: undefined }, ['a', 'b', 'c']],
     ['a limit of 0', { limit: 0 }, []],
     ['a negative limit', { limit: -1 }, []],
     ['pantry', { pantry: ['Creams'] }, ['a', 'b', 'c']]

@@ -287,7 +287,7 @@ garnish`, or under a heading that is just `Garnish`, `Topping` or `Optional`. A 
   pairs such as `scallion` and `green onion`.
 - Of `butter or margarine`, one is enough.
 - The options are `minCoverage`, `maxMissing`, `limit` and `pantry`, which replaces the
-  default staples of the shopping list.
+  default staples of the shopping list. An option that is `undefined` has its default.
 - Only the first 300 ingredients of a recipe count. More than 100,000 recipes, or 10,000
   things that you have, throw a `RangeError`.
 
