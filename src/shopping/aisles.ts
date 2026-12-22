@@ -92,6 +92,10 @@ const aislesByKeyword = new Map<string, Aisle>(
   ),
 );
 
+const maxKeywordWords = Math.max(
+  ...[...aislesByKeyword.keys()].map((keyword) => keyword.split(' ').length),
+);
+
 // The classifier guesses the categories of a recipe, not an aisle. Only the categories
 // that name a food say where to find an ingredient. `Desserts` does not.
 const aislesByCategory: ReadonlyMap<string, Aisle> = new Map([
@@ -125,7 +129,8 @@ const aislesByCategory: ReadonlyMap<string, Aisle> = new Map([
 ]);
 
 function lookUp(words: readonly string[]): Aisle | undefined {
-  for (let length = words.length; length > 0; length--) {
+  const longest = Math.min(words.length, maxKeywordWords);
+  for (let length = longest; length > 0; length--) {
     for (let start = words.length - length; start >= 0; start--) {
       const aisle = aislesByKeyword.get(
         words.slice(start, start + length).join(' '),
@@ -151,8 +156,22 @@ const freshOrDry: ReadonlySet<Aisle | undefined> = new Set([
   'Pantry and Baking',
 ]);
 
-/** Find the aisle of an ingredient. `isCanned` tells that it is bought in cans. */
-export function findAisle(name: string, isCanned = false): Aisle {
+// Longer text is not the name of an ingredient.
+const maxNameLength = 200;
+
+// Cut a long name before the word that crosses the limit: `corn` is not `cornstarch`.
+function shorten(name: string): string {
+  return name.length > maxNameLength
+    ? name.slice(0, maxNameLength).replace(/\S+$/, '')
+    : name;
+}
+
+/**
+ * Find the aisle of an ingredient. `isCanned` tells that it is bought in cans. Only the
+ * first 200 characters of the name count.
+ */
+export function findAisle(fullName: string, isCanned = false): Aisle {
+  const name = shorten(fullName);
   if (/\bfrozen\b/i.test(name)) return 'Frozen';
 
   const aisle = lookUp(nameWords(name));

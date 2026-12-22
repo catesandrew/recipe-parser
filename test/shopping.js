@@ -235,6 +235,22 @@ describe('aisles', function() {
     expect(shopping.findAisle('')).toBe('Other');
   });
 
+  it('should be fast for a very long name', function() {
+    var unknown = 'xyzzy '.repeat(100000),
+        start;
+
+    shopping.findAisle('xyzzy'); // trains the classifier, once
+    start = performance.now();
+    expect(shopping.findAisle(unknown)).toBe('Other');
+    expect(shopping.findAisle('onion ' + unknown)).toBe('Produce');
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+
+  it('should not take a part of a word from a long name', function() {
+    // The limit of 200 characters is in the middle of 'cornstarch'.
+    expect(shopping.findAisle('milk ' + 'z'.repeat(190) + ' cornstarch')).toBe('Dairy');
+  });
+
   it('should find canned food in its own aisle', function() {
     var aisleFor = function(line) { return build([recipe('a', [line])]).aisles[0].aisle; };
 
