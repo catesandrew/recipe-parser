@@ -8,7 +8,7 @@ var async = require('async'),
     http = require('http'),
     URL = require('url');
 
-var entities = require('./entities');
+var entities = require('./parsing/entities');
 
 // The module to be exported.
 var util = module.exports = {};

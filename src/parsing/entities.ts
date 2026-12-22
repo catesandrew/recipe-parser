@@ -1,4 +1,5 @@
-var entities = {
+// Several values are wrong, for example `&frac14;`. They are frozen as they are.
+const entities: Readonly<Record<string, string>> = {
   '&nbsp;': '\u00a0',
   '&iexcl;': '\u00a1',
   '&cent;': '\u00a2',
@@ -250,43 +251,39 @@ var entities = {
   '&spades;': '\u2660',
   '&clubs;': '\u2663',
   '&hearts;': '\u2665',
-  '&diams;': '\u2666'
+  '&diams;': '\u2666',
 };
 
-exports.decode = function (str) {
-  if (!~str.indexOf('&')) return str;
+export function decode(str: string): string {
+  if (!str.includes('&')) return str;
 
-  //Decode literal entities
-  for (var i in entities) {
-    str = str.replace(new RegExp(i, 'g'), entities[i]);
+  // Decode literal entities
+  for (const [entity, char] of Object.entries(entities)) {
+    str = str.replaceAll(entity, char);
   }
 
-  //Decode hex entities
-  str = str.replace(/&#x(0*[0-9a-f]{2,5});?/gi, function (m, code) {
-    return String.fromCharCode(parseInt(+code, 16));
-  });
+  // Decode hex entities. FROZEN BUG: `+code` reads the digits as decimal first,
+  // so a code with a letter in it, such as `&#x2F;`, decodes to NUL.
+  str = str.replace(/&#x(0*[0-9a-f]{2,5});?/gi, (_match, code: string) =>
+    String.fromCharCode(parseInt(String(+code), 16)),
+  );
 
-  //Decode numeric entities
-  str = str.replace(/&#([0-9]{2,4});?/gi, function (m, code) {
-    return String.fromCharCode(+code);
-  });
+  // Decode numeric entities
+  str = str.replace(/&#([0-9]{2,4});?/gi, (_match, code: string) =>
+    String.fromCharCode(+code),
+  );
 
-  str = str.replace(/&amp;/g, '&');
+  return str.replaceAll('&amp;', '&');
+}
 
-  return str;
-};
+export function encode(str: string): string {
+  // IE doesn't accept &apos;
+  str = str.replaceAll('&', '&amp;').replaceAll("'", '&#39;');
 
-exports.encode = function (str) {
-  str = str.replace(/&/g, '&amp;');
-
-  //IE doesn't accept &apos;
-  str = str.replace(/'/g, '&#39;');
-
-  //Encode literal entities
-  for (var i in entities) {
-    str = str.replace(new RegExp(entities[i], 'g'), i);
+  // Encode literal entities
+  for (const [entity, char] of Object.entries(entities)) {
+    str = str.replaceAll(char, entity);
   }
 
   return str;
-};
-
+}

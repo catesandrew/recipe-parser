@@ -1,7 +1,7 @@
 var request = require('request'),
     cheerio = require('cheerio'),
     changeCase = require('change-case'),
-    entities = require('./entities'),
+    entities = require('./parsing/entities'),
     URL = require('url');
 
 var constants = require('./mac-gourmet-constants').constants,
