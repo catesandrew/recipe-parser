@@ -67,6 +67,14 @@ describe('generic scraper', function() {
     expect(recipe.tags).toStrictEqual(['Soup', 'thai', 'Main Course', 'Brand New']);
   });
 
+  ['main-dish', 'Main_Dish', 'MAIN DISH', 'main - dish', ' main-course '].forEach(function(category) {
+    it('should map the category ' + JSON.stringify(category) + ' to a course', async function() {
+      var recipe = (await scrape({ name: 'Test', recipeCategory: category }))[0];
+
+      expect(recipe.course).toStrictEqual({ id: 2, name: 'Main' });
+    });
+  });
+
   it('should keep the lines that a parser throws on', async function() {
     var recipe = (await scrape(
       { name: 'Test', recipeIngredient: ['1 cup sugar (organic)', '2 limes'] },

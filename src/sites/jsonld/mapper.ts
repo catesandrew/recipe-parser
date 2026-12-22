@@ -13,8 +13,13 @@ import type { JsonLdPage } from './extractor';
 
 type CourseName = keyof typeof constants.COURSES;
 
-// 'Soup' and 'soups' are the same.
-const toKey = (name: string) => name.toLowerCase().replace(/s$/, '');
+// 'Soup' and 'soups' are the same, and so are 'Main Dish' and 'main-dish'.
+const toKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[-_\s]+/g, ' ')
+    .trim()
+    .replace(/s$/, '');
 
 const categoryNames = new Map(
   Object.keys(constants.CATEGORIES).map((name) => [toKey(name), name]),
