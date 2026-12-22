@@ -20,6 +20,12 @@ export const MAX_NODES = 100_000;
 /** References by `@id` that are followed on a page. */
 export const MAX_REFERENCES = 1000;
 
+/**
+ * Characters and values in all the nodes that the references of a page are replaced by.
+ * A node counts again for each reference to it, because it is read again each time.
+ */
+export const MAX_EXPANDED_CHARS = 1_000_000;
+
 /** Items that are read from any list, such as the steps or the keywords. */
 export const MAX_ARRAY_LENGTH = 1000;
 
