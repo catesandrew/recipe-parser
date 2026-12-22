@@ -140,11 +140,31 @@ function parseHave(text: string, parser: IngredientParser): Line[] {
   return toLines({ description: entry });
 }
 
+// 'juice of 1 lemon' needs a lemon. The parsers take all of it for the name. The juice and the
+// zest can come from the same lemon, so the zest gets no amount, only a note.
+function toWhole(line: Line, parser: IngredientParser): Line {
+  const [, part = '', whole = ''] =
+    /^(juice|zest) of (.+)$/i.exec(line.name.slice(0, maxHaveLength + 1)) ?? [];
+  if (!whole || line.quantity || line.name.length > maxHaveLength) return line;
+
+  const [fruit, ...others] = parseHave(whole.replace(/^an? /i, '1 '), parser);
+  if (others.length > 0 || fruit?.quantity?.unit !== 'each') return line;
+  const { name, quantity, notes } = fruit;
+  return part.toLowerCase() === 'juice'
+    ? {
+        ...line,
+        name,
+        quantity,
+        notes: ['juice only', ...notes, ...line.notes],
+      }
+    : { ...line, name, notes: [line.name, ...line.notes] };
+}
+
 function takeStock(
   have: readonly string[],
   { findKey, findBase }: NameFinder,
+  parser: IngredientParser,
 ): Map<string, Stock> {
-  const parser = new CooksIllustratedParser();
   const stocks = new Map<string, Stock>();
   // Sorted, because the first amount decides the unit of the sum.
   const lines = [...have]
@@ -316,11 +336,13 @@ function rate(
   stocks: ReadonlyMap<string, Stock>,
   pantry: ReadonlyMap<string, string>,
   names: NameFinder,
+  parser: IngredientParser,
 ): Recommendation {
   const { findKey } = names;
   const all = toLines(ingredients);
   const lines = all
     .slice(0, maxIngredients)
+    .map((line) => toWhole(line, parser))
     .filter((line) => findKey(line.name));
   const required = lines.filter((line) => !line.isOptional);
   // One staple is enough for a choice.
@@ -375,6 +397,9 @@ function rate(
  * fewest missing ingredients, and then those with the lowest id. So the order of the
  * arguments does not matter, if each recipe has an id or a title.
  *
+ * `juice of 1 lemon` in a recipe needs 1 lemon. So does `zest of 1 lemon`, but its amount is
+ * not compared, because the juice can come from the same lemon.
+ *
  * Amounts are compared if `have` has one and its unit converts to that of the recipe.
  * Otherwise the ingredient counts as there. If `have` has an amount, `notes` then says
  * that it was not compared. What one ingredient of a recipe takes is not there for the
@@ -417,9 +442,10 @@ export function recommend(
       name,
     ]),
   );
-  const stocks = takeStock(have, names);
+  const parser = new CooksIllustratedParser();
+  const stocks = takeStock(have, names, parser);
   return identify(recipes)
-    .map((recipe) => rate(recipe, stocks, pantry, names))
+    .map((recipe) => rate(recipe, stocks, pantry, names, parser))
     .filter(
       ({ coverage, missingCount }) =>
         coverage >= minCoverage && missingCount <= maxMissing,

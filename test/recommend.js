@@ -439,6 +439,40 @@ describe('names', function() {
     });
   });
 
+  it('should need the fruit for its juice', function() {
+    ['juice of 1 lemon', 'Juice of one lemon', 'juice of a lemon', 'juice of 1 lemon, strained'].forEach(function(line) {
+      expect([line, check(['1 lemon'], [line])]).toMatchObject([line, { have: ['lemon'], missing: [], coverage: 1, notes: [] }]);
+      expect([line, check(['lemons'], [line]).coverage]).toStrictEqual([line, 1]);
+      expect([line, check(['lemon juice'], [line]).coverage]).toStrictEqual([line, 0]);
+    });
+    expect(check(['1 lemon'], ['juice of 2 large lemons'])).toMatchObject({
+      coverage: 0.5, missing: [{ name: 'lemons', amounts: [{ amount: 1, unit: 'each' }], notes: ['juice only', 'large'] }]
+    });
+    expect(check(['1 lemon'], ['juice of 1/2 lemon']).coverage).toBe(1);
+    expect(check([], ['juice of 1 lemon']).missing)
+      .toStrictEqual([{ name: 'lemon', amounts: [{ amount: 1, unit: 'each' }], notes: ['juice only'] }]);
+    // The juice and a whole one need two.
+    expect(check(['1 lemon'], ['juice of 1 lemon', '1 lemon, sliced']).coverage).toBe(0.5);
+  });
+
+  it('should not compare the amount of a zest', function() {
+    expect(check(['1 lemon'], ['zest of 1 lemon']))
+      .toMatchObject({ have: ['lemon'], missing: [], coverage: 1, notes: ['lemon: amount not compared'] });
+    expect(check([], ['zest of 2 lemons']).missing)
+      .toStrictEqual([{ name: 'lemons', amounts: [], notes: ['zest of 2 lemons'] }]);
+    // One lemon gives both.
+    expect(check(['1 lemon'], ['juice of 1 lemon', 'zest of 1 lemon'])).toMatchObject({ coverage: 1, missing: [] });
+  });
+
+  it('should leave other juices alone', function() {
+    // The last one is a known limit: the parsers give the juice no fruit.
+    [['pineapple', 'juice of 1 can pineapple'], ['lemon', '2 tablespoons lemon juice'], ['lemon', 'juice of lemon'],
+      ['2 lemons', 'juice of 1 to 9 lemonades'], ['juice', 'juice of 1 lemon']].forEach(function(row) {
+      expect([row, check([row[0]], [row[1]]).coverage]).toStrictEqual([row, 0]);
+    });
+    expect(check(['1 lemon'], ['juice and zest of 1 lemon'])).toMatchObject({ have: ['lemon'], missing: [{ name: 'juice' }] });
+  });
+
   it('should keep different products apart', function() {
     [
       ['flour', '1 cup all-purpose flour'],

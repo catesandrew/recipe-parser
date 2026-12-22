@@ -65,7 +65,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   and `skim` milk or fresh and dried pasta, stay apart. `2% milk` is a name, not an amount. The notes name at most 20 alternatives. The types accept read-only recipes, and `undefined` with
   `exactOptionalPropertyTypes`.
 - `recommend(have, recipes, options)`, which ranks recipes by how many of their
-  ingredients are there, and returns what is missing. It ignores pantry staples and
+  ingredients are there, and returns what is missing. A lemon is there for
+  `juice of 1 lemon`. It ignores pantry staples and
   optional ingredients, compares amounts up to rounding errors, and knows about 45
   synonyms. An ingredient is
   optional if all of its remark or heading says so, not in `plus more for garnish`. Nothing counts for
