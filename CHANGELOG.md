@@ -33,6 +33,11 @@ this project follows [Semantic Versioning](https://semver.org/).
   nested elements, because such a page could take minutes. They still read its JSON-LD,
   except `ci`, which reads none. `se` reads at most 1000 directions and paragraphs in them,
   and `ci` at most 1000 notes.
+- These scrapers leave out a text, comment or attribute of more than 1 MiB. `se` and `ci`
+  read at most 20 paragraphs of the summary, and 1,000,000 characters in them.
+- The summaries that `se` reads from markup are plain text, like those of `ci`. They used
+  to contain HTML, such as links. The summaries from JSON-LD are the same as before.
+- The command line prints at most 2000 characters of each text of a recipe, and then `…`.
 - The library no longer writes to stdout. The command line still does.
 - A serializer in this package replaces the `plist` git dependency, so an install no
   longer needs GitHub.
@@ -92,6 +97,10 @@ this project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The report of a recipe no longer takes quadratic time for a long text. A paragraph of
+  200 KB took 7 seconds, also when nothing was printed.
+- The `ci` scraper returns no image, instead of throwing a `RangeError`, when the style of
+  the image has too many nested parentheses.
 - The MacGourmet file no longer contains characters that XML forbids. A number or date
   without a value throws a `TypeError`.
 - A page that declares another charset than UTF-8 is decoded with it. Its fractions

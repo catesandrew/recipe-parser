@@ -101,6 +101,22 @@ element around it.
 other: `se` reads 1000 directions and paragraphs, and `ci` reads 1000 notes. The rest is
 left out.
 
+`loadPage` and the extractors leave out what is over these limits, and read the rest:
+
+| Limit                | Counts                                               |     Value |
+| -------------------- | ---------------------------------------------------- | --------: |
+| `MAX_NODE_LENGTH`    | Characters in one text, comment, attribute or script | 1,048,576 |
+| `MAX_SUMMARIES`      | Paragraphs of the summary that `se` and `ci` read    |        20 |
+| `MAX_SUMMARY_LENGTH` | Characters in all of these paragraphs together       | 1,000,000 |
+
+The longest script of the two saved pages has 107,015 characters, the longest attribute
+5,227 and the longest text 837. A summary is only the text of its paragraph. `se` used to
+serialize the HTML, with the comments and attributes in it: 250 nested paragraphs around
+one attribute of 9 MB took 40 seconds and 2 GB of memory.
+
+`MAX_REPORT_LENGTH` is for what the command line prints, from every scraper: 2000
+characters of each text, and then `…`. It does not change the recipe.
+
 The `generic` scraper does not use `loadPage`. Its limits are in
 `src/sites/jsonld/limits.ts`. It reads no microdata from a page with more than 100,000 tags.
 
