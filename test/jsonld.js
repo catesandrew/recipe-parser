@@ -151,6 +151,57 @@ describe('schema.org extractor', function() {
     });
   });
 
+  describe('shapes', function() {
+    var json = JSON.stringify({ '@type': 'Recipe', name: 'Test' }),
+        script = function(type, content) { return '<script type=' + type + '>' + content + '</script>'; };
+
+    var pages = {
+      'a type that is an http address': block({ '@type': 'http://schema.org/Recipe', name: 'Test' }),
+      'a type that is an https address in a list': block({ '@type': ['Thing', 'https://schema.org/Recipe'], name: 'Test' }),
+      'a script type with a charset': script('"application/ld+json; charset=utf-8"', json),
+      'a script type in capitals without quotes': script('APPLICATION/LD+JSON', json),
+      'a CDATA section': block('<![CDATA[' + json + ']]>'),
+      'a CDATA section in comments': block('/*<![CDATA[*/\n' + json + '\n/*]]>*/'),
+      'nested arrays': block([[null, [{ '@type': 'WebSite' }]], [[{ '@type': 'Recipe', name: 'Test' }]]]),
+      'a graph': block({ '@graph': [{ '@type': 'WebSite', name: 'Site' }, { '@type': 'Recipe', name: 'Test' }] }),
+      'a graph in an array': block([{ '@graph': [{ '@type': 'Recipe', name: 'Test' }] }])
+    };
+    Object.keys(pages).forEach(function(name) {
+      it('should read ' + name, function() {
+        expect(extract(pages[name]).title).toBe('Test');
+      });
+    });
+
+    [
+      ['a yield that is a number', { recipeYield: 4 }, 'servings', '4'],
+      ['a yield that is an array', { recipeYield: ['4', '4 bowls'] }, 'servings', '4 bowls'],
+      ['a yield that is an array of numbers', { recipeYield: [6] }, 'servings', '6'],
+      ['an image that is a string', { image: 'https://example.com/a.jpg' }, 'image', 'https://example.com/a.jpg'],
+      ['keywords in an array', { keywords: ['a', ' b ', ''] }, 'keywords', ['a', 'b']],
+      ['steps in one string', { recipeInstructions: 'Mix.\nBake.' }, 'procedures', [{ text: 'Mix.' }, { text: 'Bake.' }]],
+      ['steps in an array of strings', { recipeInstructions: ['Mix.', 'Bake.'] }, 'procedures', [{ text: 'Mix.' }, { text: 'Bake.' }]],
+      ['steps in sections', { recipeInstructions: [
+        { '@type': 'HowToSection', name: 'Cake', itemListElement: [{ '@type': 'HowToStep', text: 'Mix.' }, 'Bake.'] },
+        { '@type': 'HowToStep', text: 'Serve.' }
+      ] }, 'procedures', [{ text: 'Mix.', header: 'Cake' }, { text: 'Bake.' }, { text: 'Serve.' }]]
+    ].forEach(function(test) {
+      it('should read ' + test[0], function() {
+        expect(extract(recipe(test[1]))[test[2]]).toStrictEqual(test[3]);
+      });
+    });
+  });
+
+  it('should leave out numbers that are not finite', function() {
+    ['1e999', '-1e999', '[1e999]', '{"value":1e999}'].forEach(function(number) {
+      var page = extract(block('{"@type":"Recipe","name":"Test","recipeYield":' + number + ',"keywords":[' + number + '],' +
+        '"aggregateRating":{"ratingValue":' + number + '}}'));
+
+      expect(page.servings, number).toBe(undefined);
+      expect(page.keywords, number).toStrictEqual([]);
+      expect(page.rating, number).toBe(undefined);
+    });
+  });
+
   it('should ignore microdata when there is JSON-LD', function() {
     expect(extract(recipe({}) + read('microdata')).title).toBe('Test');
   });
