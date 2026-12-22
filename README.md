@@ -269,8 +269,10 @@ for (const { recipeId, coverage, have, missing } of results) {
 - `coverage` goes from 0 to 1. Each ingredient has the weight 1, and one of which you
   have too little counts for the part that you have: 1 of 2 eggs is 0.5. `score` is the
   sum, and `coverage` is the sum divided by the number of ingredients.
-- Pantry staples do not count. Neither do ingredients whose text or heading says
-  `optional` or `garnish`. A recipe of only those has the coverage 1.
+- Pantry staples do not count. Neither do ingredients that are `optional` or only `for
+garnish`, or under a heading that is just `Garnish`, `Topping` or `Optional`. A recipe of
+  only those has the coverage 1. `1 cup parsley, plus more for garnish` does count, and so does
+  all that is under `Soup and Garnish`.
 - The highest coverage comes first, then the fewest missing ingredients, then the lowest
   id.
 - Write what you have as a name, or as an amount in digits and a name. A name without an

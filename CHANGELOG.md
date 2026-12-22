@@ -66,7 +66,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   `exactOptionalPropertyTypes`.
 - `recommend(have, recipes, options)`, which ranks recipes by how many of their
   ingredients are there, and returns what is missing. It ignores pantry staples and
-  optional ingredients, compares amounts, and knows about 45 synonyms.
+  optional ingredients, compares amounts, and knows about 45 synonyms. An ingredient is
+  optional if all of its remark or heading says so, not in `plus more for garnish`.
 - The `timeoutMs` and `maxBytes` options of `scrape`.
 - The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.

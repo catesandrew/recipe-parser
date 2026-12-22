@@ -268,6 +268,31 @@ function joinPercentage(ingredient: Ingredient): Ingredient {
 // Units that the normalization takes for the name: '3 turns of the mill pepper'.
 const unknownUnit = /^(turn|smidg[ei]n)s?(?: of the mill)? (?:of )?(?=\S)/i;
 
+// A heading that is only this: 'Garnish', 'For the topping:', 'Optional garnishes'. What is
+// under 'Soup and Garnish' is needed.
+const optionalHeading =
+  /^(?:for (?:an? |the )?)?(?:optional|(?:optional )?(?:garnish(?:es)?|toppings?)(?: \(?optional\)?)?):?$/i;
+
+// 'optional', 'for garnish', 'cut into wedges for garnish', 'parsley for garnish'
+const optionalText =
+  /^optional\b|\boptional$|^garnish(?:es)?$|\b(?:for|as|to) (?:an? |the )?garnish(?:es|ing)?$/i;
+
+// Only a part of the amount is for the garnish: 'plus more for garnish'.
+const partly =
+  /\b(?:plus|more|additional|divided|reserved?|remaining|rest|some|half)\b|\bextra(?= for\b|$)/i;
+
+function isOptional(
+  texts: readonly string[],
+  labels: readonly string[],
+): boolean {
+  if (labels.some((label) => optionalHeading.test(label.trim()))) return true;
+  return (
+    texts.some((text) =>
+      text.split(/[,;]/).some((part) => optionalText.test(part.trim())),
+    ) && !texts.some((text) => partly.test(text))
+  );
+}
+
 function toLine(parsed: Ingredient, labels: readonly string[]): Line {
   const original = joinPercentage(parsed);
   // The check also copies a range, so that the list shares nothing with the argument.
@@ -322,8 +347,9 @@ function toLine(parsed: Ingredient, labels: readonly string[]): Line {
     form,
     quantity,
     notes,
-    isOptional: [name, ingredient.direction, ...notes].some(
-      (item) => item && /\b(?:optional|garnish)/i.test(item),
+    isOptional: isOptional(
+      [name, ...(remark ? [remark] : []), ...rest],
+      labels,
     ),
   };
 }
