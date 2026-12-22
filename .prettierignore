@@ -1,0 +1,10 @@
+package-lock.json
+coverage/
+
+# Legacy style. Remove each entry when its files are ported.
+README.md
+bin/
+data/
+index.js
+lib/**/*.js
+test/
