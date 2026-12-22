@@ -1,0 +1,630 @@
+{
+  "aisles": [
+    {
+      "aisle": "Produce",
+      "items": [
+        {
+          "name": "basil leaves",
+          "amounts": [
+            {
+              "amount": 0.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "tomato-pasta"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "blueberries",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "cup"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "pancakes"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "dill",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": [
+            "For the sauce"
+          ],
+          "sources": [
+            "roast-salmon"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "garlic cloves",
+          "amounts": [
+            {
+              "amount": {
+                "min": 8,
+                "max": 9
+              },
+              "unit": "each"
+            }
+          ],
+          "notes": [
+            "For the sauce"
+          ],
+          "sources": [
+            "roast-salmon",
+            "skillet-chili",
+            "tomato-pasta"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "lemon juice",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": [
+            "For the sauce"
+          ],
+          "sources": [
+            "roast-salmon"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "lime",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "skillet-chili"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "onion",
+          "amounts": [
+            {
+              "amount": 3,
+              "unit": "each"
+            }
+          ],
+          "notes": [
+            "large",
+            "medium"
+          ],
+          "sources": [
+            "skillet-chili",
+            "tomato-pasta"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "Yukon Gold potatoes",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "lb"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "roast-salmon"
+          ],
+          "pantry": false
+        }
+      ]
+    },
+    {
+      "aisle": "Meat",
+      "items": [
+        {
+          "name": "ground beef",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "lb"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "skillet-chili"
+          ],
+          "pantry": false
+        }
+      ]
+    },
+    {
+      "aisle": "Seafood",
+      "items": [
+        {
+          "name": "salmon fillets",
+          "amounts": [
+            {
+              "amount": 4,
+              "unit": "each",
+              "size": {
+                "amount": 6,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "roast-salmon"
+          ],
+          "pantry": false
+        }
+      ]
+    },
+    {
+      "aisle": "Dairy",
+      "items": [
+        {
+          "name": "butter",
+          "amounts": [],
+          "notes": [
+            "or margarine"
+          ],
+          "sources": [
+            "tomato-pasta"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "cheddar cheese",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "cup"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "skillet-chili"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "egg",
+          "amounts": [
+            {
+              "amount": 3,
+              "unit": "each"
+            }
+          ],
+          "notes": [
+            "large"
+          ],
+          "sources": [
+            "butter-cookies",
+            "pancakes"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "margarine",
+          "amounts": [],
+          "notes": [
+            "or butter"
+          ],
+          "sources": [
+            "tomato-pasta"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "milk",
+          "amounts": [
+            {
+              "amount": 1.5,
+              "unit": "cup"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "pancakes"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "sour cream",
+          "amounts": [
+            {
+              "amount": 0.5,
+              "unit": "cup"
+            }
+          ],
+          "notes": [
+            "For the sauce"
+          ],
+          "sources": [
+            "roast-salmon"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "unsalted butter",
+          "amounts": [
+            {
+              "amount": 10.0017973406,
+              "unit": "oz"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "butter-cookies",
+            "pancakes"
+          ],
+          "pantry": false
+        }
+      ]
+    },
+    {
+      "aisle": "Frozen",
+      "items": [
+        {
+          "name": "frozen peas",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "cup"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "roast-salmon"
+          ],
+          "pantry": false
+        }
+      ]
+    },
+    {
+      "aisle": "Pantry and Baking",
+      "items": [
+        {
+          "name": "all-purpose flour",
+          "amounts": [
+            {
+              "amount": 450,
+              "unit": "g"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "butter-cookies",
+            "pancakes"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "baking powder",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tsp"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "pancakes"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "Maple syrup",
+          "amounts": [],
+          "notes": [],
+          "sources": [
+            "pancakes"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "spaghetti",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "lb"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "tomato-pasta"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "sugar",
+          "amounts": [
+            {
+              "amount": 0.625,
+              "unit": "cup"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "butter-cookies",
+            "pancakes"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "vanilla extract",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "tsp"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "butter-cookies"
+          ],
+          "pantry": false
+        }
+      ]
+    },
+    {
+      "aisle": "Canned",
+      "items": [
+        {
+          "name": "crushed tomatoes",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "can",
+              "size": {
+                "amount": 28,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "tomato-pasta"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "diced tomatoes",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "can",
+              "size": {
+                "amount": 28,
+                "unit": "oz"
+              }
+            },
+            {
+              "amount": 1,
+              "unit": "can",
+              "size": {
+                "amount": 14.5,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "skillet-chili",
+            "tomato-pasta"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "kidney beans",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "can",
+              "size": {
+                "amount": 15,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "skillet-chili"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "low-sodium chicken stock",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "cup"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "skillet-chili"
+          ],
+          "pantry": false
+        }
+      ]
+    },
+    {
+      "aisle": "Condiments",
+      "items": [
+        {
+          "name": "Cooking spray",
+          "amounts": [],
+          "notes": [],
+          "sources": [
+            "butter-cookies"
+          ],
+          "pantry": true
+        },
+        {
+          "name": "extra-virgin olive oil",
+          "amounts": [
+            {
+              "amount": 6,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "roast-salmon",
+            "tomato-pasta"
+          ],
+          "pantry": false
+        }
+      ]
+    },
+    {
+      "aisle": "Spices",
+      "items": [
+        {
+          "name": "black pepper",
+          "amounts": [],
+          "notes": [],
+          "sources": [
+            "roast-salmon",
+            "skillet-chili"
+          ],
+          "pantry": true
+        },
+        {
+          "name": "chili powder",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "skillet-chili"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "dried oregano",
+          "amounts": [
+            {
+              "amount": 0.5,
+              "unit": "tsp"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "tomato-pasta"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "ground cumin",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tsp"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "skillet-chili"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "kosher salt",
+          "amounts": [],
+          "notes": [],
+          "sources": [
+            "roast-salmon",
+            "skillet-chili"
+          ],
+          "pantry": true
+        },
+        {
+          "name": "table salt",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "pinch"
+            },
+            {
+              "amount": 0.5,
+              "unit": "tsp"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "butter-cookies",
+            "pancakes"
+          ],
+          "pantry": true
+        }
+      ]
+    },
+    {
+      "aisle": "Beverages",
+      "items": [
+        {
+          "name": "dry red wine",
+          "amounts": [
+            {
+              "amount": 0.5,
+              "unit": "cup"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "tomato-pasta"
+          ],
+          "pantry": false
+        },
+        {
+          "name": "Water",
+          "amounts": [],
+          "notes": [],
+          "sources": [
+            "tomato-pasta"
+          ],
+          "pantry": true
+        }
+      ]
+    },
+    {
+      "aisle": "Other",
+      "items": [
+        {
+          "name": "candied violets",
+          "amounts": [
+            {
+              "amount": 0.5,
+              "unit": "cup"
+            }
+          ],
+          "notes": [],
+          "sources": [
+            "butter-cookies"
+          ],
+          "pantry": false
+        }
+      ]
+    }
+  ]
+}
