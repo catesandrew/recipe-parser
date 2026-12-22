@@ -9,8 +9,25 @@ export default defineConfig({
   test: {
     include: ['test/*.js'],
     coverage: {
-      include: ['dist/**'],
+      // The compiled files only. dist/ also holds source maps and declarations.
+      include: ['dist/**/*.js'],
       reporter: ['text'],
+      // Just below what was measured for 1.0.0: 96.95, 94.25, 95.55 and 96.8 for the
+      // shared parser, and 96.65, 87.29, 100 and 96.65 for the parsers of the sites.
+      thresholds: {
+        'src/parsing/**': {
+          statements: 96,
+          branches: 94,
+          functions: 95,
+          lines: 96,
+        },
+        'src/sites/**/parser.ts': {
+          statements: 96,
+          branches: 87,
+          functions: 100,
+          lines: 96,
+        },
+      },
     },
   },
 });

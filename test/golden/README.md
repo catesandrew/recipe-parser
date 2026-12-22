@@ -29,4 +29,5 @@ version could shift them by one.
 
 ## Line coverage
 
-`npm run coverage` measures the build in `dist/`. No threshold is enforced.
+`npm run coverage` measures the build in `dist/`. It fails when the parsers fall below
+the thresholds in `vitest.config.mjs`.

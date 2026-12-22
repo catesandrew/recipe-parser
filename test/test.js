@@ -375,17 +375,20 @@ describe('recipe instructions parser', function() {
   });
 
   it('should collate and produce a pretty result', function() {
-    var expectedVals,
+    var compared = [],
+        expectedVals,
         expectedVal,
         ingredients,
         actuals,
         parser,
         actual,
+        pairs,
         key;
 
     _.each(_.zip(ingredientSets, parsers), function(tuple) {
       ingredients = tuple[0];
       parser = tuple[1];
+      pairs = 0;
 
       _.each(ingredients, function(ingredient) {
         key = _.first(_.keys(ingredient));
@@ -394,6 +397,7 @@ describe('recipe instructions parser', function() {
         actuals = parser.parseIngredient(key);
         if (!_.isArray(actuals)) { actuals = [actuals]; }
         if (!_.isArray(expectedVals)) { expectedVals = [expectedVals]; }
+        pairs += Math.max(actuals.length, expectedVals.length);
 
         if (_.has(knownQuirks, key)) {
           // Frozen current behavior; fixture disagrees. See knownQuirks.
@@ -410,7 +414,11 @@ describe('recipe instructions parser', function() {
         });
 
       });
+      compared.push([ingredients.length, pairs]);
     });
 
+    // The lines and the compared pairs of Cook's Illustrated and Serious Eats. They
+    // catch a fixture that is cut short. Update them when you add lines.
+    expect(compared).toStrictEqual([[126, 127], [167, 169]]);
   });
 });
