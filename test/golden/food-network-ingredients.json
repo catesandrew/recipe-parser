@@ -1661,5 +1661,1885 @@
         }
       ]
     }
+  },
+  {
+    "input": "1 pound penne pasta",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "pound",
+        "description": "penne pasta"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "penne pasta",
+        "matched": "pound"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "penne pasta"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1/2 cup extra-virgin olive oil, plus extra for drizzling",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1/2",
+        "measurement": "cup",
+        "description": "extra-virgin olive oil",
+        "direction": "plus extra for drizzling"
+      }
+    },
+    "quantity": {
+      "value": "1/2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "extra-virgin olive oil, plus extra for drizzling",
+        "matched": "cup"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "extra-virgin olive oil"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "plus extra for drizzling"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "plus extra for drizzling"
+        }
+      ]
+    }
+  },
+  {
+    "input": "Kosher salt",
+    "parseIngredient": {
+      "value": {
+        "description": "Kosher salt"
+      }
+    },
+    "quantity": {},
+    "measurement": {
+      "value": {
+        "pruned": "Kosher salt"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "Kosher salt"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "Freshly ground black pepper",
+    "parseIngredient": {
+      "value": {
+        "description": "Freshly ground black pepper"
+      }
+    },
+    "quantity": {},
+    "measurement": {
+      "value": {
+        "pruned": "Freshly ground black pepper"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "Freshly ground black pepper"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "Salt and pepper",
+    "parseIngredient": {
+      "value": [
+        {
+          "description": "kosher salt"
+        },
+        {
+          "description": "pepper"
+        }
+      ]
+    },
+    "quantity": {},
+    "measurement": {
+      "value": {
+        "pruned": "Salt and pepper"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "Salt",
+          "pepper"
+        ],
+        "matchedDescriptions": [
+          null,
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {},
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1 (28-ounce) can crushed tomatoes",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1 (28-ounce)",
+        "measurement": "can",
+        "description": "crushed tomatoes"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "crushed tomatoes",
+        "matched": "can",
+        "altMeasurement": "28-ounce"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "crushed tomatoes"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "2 (15-ounce) cans black beans, drained and rinsed",
+    "parseIngredient": {
+      "value": {
+        "quantity": "2 (15-ounce)",
+        "measurement": "cans",
+        "description": "black beans",
+        "direction": "drained and rinsed"
+      }
+    },
+    "quantity": {
+      "value": "2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "black beans, drained and rinsed",
+        "matched": "cans",
+        "altMeasurement": "15-ounce"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "black beans"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "drained and rinsed"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "drained and rinsed"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 (3 to 4-pound) whole chicken",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1 (3 to 4-pound)",
+        "measurement": "whole",
+        "description": "chicken"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "chicken",
+        "matched": "whole",
+        "altMeasurement": "3 to 4-pound"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "chicken"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1 stick unsalted butter, softened",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "stick",
+        "description": "unsalted butter",
+        "direction": "softened"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "unsalted butter, softened",
+        "matched": "stick"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "unsalted butter"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "softened"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "softened"
+        }
+      ]
+    }
+  },
+  {
+    "input": "4 tablespoons (1/2 stick) unsalted butter",
+    "parseIngredient": {
+      "value": {
+        "quantity": "4",
+        "measurement": "tablespoons",
+        "description": "unsalted butter",
+        "alt": "1/2 stick"
+      }
+    },
+    "quantity": {
+      "value": "4"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "(1/2 stick) unsalted butter",
+        "matched": "tablespoons"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "unsalted butter"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "parentheses": "1/2 stick",
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "alt": "1/2 stick"
+        }
+      ]
+    }
+  },
+  {
+    "input": "3/4 cup grated Parmesan, plus more for serving",
+    "parseIngredient": {
+      "value": {
+        "quantity": "3/4",
+        "measurement": "cup",
+        "description": "Parmesan",
+        "direction": "grated, plus more for serving"
+      }
+    },
+    "quantity": {
+      "value": "3/4"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "grated Parmesan, plus more for serving",
+        "matched": "cup"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "Parmesan"
+        ],
+        "matchedDescriptions": [
+          "grated"
+        ],
+        "direction": "plus more for serving"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "grated, plus more for serving"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 cup shredded sharp cheddar cheese",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "sharp cheddar cheese",
+        "direction": "shredded"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "shredded sharp cheddar cheese",
+        "matched": "cup"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "sharp cheddar cheese"
+        ],
+        "matchedDescriptions": [
+          "shredded"
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "shredded"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1/4 cup chopped fresh flat-leaf parsley",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1/4",
+        "measurement": "cup",
+        "description": "flat-leaf parsley",
+        "direction": "chopped fresh"
+      }
+    },
+    "quantity": {
+      "value": "1/4"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "chopped fresh flat-leaf parsley",
+        "matched": "cup"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "flat-leaf parsley"
+        ],
+        "matchedDescriptions": [
+          "chopped fresh"
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "chopped fresh"
+        }
+      ]
+    }
+  },
+  {
+    "input": "2 tablespoons finely chopped fresh chives",
+    "parseIngredient": {
+      "value": {
+        "quantity": "2",
+        "measurement": "tablespoons",
+        "description": "chives",
+        "direction": "finely chopped fresh"
+      }
+    },
+    "quantity": {
+      "value": "2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "finely chopped fresh chives",
+        "matched": "tablespoons"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "chives"
+        ],
+        "matchedDescriptions": [
+          "finely chopped fresh"
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "finely chopped fresh"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 bunch fresh basil, leaves only",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "bunch",
+        "description": "basil",
+        "direction": "fresh, leaves only"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "fresh basil, leaves only",
+        "matched": "bunch"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "basil"
+        ],
+        "matchedDescriptions": [
+          "fresh"
+        ],
+        "direction": "leaves only"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "fresh, leaves only"
+        }
+      ]
+    }
+  },
+  {
+    "input": "2 sprigs fresh thyme",
+    "parseIngredient": {
+      "value": {
+        "quantity": "2",
+        "measurement": "sprigs",
+        "description": "thyme",
+        "direction": "fresh"
+      }
+    },
+    "quantity": {
+      "value": "2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "fresh thyme",
+        "matched": "sprigs"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "thyme"
+        ],
+        "matchedDescriptions": [
+          "fresh"
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "fresh"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 bay leaf",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "description": "bay leaf"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "bay leaf"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "bay leaf"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1/4 teaspoon freshly grated nutmeg",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1/4",
+        "measurement": "teaspoon",
+        "description": "freshly grated nutmeg"
+      }
+    },
+    "quantity": {
+      "value": "1/4"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "freshly grated nutmeg",
+        "matched": "teaspoon"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "freshly grated nutmeg"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1/2 teaspoon crushed red pepper flakes",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1/2",
+        "measurement": "teaspoon",
+        "description": "crushed red pepper flakes"
+      }
+    },
+    "quantity": {
+      "value": "1/2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "crushed red pepper flakes",
+        "matched": "teaspoon"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "crushed red pepper flakes"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1 tablespoon Dijon mustard",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "tablespoon",
+        "description": "Dijon mustard"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "Dijon mustard",
+        "matched": "tablespoon"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "Dijon mustard"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "2 teaspoons Worcestershire sauce",
+    "parseIngredient": {
+      "value": {
+        "quantity": "2",
+        "measurement": "teaspoons",
+        "description": "Worcestershire sauce"
+      }
+    },
+    "quantity": {
+      "value": "2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "Worcestershire sauce",
+        "matched": "teaspoons"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "Worcestershire sauce"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1 cup low-sodium chicken stock or broth",
+    "parseIngredient": {
+      "value": {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "low-sodium chicken stock"
+          },
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "broth"
+          }
+        ]
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "low-sodium chicken stock or broth",
+        "matched": "cup"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": true,
+        "descriptions": [
+          "low-sodium chicken stock",
+          "broth"
+        ],
+        "matchedDescriptions": [
+          null,
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {},
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1/2 cup dry white wine, such as Pinot Grigio",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1/2",
+        "measurement": "cup",
+        "description": "dry white wine",
+        "direction": "such as Pinot Grigio"
+      }
+    },
+    "quantity": {
+      "value": "1/2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "dry white wine, such as Pinot Grigio",
+        "matched": "cup"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "dry white wine"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "such as Pinot Grigio"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "such as Pinot Grigio"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 lemon, zested and juiced",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "description": "lemon",
+        "direction": "zested and juiced"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "lemon, zested and juiced"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "lemon"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "zested and juiced"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "zested and juiced"
+        }
+      ]
+    }
+  },
+  {
+    "input": "Juice of 1 lemon",
+    "parseIngredient": {
+      "value": {
+        "description": "Juice of 1 lemon"
+      }
+    },
+    "quantity": {},
+    "measurement": {
+      "value": {
+        "pruned": "Juice of 1 lemon"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "Juice of 1 lemon"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "2 limes, juiced",
+    "parseIngredient": {
+      "value": {
+        "quantity": "2",
+        "description": "limes",
+        "direction": "juiced"
+      }
+    },
+    "quantity": {
+      "value": "2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "limes, juiced"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "limes"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "juiced"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "juiced"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 orange, cut into wedges",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "description": "orange",
+        "direction": "cut into wedges"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "orange, cut into wedges"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "orange"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "cut into wedges"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "cut into wedges"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 large onion, thinly sliced",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "large",
+        "description": "onion",
+        "direction": "thinly sliced"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "onion, thinly sliced",
+        "matched": "large"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "onion"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "thinly sliced"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "thinly sliced"
+        }
+      ]
+    }
+  },
+  {
+    "input": "3 cloves garlic, smashed",
+    "parseIngredient": {
+      "value": {
+        "quantity": "3",
+        "description": "garlic cloves",
+        "direction": "smashed"
+      }
+    },
+    "quantity": {
+      "value": "3"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "cloves garlic, smashed"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "cloves garlic"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "smashed"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "smashed"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 small red onion, finely diced (about 1 cup)",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "small",
+        "description": "red onion",
+        "direction": "finely diced",
+        "alt": "about 1 cup"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "red onion, finely diced (about 1 cup)",
+        "matched": "small"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "red onion"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "finely diced (about 1 cup)"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "alt": "about 1 cup",
+          "direction": "finely diced"
+        }
+      ]
+    }
+  },
+  {
+    "input": "2 stalks celery, chopped",
+    "parseIngredient": {
+      "value": {
+        "quantity": "2",
+        "measurement": "stalks",
+        "description": "celery",
+        "direction": "chopped"
+      }
+    },
+    "quantity": {
+      "value": "2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "celery, chopped",
+        "matched": "stalks"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "celery"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "chopped"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "chopped"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 pound large shrimp, peeled and deveined",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "pound",
+        "description": "large shrimp",
+        "direction": "peeled and deveined"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "large shrimp, peeled and deveined",
+        "matched": "pound"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "large shrimp"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "peeled and deveined"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "peeled and deveined"
+        }
+      ]
+    }
+  },
+  {
+    "input": "4 (6-ounce) salmon fillets, skin on",
+    "parseIngredient": {
+      "value": {
+        "quantity": "4 (6-ounce)",
+        "description": "salmon fillets",
+        "direction": "skin on"
+      }
+    },
+    "quantity": {
+      "value": "4"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "salmon fillets, skin on",
+        "altMeasurement": "6-ounce"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "salmon fillets"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "skin on"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "skin on"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 1/2 pounds boneless, skinless chicken thighs",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1 1/2",
+        "measurement": "pounds",
+        "description": "boneless, skinless chicken thighs"
+      }
+    },
+    "quantity": {
+      "value": "1 1/2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "boneless, skinless chicken thighs",
+        "matched": "pounds"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "boneless"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "skinless chicken thighs"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "skinless chicken thighs"
+        }
+      ]
+    }
+  },
+  {
+    "input": "8 ounces cream cheese, at room temperature",
+    "parseIngredient": {
+      "value": {
+        "quantity": "8",
+        "measurement": "ounces",
+        "description": "cream cheese",
+        "direction": "at room temperature"
+      }
+    },
+    "quantity": {
+      "value": "8"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "cream cheese, at room temperature",
+        "matched": "ounces"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "cream cheese"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "at room temperature"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "at room temperature"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 (8-ounce) package cream cheese, softened",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1 (8-ounce)",
+        "measurement": "package",
+        "description": "cream cheese",
+        "direction": "softened"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "cream cheese, softened",
+        "matched": "package",
+        "altMeasurement": "8-ounce"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "cream cheese"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "softened"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "softened"
+        }
+      ]
+    }
+  },
+  {
+    "input": "3 large eggs, lightly beaten",
+    "parseIngredient": {
+      "value": {
+        "quantity": "3",
+        "measurement": "large",
+        "description": "eggs",
+        "direction": "lightly beaten"
+      }
+    },
+    "quantity": {
+      "value": "3"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "eggs, lightly beaten",
+        "matched": "large"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "eggs"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "lightly beaten"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "lightly beaten"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 teaspoon pure vanilla extract",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "teaspoon",
+        "description": "pure vanilla extract"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "pure vanilla extract",
+        "matched": "teaspoon"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "pure vanilla extract"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "2 cups confectioners' sugar, sifted",
+    "parseIngredient": {
+      "value": {
+        "quantity": "2",
+        "measurement": "cups",
+        "description": "confectioners' sugar",
+        "direction": "sifted"
+      }
+    },
+    "quantity": {
+      "value": "2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "confectioners' sugar, sifted",
+        "matched": "cups"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "confectioners' sugar"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "sifted"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "sifted"
+        }
+      ]
+    }
+  },
+  {
+    "input": "1 cup semisweet chocolate chips",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "semisweet chocolate chips"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "semisweet chocolate chips",
+        "matched": "cup"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "semisweet chocolate chips"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1 (1/4-ounce) package active dry yeast",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1 (1/4-ounce)",
+        "measurement": "package",
+        "description": "active dry yeast"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "active dry yeast",
+        "matched": "package",
+        "altMeasurement": "1/4-ounce"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "active dry yeast"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1 cup warm water (110 degrees F)",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "warm water",
+        "alt": "110 degrees F"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "warm water (110 degrees F)",
+        "matched": "cup"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "warm water"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "parentheses": "110 degrees F",
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "alt": "110 degrees F"
+        }
+      ]
+    }
+  },
+  {
+    "input": "2 inch piece ginger and turmeric",
+    "parseIngredient": {
+      "value": [
+        {
+          "quantity": "1",
+          "measurement": "2-inch piece",
+          "description": "ginger"
+        },
+        {
+          "quantity": "2",
+          "measurement": "2-inch piece",
+          "description": "turmeric"
+        }
+      ]
+    },
+    "quantity": {
+      "value": "2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "ginger and turmeric",
+        "matched": "inch piece"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "ginger",
+          "turmeric"
+        ],
+        "matchedDescriptions": [
+          null,
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {},
+        {}
+      ]
+    }
+  },
+  {
+    "input": "Nonstick cooking spray",
+    "parseIngredient": {
+      "value": {
+        "description": "Nonstick cooking spray"
+      }
+    },
+    "quantity": {},
+    "measurement": {
+      "value": {
+        "pruned": "Nonstick cooking spray"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "Nonstick cooking spray"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "Vegetable oil, for frying",
+    "parseIngredient": {
+      "value": {
+        "description": "Vegetable oil",
+        "direction": "for frying"
+      }
+    },
+    "quantity": {},
+    "measurement": {
+      "value": {
+        "pruned": "Vegetable oil, for frying"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "Vegetable oil"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "for frying"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "for frying"
+        }
+      ]
+    }
+  },
+  {
+    "input": "Chopped fresh cilantro, for garnish",
+    "parseIngredient": {
+      "value": {
+        "description": "cilantro",
+        "direction": "Chopped fresh, for garnish"
+      }
+    },
+    "quantity": {},
+    "measurement": {
+      "value": {
+        "pruned": "Chopped fresh cilantro, for garnish"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "cilantro"
+        ],
+        "matchedDescriptions": [
+          "Chopped fresh"
+        ],
+        "direction": "for garnish"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "Chopped fresh, for garnish"
+        }
+      ]
+    }
+  },
+  {
+    "input": "2 to 3 dashes hot sauce",
+    "parseIngredient": {
+      "value": {
+        "quantity": "2 to 3",
+        "measurement": "dashes",
+        "description": "hot sauce"
+      }
+    },
+    "quantity": {
+      "value": "2 to 3"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "hot sauce",
+        "matched": "dashes"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "hot sauce"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "1 tablespoon cornstarch mixed with 2 tablespoons water",
+    "parseIngredient": {
+      "value": {
+        "quantity": "1",
+        "measurement": "tablespoon",
+        "description": "cornstarch mixed with 2 tablespoons water"
+      }
+    },
+    "quantity": {
+      "value": "1"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "cornstarch mixed with 2 tablespoons water",
+        "matched": "tablespoon"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "cornstarch mixed with 2 tablespoons water"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
+  },
+  {
+    "input": "12 slider buns, split and toasted",
+    "parseIngredient": {
+      "value": {
+        "quantity": "12",
+        "description": "slider buns",
+        "direction": "split and toasted"
+      }
+    },
+    "quantity": {
+      "value": "12"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "slider buns, split and toasted"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "slider buns"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": "split and toasted"
+      }
+    },
+    "directions": {
+      "value": [
+        {
+          "direction": "split and toasted"
+        }
+      ]
+    }
+  },
+  {
+    "input": "2 tablespoons juice from 2 limes",
+    "parseIngredient": {
+      "value": {
+        "quantity": "2",
+        "measurement": "tablespoons",
+        "description": "juice",
+        "direction": "freshly squeezed from 2 limes"
+      }
+    },
+    "quantity": {
+      "value": "2"
+    },
+    "measurement": {
+      "value": {
+        "pruned": "juice from 2 limes",
+        "matched": "tablespoons"
+      }
+    },
+    "descriptions": {
+      "value": {
+        "isOrSplit": false,
+        "descriptions": [
+          "juice from 2 limes"
+        ],
+        "matchedDescriptions": [
+          null
+        ],
+        "direction": ""
+      }
+    },
+    "directions": {
+      "value": [
+        {}
+      ]
+    }
   }
 ]

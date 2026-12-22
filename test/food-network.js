@@ -9,7 +9,7 @@ describe('food network parser golden', function() {
   var golden = capture.readJson('food-network-ingredients.json');
 
   it('should cover every input', function() {
-    expect(golden.length).toBeGreaterThanOrEqual(30);
+    expect(golden.length).toBeGreaterThanOrEqual(94);
     expect(capture.foodNetworkInputs).toHaveLength(golden.length);
   });
 

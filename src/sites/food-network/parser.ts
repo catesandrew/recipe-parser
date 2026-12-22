@@ -31,7 +31,7 @@ const endsWithForXRe =
 const endsWithForWorkSurfaceRe = /(\s+for\s+work\s+surface)$/;
 const endsWithXRe = /(\s+(?:crumbled|packed|minced))$/;
 const endsWithFromXLemondRe =
-  /(\s+from\s+(\d+|one|two|three|four|five|six)(\s+(?:small|medium|large))?\s+(?:lemon|lemons|lime|lemons))$/;
+  /(\s+from\s+(\d+|one|two|three|four|five|six)(\s+(?:small|medium|large))?\s+(?:lemons?|limes?))$/;
 const endsWithCutIntoXPieces =
   /(\s+cut\s+into\s+(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|–|to)? *(?:inch|feet|meter)? *pieces?)$/;
 const endsWithBoiledRe = /(\s+boiled.*)$/;
