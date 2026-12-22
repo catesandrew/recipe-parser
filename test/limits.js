@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 
 var limits = require('../dist/sites/limits'),
+    loadPage = require('../dist/sites/page').loadPage,
+    gaps = require('./helpers/scrape-page').gaps,
     MAX_NODE_LENGTH = limits.MAX_NODE_LENGTH,
     MAX_SUMMARIES = limits.MAX_SUMMARIES,
     MAX_SUMMARY_LENGTH = limits.MAX_SUMMARY_LENGTH;
@@ -26,6 +28,42 @@ var sites = {
     summary: '<div class="why"><div class="full">',
   },
 };
+
+describe('the tree of a page', function() {
+  // The nodes in <p>, as their type and their text or attributes.
+  var nodes = function(html) {
+    return loadPage('<p>' + html + '</p>')('p')[0].children.map(function(node) {
+      return [node.type, node.data || node.attribs];
+    });
+  };
+
+  it('should have each node up to the limit, and no longer one', function() {
+    var most = 'x'.repeat(MAX_NODE_LENGTH),
+        value = most.slice(1); // The name of the attribute counts too.
+
+    expect(nodes(most)).toStrictEqual([['text', most]]);
+    expect(nodes(most + 'x')).toStrictEqual([]);
+    expect(nodes('<!--' + most + '-->')).toStrictEqual([['comment', most]]);
+    expect(nodes('<!--' + most + 'x-->')).toStrictEqual([]);
+    expect(nodes('<?' + most.slice(1) + '>')).toStrictEqual([['directive', '?' + most.slice(1)]]);
+    expect(nodes('<?' + most + '>')).toStrictEqual([]);
+    expect(nodes('<i a="1" b="' + value + '" c>')).toStrictEqual([['tag', { a: '1', b: value, c: '' }]]);
+    expect(nodes('<i a="1" b="' + value + 'x" c>')).toStrictEqual([['tag', { a: '1', c: '' }]]);
+  });
+});
+
+describe('what is around a long attribute', function() {
+  Object.keys(gaps).forEach(function(name) {
+    it('should be read in the same way: ' + name, function() {
+      var $ = loadPage('<p>Test</p>' + gaps[name]),
+          isHidden = /^script, a slash|^a long name/.test(name);
+
+      // Either no tag of the gap is an element, or the page is over a limit.
+      expect($('div')).toHaveLength(0);
+      expect($('p')).toHaveLength(isHidden ? 1 : 0);
+    });
+  });
+});
 
 Object.keys(sites).forEach(function(name) {
   var extract = extractor(name),
