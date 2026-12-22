@@ -142,6 +142,52 @@ limes`. `five spice powder` and `twenty five-ounce steaks` are `uncertain`.
 - Volume converts to mass only for about 15 pantry items, such as butter, sugar and
   all-purpose flour. Those results are approximate.
 
+## Make a shopping list
+
+`buildShoppingList` merges the ingredients of some recipes and sorts them by aisle.
+
+```ts
+import { buildShoppingList, getParser } from 'recipe-parser';
+
+const parser = getParser('ci');
+const bread = ['1 cup flour', '1 teaspoon kosher salt'];
+const roux = ['8 tablespoons flour', '2 onions'];
+const list = buildShoppingList([
+  {
+    id: 'bread',
+    ingredients: bread.map((line) => parser.parseIngredient(line)),
+  },
+  { id: 'roux', ingredients: roux.map((line) => parser.parseIngredient(line)) },
+]);
+
+for (const { aisle, items } of list.aisles) {
+  for (const { name, amounts, sources, pantry } of items) {
+    console.log(aisle, name, amounts, sources, pantry);
+  }
+}
+// Produce onions [ { amount: 2, unit: 'each' } ] [ 'roux' ] false
+// Pantry and Baking flour [ { amount: 1.5, unit: 'cup' } ] [ 'bread', 'roux' ] false
+// Spices kosher salt [ { amount: 1, unit: 'tsp' } ] [ 'bread' ] true
+```
+
+- A recipe is `{ id, ingredients }`, what a scraper returns, or only a list of
+  ingredients. Without an `id`, the title or the position in the list is the id.
+- Ingredients are the same when their names differ only in case, plural, accents, or
+  words at the start such as `fresh`, `large` or `chopped`. `flour` and
+  `all-purpose flour` are two items.
+- Amounts are added up in the unit of the first recipe, in the order of the ids. Units
+  that do not convert, and cans of different sizes, get an amount each.
+- `notes` holds what `amounts` does not say, such as `to taste` or the heading of a
+  section. `butter or margarine` lists both, with the notes `or margarine` and
+  `or butter`.
+- The aisles are, in this order: Produce, Bakery, Meat, Seafood, Dairy, Frozen, Pantry
+  and Baking, Canned, Condiments, Spices, Beverages and Other. A table of keywords finds
+  the aisle. The category classifier guesses the aisle of what is not in the table, and
+  can be wrong. Its first use takes about 0.3 seconds.
+- `pantry` marks what is usually at home. The default is water, cooking spray, pepper,
+  black pepper, and plain, kosher, sea and table salt. The option `pantry`, a list of
+  names, replaces the default.
+
 ## Other exports
 
 - `getParser(site)` creates the parser of a site. Use it to parse many lines.

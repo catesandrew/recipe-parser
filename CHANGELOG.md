@@ -51,6 +51,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   without a number, as in `large pinch thyme`. `drizzle` is a unit.
 - `convertQuantity(amount, from, to, ingredient)`, which converts within volume, mass or
   count. It converts between volume and mass only for about 15 pantry items.
+- `buildShoppingList(recipes, options)`, which merges the ingredients of some recipes,
+  adds up their amounts and sorts them by aisle. It marks pantry staples.
 - The `timeoutMs` and `maxBytes` options of `scrape`.
 - The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.
