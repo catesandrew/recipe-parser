@@ -21,6 +21,13 @@ export default defineConfig({
           functions: 95,
           lines: 96,
         },
+        // The normalization of quantities. The other files there hold only types.
+        'src/model/**': {
+          statements: 95,
+          branches: 90,
+          functions: 100,
+          lines: 95,
+        },
         'src/sites/**/parser.ts': {
           statements: 96,
           branches: 87,
