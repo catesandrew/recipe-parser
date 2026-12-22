@@ -64,9 +64,9 @@ import { altMeasurementTerms } from './units';
 //
 //(\d++(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|to)? *(\d++(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)?.*$/;
 //
-// `to` must not run into a word: `1 tomato` is not a range.
+// `to` needs a number after it: `1 tomato` and `1 to-go box` are not ranges.
 const quantityRe =
-  /(?:about\s+)?(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|–|to(?![a-z]))? *(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)?(.*)$/;
+  /(?:about\s+)?(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|–|[Tt][Oo](?= *\d))? *(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)?(.*)$/;
 const punctStr = '[-!"#$%&\'()\\*+,\\.\\/:;<=>?@\\^_`{|}~]';
 const parenthesesRe = /\(([^)]*)\)/;
 const frontParenthesesRe = /^\(([^)]*)\)(.*)$/;

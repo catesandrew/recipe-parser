@@ -57,7 +57,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - The alternatives of a second ingredient with its own quantity are no longer glued
   together. `juice from 1 lemon or tofu` used to end in `lemontofu`.
 - A description that starts with the letters `to` keeps them. `1 tomato` used to parse
-  as `mato`.
+  as `mato`, and `to taste` as `taste`. Only a `to` before a number makes a range, in
+  any case: `1 To 2 cups` is one now.
 - With the Serious Eats rules, the pieces of `boneless, skinless chicken breast` have no
   direction, instead of an empty one. The parsed ingredient does not change.
 - The MacGourmet file leaves out a missing value, such as the servings, together with its
