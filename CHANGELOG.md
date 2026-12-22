@@ -73,4 +73,7 @@ fixed in a change of its own.
 - The category classifier returns nothing for fewer than two ingredients that it
   knows.
 
+`npm audit` reports advisories for parse5 and css-what, which cheerio 1.x depends on.
+There is no fix that is not a breaking change: npm only offers cheerio 0.22.
+
 [1.0.0]: https://github.com/catesandrew/recipe-parser
