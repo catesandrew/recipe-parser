@@ -230,6 +230,63 @@ wedges`, is in `notes`.
 - Known limit: the Serious Eats parser makes `all-purpose flour` of `4 flour tortillas`. They are
   then merged with the flour, as an amount of 4 `each`.
 
+## Find a recipe for what you have
+
+`recommend` ranks recipes by how many of their ingredients you have, and says what is
+missing.
+
+```ts
+import { getParser, recommend } from 'recipe-parser';
+
+const parser = getParser('ci');
+const crepes = ['1 cup flour', '2 eggs', '1 cup milk', '1/2 teaspoon salt'];
+const guacamole = ['3 avocados', '2 scallions, sliced', 'cilantro, optional'];
+const results = recommend(
+  ['1 egg', 'flour', 'milk', 'green onions'],
+  [
+    {
+      id: 'guacamole',
+      ingredients: guacamole.map((line) => parser.parseIngredient(line)),
+    },
+    {
+      id: 'crepes',
+      ingredients: crepes.map((line) => parser.parseIngredient(line)),
+    },
+  ],
+);
+
+for (const { recipeId, coverage, have, missing } of results) {
+  console.log(recipeId, coverage.toFixed(2), have);
+  for (const { name, amounts } of missing)
+    console.log('missing', name, amounts);
+}
+// crepes 0.83 [ 'flour', 'milk' ]
+// missing eggs [ { amount: 1, unit: 'each' } ]
+// guacamole 0.50 [ 'scallions' ]
+// missing avocados [ { amount: 3, unit: 'each' } ]
+```
+
+- `coverage` goes from 0 to 1. Each ingredient has the weight 1, and one of which you
+  have too little counts for the part that you have: 1 of 2 eggs is 0.5. `score` is the
+  sum, and `coverage` is the sum divided by the number of ingredients.
+- Pantry staples do not count. Neither do ingredients whose text or heading says
+  `optional` or `garnish`. A recipe of only those has the coverage 1.
+- The highest coverage comes first, then the fewest missing ingredients, then the lowest
+  id.
+- Write what you have as a name, or as an amount in digits and a name. A name without an
+  amount is always enough.
+- If an amount does not convert to the unit of the recipe, or is not clear, the
+  ingredient counts as there. `notes` then has a text such as
+  `garlic: amount not compared`.
+- Names match as in a shopping list, so `flour` is not `all-purpose flour`. The Serious
+  Eats parser writes `all-purpose flour` for `flour`. A table of about 45 synonyms adds
+  pairs such as `scallion` and `green onion`.
+- Of `butter or margarine`, one is enough.
+- The options are `minCoverage`, `maxMissing`, `limit` and `pantry`, which replaces the
+  default staples of the shopping list.
+- Only the first 300 ingredients of a recipe count. More than 100,000 recipes, or 10,000
+  things that you have, throw a `RangeError`.
+
 ## Other exports
 
 - `getParser(site)` creates the parser of a site. Use it to parse many lines.
