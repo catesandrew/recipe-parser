@@ -460,9 +460,12 @@ npm run coverage # the tests, with thresholds for the parsers
 npm run check:goldens # compares test/golden/ with its checksums
 npm run smoke:pack # packs, installs and uses the package
 npm run check:package # checks the exports and types of the package
+npm run release:check # checks that a version is ready to release
 ```
 
 `test/golden/README.md` describes the golden files.
+[docs/RELEASING.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/RELEASING.md)
+describes how to release a version.
 
 ## License
 
