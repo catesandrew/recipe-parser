@@ -1,0 +1,161 @@
+import CategoryClassifier from '../category-classifier';
+import { nameWords } from './names';
+
+/** The aisles, in the order of a shopping list. */
+export const aisles = [
+  'Produce',
+  'Bakery',
+  'Meat',
+  'Seafood',
+  'Dairy',
+  'Frozen',
+  'Pantry and Baking',
+  'Canned',
+  'Condiments',
+  'Spices',
+  'Beverages',
+  'Other',
+] as const;
+
+/** A part of a grocery store. */
+export type Aisle = (typeof aisles)[number];
+
+const herbs =
+  'basil, chive, cilantro, dill, marjoram, mint, parsley, rosemary, sage, tarragon, thyme';
+
+// The keywords of each aisle. The keyword with the most words wins, and then the last
+// one in the name: `garlic powder` is not garlic, and `chicken stock` is not chicken.
+const keywords: Record<Exclude<Aisle, 'Other'>, string> = {
+  Produce: `${herbs}, apple, apricot, artichoke, arugula, asparagus, avocado, banana,
+    beet, bell pepper, berry, blackberry, blueberry, bok choy, broccoli, brussels
+    sprout, cabbage, cantaloupe, carrot, cauliflower, celery, chard, cherry, chile,
+    chile pepper, chili, chili pepper, chilies, clementine, collard, coriander leaf,
+    corn, cranberry, cremini, cucumber, eggplant, endive, fennel, fig, garlic, garlic
+    clove, ginger, grape, grapefruit, green bean, green pepper, habanero, habanero
+    pepper, jalapeno, jalapeno pepper, kale, kiwi, leek, lemon, lemon juice, lemongrass,
+    lettuce, lime, lime juice, mango, melon, mushroom, nectarine, okra, onion, orange,
+    parsnip, pea, peach, pear, pineapple, plum, poblano, poblano pepper, pomegranate,
+    potato, pumpkin, radicchio, radish, raspberry, red pepper, rhubarb, rutabaga,
+    scallion, serrano, serrano pepper, shallot, shiitake, spinach, sprout, squash,
+    strawberry, sweet pepper, sweet potato, tofu, tomatillo, tomato, turnip, watercress,
+    watermelon, yam, yellow pepper, zest, zucchini`,
+  Bakery: `bagel, baguette, bread, brioche, bun, ciabatta, croissant, english muffin,
+    naan, pita, roll, tortilla`,
+  Meat: `bacon, beef, brisket, chicken, chorizo, duck, ham, hot dog, lamb, meatloaf mix,
+    pancetta, pepperoni, pork, prosciutto, salami, sausage, sirloin, steak, turkey,
+    veal, venison`,
+  Seafood: `anchovy, bass, catfish, clam, cod, crab, fish, flounder, halibut, lobster,
+    mussel, octopus, oyster, salmon, salmon steak, scallop, shrimp, snapper, sole,
+    squid, swordfish, swordfish steak, tilapia, trout, tuna, tuna steak`,
+  Dairy: `butter, buttermilk, cheddar, cheese, cream, creme fraiche, egg, egg white,
+    egg yolk, feta, ghee, gorgonzola, gruyere, half and half, kefir, margarine,
+    mascarpone, milk, mozzarella, parmesan, parmigiano reggiano, pecorino, ricotta,
+    yogurt`,
+  Frozen: 'ice, ice cream, phyllo, phyllo dough, puff pastry, sherbet, sorbet',
+  'Pantry and Baking': `almond, almond flour, baking powder, baking soda, barley, bean,
+    bread crumb, breadcrumb, bulgur, cashew, chickpea, chocolate, chocolate chip, cocoa,
+    cocoa powder, coconut, corn syrup, cornmeal, cornstarch, couscous, cracker, cream of
+    tartar, dried apricot, dried cherry, dried cranberry, dried fig, dried fruit,
+    fettuccine, flour, gelatin, grits, hazelnut, honey, lard, lentil, linguine,
+    macaroni, marshmallow, molasses, noodle, nut, oat, oatmeal, orzo, panko, pasta,
+    peanut, pecan, penne, pine nut, pistachio, polenta, popcorn, powdered milk, quinoa,
+    raisin, rice, semolina, sesame seed, shortening, spaghetti, split pea, sugar, syrup,
+    tapioca, vanilla, vanilla extract, walnut, wheat berry, yeast`,
+  Canned: `bouillon, broth, coconut milk, condensed milk, crushed tomato, diced tomato,
+    evaporated milk, pumpkin puree, stock, tomato paste, tomato puree, tomato sauce`,
+  Condiments: `almond butter, apple cider vinegar, caper, cooking spray, dressing,
+    horseradish, jam, jelly, ketchup, marmalade, mayonnaise, mirin, miso, mustard, oil,
+    olive, peanut butter, pickle, relish, salsa, sauce, sriracha, tahini, vinegar`,
+  Spices: `${herbs.replace(/\w+/g, 'dried $&')}, allspice, allspice berry, anise, bay
+    leaf, caraway, cardamom, cayenne, celery seed, chile flake, chile powder, chili
+    powder, cinnamon, clove, coriander, cumin, curry powder, dry mustard, fennel seed,
+    garlic powder, garlic salt, ginger powder, ground ginger, ground mustard, juniper
+    berry, mustard powder, mustard seed, nutmeg, onion flake, onion powder, oregano,
+    paprika, pepper, pepper flake, peppercorn, poppy seed, saffron, salt, seasoning,
+    star anise, turmeric`,
+  Beverages: `apple cider, beer, bourbon, brandy, champagne, club soda, coconut water,
+    coffee, cognac, espresso, gin, ginger ale, juice, rum, sake, sherry, soda, tea,
+    tequila, vermouth, vodka, water, whiskey, wine`,
+};
+
+// The keys are words as `nameWords` gives them.
+const aislesByKeyword = new Map<string, Aisle>(
+  aisles.flatMap((aisle) =>
+    aisle === 'Other'
+      ? []
+      : keywords[aisle]
+          .split(',')
+          .map((keyword): [string, Aisle] => [
+            nameWords(keyword).join(' '),
+            aisle,
+          ]),
+  ),
+);
+
+// The classifier guesses the categories of a recipe, not an aisle. Only the categories
+// that name a food say where to find an ingredient. `Desserts` does not.
+const aislesByCategory: ReadonlyMap<string, Aisle> = new Map([
+  ['Fruit', 'Produce'],
+  ['Potatoes', 'Produce'],
+  ['Squashes', 'Produce'],
+  ['Vegetable', 'Produce'],
+  ['Breads', 'Bakery'],
+  ['Beef', 'Meat'],
+  ['Chicken', 'Meat'],
+  ['Duck', 'Meat'],
+  ['Ham', 'Meat'],
+  ['Lamb', 'Meat'],
+  ['Pork', 'Meat'],
+  ['Poultry', 'Meat'],
+  ['Fish', 'Seafood'],
+  ['Seafood', 'Seafood'],
+  ['Cheese', 'Dairy'],
+  ['Eggs', 'Dairy'],
+  ['Beans', 'Pantry and Baking'],
+  ['Grains', 'Pantry and Baking'],
+  ['Nuts', 'Pantry and Baking'],
+  ['Oats', 'Pantry and Baking'],
+  ['Pasta', 'Pantry and Baking'],
+  ['Rices', 'Pantry and Baking'],
+  ['Condiments', 'Condiments'],
+  ['Seasonings', 'Spices'],
+  ['Spice Rubs', 'Spices'],
+  ['Beverages', 'Beverages'],
+  ['Mixed Drinks', 'Beverages'],
+]);
+
+function lookUp(words: readonly string[]): Aisle | undefined {
+  for (let length = words.length; length > 0; length--) {
+    for (let start = words.length - length; start >= 0; start--) {
+      const aisle = aislesByKeyword.get(
+        words.slice(start, start + length).join(' '),
+      );
+      if (aisle) return aisle;
+    }
+  }
+  return undefined;
+}
+
+function classify(name: string): Aisle {
+  // A category needs the votes of two ingredients, so let this one vote twice.
+  const guesses = new CategoryClassifier().guessCategories([name, name]);
+  return aislesByCategory.get(guesses.at(0)?.id ?? '') ?? 'Other';
+}
+
+// What is also sold in a can, but elsewhere without one.
+const freshOrDry: ReadonlySet<Aisle | undefined> = new Set([
+  undefined,
+  'Produce',
+  'Meat',
+  'Seafood',
+  'Pantry and Baking',
+]);
+
+/** Find the aisle of an ingredient. `isCanned` tells that it is bought in cans. */
+export function findAisle(name: string, isCanned = false): Aisle {
+  if (/\bfrozen\b/i.test(name)) return 'Frozen';
+
+  const aisle = lookUp(nameWords(name));
+  if (isCanned && freshOrDry.has(aisle)) return 'Canned';
+  return aisle ?? classify(name);
+}
