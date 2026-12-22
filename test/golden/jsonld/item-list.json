@@ -31,7 +31,20 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      {
+        "id": 181,
+        "name": "Meats"
+      },
+      {
+        "id": 71,
+        "name": "Vegetable"
+      },
+      {
+        "id": 21,
+        "name": "Side Dishes"
+      }
+    ],
     "procedures": [
       {
         "text": "Knead."

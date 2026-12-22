@@ -44,6 +44,18 @@
       {
         "id": 23,
         "name": "Salads"
+      },
+      {
+        "id": 44,
+        "name": "Desserts"
+      },
+      {
+        "id": 181,
+        "name": "Meats"
+      },
+      {
+        "id": 50,
+        "name": "Fruit"
       }
     ],
     "course": {

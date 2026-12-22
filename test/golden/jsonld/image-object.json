@@ -34,7 +34,20 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      {
+        "id": 44,
+        "name": "Desserts"
+      },
+      {
+        "id": 181,
+        "name": "Meats"
+      },
+      {
+        "id": 3,
+        "name": "Baked Goods"
+      }
+    ],
     "procedures": [
       {
         "text": "Toss."

@@ -48,7 +48,20 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      {
+        "id": 44,
+        "name": "Desserts"
+      },
+      {
+        "id": 181,
+        "name": "Meats"
+      },
+      {
+        "id": 59,
+        "name": "Chicken"
+      }
+    ],
     "procedures": [
       {
         "text": "Boil at 212°F."
