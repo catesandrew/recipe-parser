@@ -31,6 +31,17 @@ export type {
   Recipe,
   RecipeTime,
 } from './model/recipe';
+export {
+  normalizeIngredient,
+  type NormalizedQuantity,
+  normalizeQuantity,
+} from './model/quantity';
+export {
+  type Amount,
+  convertQuantity,
+  type Unit,
+  type UnitKind,
+} from './parsing/units';
 export type { ScrapedRecipe } from './sites/mapping';
 export type { Scraper } from './sites/scraper';
 export type {
