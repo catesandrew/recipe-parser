@@ -15,6 +15,9 @@
     "coverage": "c8 --all --src lib --include \"lib/**\" --reporter text _mocha -R dot test/*.js"
   },
   "main": "./index",
+  "engines": {
+    "node": ">=24"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/catesandrew/recipe-parser"
