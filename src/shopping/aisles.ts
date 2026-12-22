@@ -145,7 +145,8 @@ function lookUp(words: readonly string[]): Aisle | undefined {
 }
 
 function classify(name: string): Aisle {
-  // A category needs the votes of two ingredients, so let this one vote twice.
+  // A single vote gives no category when more than 3 share the top score. The best guess
+  // is enough here, so let this ingredient vote twice.
   const guesses = new CategoryClassifier().guessCategories([name, name]);
   return aislesByCategory.get(guesses.at(0)?.id ?? '') ?? 'Other';
 }
