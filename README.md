@@ -179,7 +179,8 @@ for (const { aisle, items } of list.aisles) {
   `fresh penne`, or `pineapple` and `crushed pineapple`: a table lists the products whose name starts with such a word.
 - A remark that names a variant goes in front of the name: `milk (skim)` is `skim milk`,
   and not the same as `milk (whole)`. A list of about 40 words, such as `whole`,
-  `unsalted`, `low-sodium` and `frozen`, decides that. Any other remark, such as `cut into
+  `unsalted`, `low-sodium` and `frozen`, decides that. A percentage is a part of
+  the name too: `2% milk` is not 2 of something. Any other remark, such as `cut into
 wedges`, is in `notes`.
 - Amounts are added up in the unit of the first recipe, in the order of the ids. Units
   that do not convert, and cans of different sizes, get an amount each. A 1-pound can and a

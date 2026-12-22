@@ -216,7 +216,19 @@ function parseSize(note: string): Quantity['size'] {
   return { amount, unit };
 }
 
-function toLine(original: Ingredient, labels: readonly string[]): Line {
+// The parsers make the quantity '2' and the description '% milk' of '2% milk'. The number is
+// a part of the name.
+function joinPercentage(ingredient: Ingredient): Ingredient {
+  const { quantity = '', description = '', ...others } = ingredient;
+  if (!/^\d+(?:\.\d+)?$/.test(quantity) || !description.startsWith('%')) {
+    return ingredient;
+  }
+  delete others.normalized;
+  return { ...others, description: quantity + description };
+}
+
+function toLine(parsed: Ingredient, labels: readonly string[]): Line {
+  const original = joinPercentage(parsed);
   // The check also copies a range, so that the list shares nothing with the argument.
   const ingredient = original.normalized
     ? { ...original, normalized: checkNormalized(original.normalized) }

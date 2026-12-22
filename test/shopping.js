@@ -256,6 +256,23 @@ describe('merging', function() {
     expect([items[0].name, items[0].notes]).toStrictEqual(['tomatoes', ['diced']]);
   });
 
+  it('should read a percentage as a part of the name', function() {
+    ['ci', 'se'].forEach(function(site) {
+      var parse = function(line) { return recipeParser.parseIngredient(site, line); },
+          summary = function(ingredients) {
+            return itemsOf(build([ingredients])).map(function(item) { return [item.name, item.amounts, item.notes]; });
+          };
+
+      expect(summary([parse('2% milk'), parse('1 cup 2% milk')]))
+        .toStrictEqual([['2% milk', [{ amount: 1, unit: 'cup' }], []]]);
+      expect(summary([recipeParser.normalizeIngredient(parse('2% milk')), parse('1 cup milk')]))
+        .toStrictEqual([['2% milk', [], []], ['milk', [{ amount: 1, unit: 'cup' }], []]]);
+      expect(summary([parse('70% dark chocolate')])).toStrictEqual([['70% dark chocolate', [], []]]);
+      expect(summary([parse('1.5% milk, warmed')])).toStrictEqual([['1.5% milk', [], ['warmed']]]);
+      expect(summary([parse('2% milk and cream')])).toStrictEqual([['2% milk', [], []], ['cream', [], ['2']]]);
+    });
+  });
+
   it('should not take cubes of steak for cubed steak', function() {
     expect(itemsFor(['1 pound steak, cubed', '1 pound steak']).map(function(item) { return [item.name, item.amounts]; }))
       .toStrictEqual([['steak', [{ amount: 2, unit: 'lb' }]]]);
