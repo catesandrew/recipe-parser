@@ -6,7 +6,8 @@ const require = createRequire(import.meta.url);
 var fs = require('fs'),
     path = require('path'),
     extract = require('../dist/sites/jsonld/extractor').extract,
-    limits = require('../dist/sites/jsonld/limits');
+    limits = require('../dist/sites/jsonld/limits'),
+    values = require('../dist/sites/jsonld/values');
 
 // Offline only. Every page in fixtures/jsonld/ is synthetic.
 
@@ -223,16 +224,19 @@ describe('schema.org extractor', function() {
   });
 });
 
-describe('schema.org extractor with hostile input', function() {
-  // Far more than any of these need, and far less than unbounded work would take.
-  var budget = 5000,
+// The timeout is above the guard, so that a slow page fails with the time that it took.
+describe('schema.org extractor with hostile input', { timeout: 60000 }, function() {
+  // Only a guard against catastrophic work: each page takes well under a second, also on
+  // a slow machine. It is CPU time in ms, which other processes hardly change. Where a limit bounds the work, the tests check what was read instead.
+  var guard = 10000,
       timed = function(html) {
-        var start = performance.now(),
-            page = extract(html);
-        expect(performance.now() - start).toBeLessThan(budget);
+        var start = process.cpuUsage(),
+            page = extract(html),
+            used = process.cpuUsage(start);
+        expect((used.user + used.system) / 1000).toBeLessThan(guard);
         return page;
       },
-      values = [null, true, false, 0, -1, 1e308, '', ' ', 'text', '<b>', '&#xFFFFFFF;', '\u0000', [], [[]], [[['x']]], [null],
+      anyValues = [null, true, false, 0, -1, 1e308, '', ' ', 'text', '<b>', '&#xFFFFFFF;', '\u0000', [], [[]], [[['x']]], [null],
         {}, { '@id': 'x' }, { '@list': 5 }, { '@value': {} }, { name: [] }, { name: { name: 'x' } }, { url: 5 },
         { itemListElement: 5 }, { item: { item: {} } }, { '@type': 'HowToStep', text: [] }, { '@type': [5, null] }];
   var fields = ['@type', '@id', 'name', 'headline', 'author', 'datePublished', 'recipeYield', 'yield', 'image', 'video',
@@ -241,7 +245,7 @@ describe('schema.org extractor with hostile input', function() {
 
   it('should accept any type in any field', function() {
     fields.forEach(function(field) {
-      values.forEach(function(value) {
+      anyValues.forEach(function(value) {
         var node = { '@type': 'Recipe', name: 'Test', recipeIngredient: ['1 egg'] };
         node[field] = value;
         var page = extract(block(node));
@@ -259,7 +263,7 @@ describe('schema.org extractor with hostile input', function() {
         },
         generate = function(depth) {
           var kind = random(depth > 5 ? 1 : 4), node = {}, i;
-          if (kind === 0) { return values[random(values.length)]; }
+          if (kind === 0) { return anyValues[random(anyValues.length)]; }
           if (kind === 1) { return Array.from({ length: random(4) }, function() { return generate(depth + 1); }); }
           if (random(2)) { node['@type'] = ['Recipe', 'HowToSection', 'HowToStep', 'ItemList'][random(4)]; }
           for (i = random(8); i > 0; i--) { node[fields[random(fields.length)]] = generate(depth + 1); }
@@ -317,11 +321,62 @@ describe('schema.org extractor with hostile input', function() {
     expect(page.image).toBe(undefined);
   });
 
-  it('should limit references to a large node', function() {
-    var recipes = Array(5000).fill({ '@type': 'Recipe', name: 'x', author: { '@id': 'a' } });
+  it('should limit the text that references to a large node add', function() {
+    var name = '&amp;'.repeat(4000),
+        page = timed(block({ '@graph': [
+          { '@id': 'a', name: name },
+          { '@type': 'Recipe', name: 'Test', author: Array(999).fill({ '@id': 'a' }) }
+        ] }));
 
-    timed(block({ '@graph': [{ '@id': 'a', name: '&amp;'.repeat(4000) }, recipes.slice(0, 999), [recipes.slice(0, 999)],
-      { b: recipes.slice(0, 999) }] }));
+    expect(page.authors.length).toBeGreaterThan(1);
+    expect(page.authors.length * name.length).toBeLessThanOrEqual(limits.MAX_EXPANDED_CHARS);
+  });
+
+  describe('references from many recipes', function() {
+    // The authors of a recipe that comes after `count` cards with a reference to `node`.
+    // It has none if the cards used up a limit of the page.
+    var authorsAfter = function(count, field, node) {
+      var card = { '@type': 'Recipe', name: 'Card' };
+      card[field] = { '@id': 'a' };
+      return timed(block({ '@graph': [
+        Object.assign({ '@id': 'a' }, node),
+        { '@id': 'b', name: 'Ann' },
+        Array(Math.ceil(count / 2)).fill(card),
+        Array(Math.floor(count / 2)).fill(card),
+        [{ '@type': 'Recipe', name: 'Last', recipeIngredient: ['1 egg'], author: { '@id': 'b' } }]
+      ] })).authors;
+    };
+
+    it('should be limited in number', function() {
+      expect(authorsAfter(limits.MAX_REFERENCES - 1, 'author', { name: 'x' })).toStrictEqual(['Ann']);
+      expect(authorsAfter(limits.MAX_REFERENCES, 'author', { name: 'x' })).toStrictEqual([]);
+    });
+
+    [
+      ['a long name', 'author', { name: '&amp;'.repeat(4000) }],
+      // A page of 938 kB, which took 18 s.
+      ['a list of long texts', 'nutrition', { calories: Array(200).fill('&amp;'.repeat(870)) }],
+      ['a list of blank addresses', 'image', { url: Array(200).fill('&#32;'.repeat(800)) }],
+      ['a long list of numbers', 'aggregateRating', { ratingValue: Array(200000).fill(1) }]
+    ].forEach(function(test) {
+      it('should be limited in size, for ' + test[0], function() {
+        expect(authorsAfter(1, test[1], test[2])).toStrictEqual(['Ann']);
+        expect(authorsAfter(990, test[1], test[2])).toStrictEqual([]);
+      });
+    });
+  });
+
+  it('should read a list no further than its first text', function() {
+    var unread = { get name() { throw new Error('was read'); } };
+
+    expect(values.firstText(['', { name: 'x' }, unread])).toBe('x');
+  });
+
+  it('should follow a reference to a node with very deep nesting', function() {
+    var page = timed(block('{"@graph":[{"@id":"a","name":"Ann","x":' + '['.repeat(400000) + ']'.repeat(400000) +
+      '},{"@type":"Recipe","name":"Test","author":{"@id":"a"}}]}'));
+
+    expect(page.authors).toStrictEqual(['Ann']);
   });
 
   it('should limit lists and texts', function() {
@@ -355,7 +410,11 @@ describe('schema.org extractor with hostile input', function() {
 
     var item = '<div itemscope itemtype="http://schema.org/Recipe" itemprop="author">';
     timed(item.repeat(10000) + 'x');
-    timed(item + '<b itemprop="name">'.repeat(10000) + 'x');
+    // The text of each element holds all the elements after it. Without the limit on
+    // nodes, each of them would give a keyword.
+    var keywords = timed(item + '<b itemprop="name">x</b>' + '<b itemprop="keywords">'.repeat(10000) + 'x').keywords;
+    expect(keywords.length).toBeGreaterThan(1);
+    expect(keywords.length).toBeLessThan(limits.MAX_NODES / 5000);
     expect(timed(item + '<b itemprop="name">x</b>' + '<i>'.repeat(limits.MAX_NODES))).toBe(undefined);
   });
 });

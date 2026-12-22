@@ -10,6 +10,21 @@ export function isObject(value: unknown): value is JsonObject {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+// The characters in the strings of a value, and one for each value in it. Stops
+// counting soon after `max`. Without recursion, because the nesting has no limit.
+export function sizeOf(value: unknown, max: number): number {
+  const stack = [value];
+  let size = 0;
+  while (stack.length && size <= max) {
+    const item = stack.pop();
+    size += typeof item === 'string' ? item.length + 1 : 1;
+    if (typeof item === 'object' && item !== null) {
+      for (const inner of Object.values(item)) stack.push(inner);
+    }
+  }
+  return size;
+}
+
 // schema.org allows one value wherever it allows a list.
 export function listOf(value: unknown): unknown[] {
   const list = isObject(value) ? (value['@list'] ?? value) : value;
@@ -60,8 +75,13 @@ export function textsOf(value: unknown): string[] {
   return listOf(value).map(textOf).filter(Boolean);
 }
 
+// Reads no further than the first text, because a list can be long.
 export function firstText(value: unknown): string | undefined {
-  return textsOf(value)[0];
+  for (const item of listOf(value)) {
+    const text = textOf(item);
+    if (text) return text;
+  }
+  return undefined;
 }
 
 // 'a, b' or ['a', 'b']

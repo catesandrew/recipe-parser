@@ -33,15 +33,19 @@ describe('substituteFraction', function() {
   });
 });
 
-describe('a text of 100,000 digits', function() {
-  var digits = '1'.repeat(100000);
+// The time limit only guards against a match from every digit, which takes minutes.
+// The timeout is above it, so that a slow run fails with the time that it took.
+describe('a text of 1,000,000 digits', { timeout: 60000 }, function() {
+  var digits = '1'.repeat(1000000);
 
   ['substituteDegree', 'substituteFraction'].forEach(function(name) {
-    it('should pass through ' + name + ' in less than 200 ms', function() {
-      var start = performance.now();
+    it('should pass through ' + name + ' in less than 10 s of CPU time', function() {
+      var start = process.cpuUsage(),
+          result = util[name](digits),
+          used = process.cpuUsage(start);
 
-      expect(util[name](digits)).toBe(digits);
-      expect(performance.now() - start).toBeLessThan(200);
+      expect(result).toBe(digits);
+      expect((used.user + used.system) / 1000).toBeLessThan(10000);
     });
   });
 });

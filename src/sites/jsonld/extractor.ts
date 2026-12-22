@@ -5,6 +5,7 @@ import {
   MAX_BLOCK_LENGTH,
   MAX_BLOCKS,
   MAX_DEPTH,
+  MAX_EXPANDED_CHARS,
   MAX_INGREDIENT_LENGTH,
   MAX_INGREDIENTS,
   MAX_NODES,
@@ -22,6 +23,7 @@ import {
   type JsonObject,
   listOf,
   numberOf,
+  sizeOf,
   termsOf,
   textsOf,
 } from './values';
@@ -173,11 +175,15 @@ function findRecipes(blocks: unknown[]): {
 // This does not follow the references inside the result, so a cycle does no harm.
 function createResolve(index: ReadonlyMap<string, JsonObject>): Resolve {
   let left = MAX_REFERENCES;
+  let charsLeft = MAX_EXPANDED_CHARS;
   return (value) =>
     listOf(value).map((item) => {
       const id = isObject(item) ? item['@id'] : undefined;
       const target = typeof id === 'string' ? index.get(id) : undefined;
-      return target && left-- > 0 ? target : item;
+      if (!target || left <= 0 || charsLeft <= 0) return item;
+      left--;
+      charsLeft -= sizeOf(target, charsLeft);
+      return charsLeft >= 0 ? target : item;
     });
 }
 
