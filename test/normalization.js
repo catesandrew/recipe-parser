@@ -560,6 +560,26 @@ describe('normalizeIngredient', function() {
       expect(normalize('2 to 8 limes')[0].amount).toStrictEqual(range(2, 8));
     });
 
+    // The parsers split a decimal after two digits, and write ` to ` between the parts.
+    it('should not make a range of a decimal with more than two digits', function() {
+      [
+        ['2.125 cups milk', '2.12 to 5 cups'], ['1.375 cups milk', '1.37 to 5 cups'],
+        ['1.666 cups milk', '1.66 to 6 cups'], ['1.333 cups milk', '1.33 to 3 cups'],
+        ['1.125 cups milk', '1.12 to 5 cups'], ['0.333 cups milk', '0.33 to 3 cups'],
+        ['10.0625 oz beef', '10.06 to 25 oz'], ['2.125 onions', '2.12 to 5']
+      ].forEach(function(row) {
+        expect(normalize(row[0])).toStrictEqual([{ note: row[1], uncertain: true, text: row[1] }]);
+      });
+      [
+        ['1.25 to 2 cups milk', range(1.25, 2)], ['1.25-2 cups milk', range(1.25, 2)],
+        ['1.75 to 3 cups milk', range(1.75, 3)], ['1.5-2 cups milk', range(1.5, 2)],
+        ['0.5 to 1 cup milk', range(0.5, 1)], ['1.33 to 1.66 cups milk', range(1.33, 1.66)],
+        ['1.12 cups milk', 1.12]
+      ].forEach(function(row) {
+        expect(normalize(row[0])[0].amount, row[0]).toStrictEqual(row[1]);
+      });
+    });
+
     // The parsers split these at `and` or `or`.
     [
       ['1 and 1/2 cups milk', { quantity: '1 and 1/2', measurement: 'cups', description: 'milk' },
