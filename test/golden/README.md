@@ -21,10 +21,6 @@ version could shift them by one.
 
 ## Frozen suspected bugs
 
-- `FoodNetworkRecipeParser.parseIngredient` throws a `TypeError` on every input.
-  Its adjust hook reads the singular argument names the base parser used to send.
-  The golden also records each earlier stage, and the hook called with the old
-  names (`adjusted`), so its rules are covered.
 - `1 tomato ...` parses as `mato`. The quantity pattern reads the leading `to` as
   a range separator.
 - The plist export writes missing values as the bare text `undefined`.

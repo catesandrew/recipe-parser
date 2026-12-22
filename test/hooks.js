@@ -27,8 +27,7 @@ describe('parser hooks golden', function() {
     expect(Object.keys(events)).toHaveLength(capture.hookParsers.length * 4);
   });
 
-  // Event order, arguments and return values. The adjust call of 'fn' has no
-  // `returned` because its method throws; see food-network.js.
+  // Event order, arguments and return values.
   capture.hookParsers.forEach(function(parserName) {
     capture.hookInputs.forEach(function(input) {
       var expected = golden[index++];

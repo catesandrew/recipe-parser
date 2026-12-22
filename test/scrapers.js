@@ -27,8 +27,7 @@ var sites = {
   'food-network': {
     parser: 'fn',
     counts: { ingredients: 8, headings: 3, tags: 3 },
-    // The parser throws on the first ingredient, so only its heading is kept.
-    recipe: { saveIngredients: 0, ingredients: 1, categories: 0 }
+    recipe: { saveIngredients: 5, ingredients: 3, categories: 0 }
   }
 };
 
