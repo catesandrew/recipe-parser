@@ -28,6 +28,23 @@ declare module 'colors' {
   export = colors;
 }
 
+declare module 'natural' {
+  export class BayesClassifier {
+    addDocument(text: string, label: string): void;
+    train(): void;
+    getClassifications(text: string): { label: string; value: number }[];
+  }
+
+  export const PorterStemmer: {
+    tokenizeAndStem(text: string): string[];
+  };
+
+  export class RegexpTokenizer {
+    constructor(options: { pattern: RegExp });
+    tokenize(text: string): string[];
+  }
+}
+
 declare module 'plist' {
   export function stringify(value: unknown): string;
 }
