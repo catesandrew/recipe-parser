@@ -2,13 +2,13 @@
 # Check the golden files against the GOLDEN.sha256 next to them. That file lists every
 # golden file that may exist, so a change or an addition shows in its diff.
 #
-# After an intended change, run this in the directory of the file, test/golden/ or
-# test/golden/shopping/. Leave out *.plist where there is none:
+# After an intended change, run this in the directory of the file, test/golden/,
+# test/golden/shopping/ or test/golden/recommend/. Leave out *.plist where there is none:
 #   shasum -a 256 *.json *.plist > GOLDEN.sha256
 set -eu
 cd "$(dirname "$0")/../test/golden"
 
-for dir in . shopping; do
+for dir in . shopping recommend; do
   (
     cd "$dir"
     shasum -a 256 -c GOLDEN.sha256
