@@ -116,7 +116,7 @@ function parseHave(text: string, parser: IngredientParser): Line[] {
     try {
       return toLines([parser.parseIngredient(entry)]);
     } catch {
-      // The parsers throw on some lines.
+      // No line is known to throw, but any text can be here. It is then a name.
     }
   }
   return toLines({ description: entry });
