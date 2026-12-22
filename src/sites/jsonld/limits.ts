@@ -11,8 +11,14 @@ export const MAX_BLOCKS = 50;
 /** Levels of nesting that are searched, in JSON-LD and in microdata. */
 export const MAX_DEPTH = 32;
 
-/** Objects, arrays and elements that are searched on a page. */
+/**
+ * Objects and arrays, or elements, that are searched on a page. Microdata is not read
+ * from a page with more tags.
+ */
 export const MAX_NODES = 100_000;
+
+/** References by `@id` that are followed on a page. */
+export const MAX_REFERENCES = 1000;
 
 /** Items that are read from any list, such as the steps or the keywords. */
 export const MAX_ARRAY_LENGTH = 1000;

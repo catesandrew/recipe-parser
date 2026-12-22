@@ -13,7 +13,7 @@ export interface ExtractedImage {
   alt?: string;
 }
 
-type PageNode = DomNode & { attribs?: Record<string, string> };
+export type PageNode = DomNode & { attribs?: Record<string, string> };
 
 function normalize(node: PageNode): void {
   const { attribs, children } = node;
