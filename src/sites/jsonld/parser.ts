@@ -13,7 +13,7 @@ import { MAX_INGREDIENT_LENGTH } from './limits';
 // Like the pattern of the base parser, but `to` must be a word, so that the `to`
 // of `1 tomato` is not read as a range.
 const quantityRe =
-  /(?:about\s+)?(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|–|to(?![a-z]))? *(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)?(.*)$/i;
+  /(?:about\s+)?(\d+(?:\.\d+)?(?!\d| *\/))? *(\d+ *\/ *\d+)? *(?:-|–|to(?![a-z]))? *(\d+(?:\.\d+)?(?!\d| *\/))? *(\d+ *\/ *\d+)?(.*)$/i;
 
 const abbreviations = [
   'tbsp',
@@ -42,17 +42,13 @@ const abbreviations = [
 
 const parenthesesRe = /\(([^)]*)\)/;
 const attachedUnitRe = /(\d)(tbsps?|tsps?|oz|lbs?|kg|mg|ml|cl|dl|g|l)\b/gi;
-const longDecimalRe = /\b\d{1,6}\.\d{3,}/g;
 
 // Give the amounts the form that the quantity pattern reads.
 function normalize(text: string): string {
   const spaced = text
     .slice(0, MAX_INGREDIENT_LENGTH)
     .replace(/(\d)(?=[¼-¾⅐-⅞])/g, '$1 ') // '1½' --> '1 ½'
-    .replace(attachedUnitRe, '$1 $2') // '200g' --> '200 g'
-    .replace(longDecimalRe, (number) =>
-      String(Math.round(Number(number) * 100) / 100),
-    );
+    .replace(attachedUnitRe, '$1 $2'); // '200g' --> '200 g'
   return decodeFractions(spaced).replace(/\s+/g, ' ').trim();
 }
 
