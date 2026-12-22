@@ -11,7 +11,7 @@
     "_scrub-recipe": "./bin/_scrub-recipe"
   },
   "scripts": {
-    "test": "mocha"
+    "test": "_mocha -R spec test/test.js"
   },
   "main": "./index",
   "repository": {
@@ -20,14 +20,12 @@
   },
   "dependencies": {
     "plist": "git://github.com/catesandrew/node-plist.git",
-    "mocha": "~1.17.0",
     "commander": "~2.1.0",
     "backbone": "~1.1.0",
     "request": "~2.31.0",
     "underscore": "~1.5.2",
     "async": "~0.2.9",
     "progress": "~1.1.3",
-    "chai": "~1.8.1",
     "pluralize": "0.0.6",
     "natural": "~0.1.25",
     "underscore.string": "~2.3.3",
@@ -37,13 +35,7 @@
     "prompt": "~0.2.12"
   },
   "devDependencies": {
-    "grunt": "~0.4.2",
-    "grunt-contrib-watch": "~0.5.3",
-    "grunt-shell": "~0.6.4",
-    "grunt-concurrent": "~0.4.3",
-    "grunt-mocha-test": "~0.9.0",
-    "npm": "~1.3.26",
-    "install": "~0.1.7",
-    "load-grunt-tasks": "~0.3.0"
+    "mocha": "~1.17.0",
+    "chai": "~1.8.1"
   }
 }
