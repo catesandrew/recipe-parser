@@ -186,6 +186,9 @@ function findNeeds(lines: readonly Line[], findKey: KeyFinder): Need[][] {
   );
 }
 
+// Conversions and sums have rounding errors: 16 teaspoons are a little less than 1/3 cup.
+const tolerance = 1e-9;
+
 // How much there is of what a recipe needs, in its unit.
 function findAvailable(
   { unit, size }: Quantity,
@@ -204,7 +207,7 @@ function findAvailable(
     )
     .filter((amount) => amount !== undefined);
   return found.length > 0
-    ? round(found.reduce((sum, amount) => sum + amount, 0))
+    ? found.reduce((sum, amount) => sum + amount, 0)
     : undefined;
 }
 
@@ -232,7 +235,7 @@ function match(need: Need, stock: Stock | undefined): Match {
     const available = findAvailable(quantity, stock, need.name);
     const needed = minOf(quantity.amount);
     if (available === undefined) isCompared = false;
-    if (available === undefined || available >= needed) {
+    if (available === undefined || available >= needed * (1 - tolerance)) {
       sum += 1;
     } else {
       sum += available / needed;
