@@ -69,6 +69,42 @@ Some lines make the parser throw a `TypeError`, and some parse wrongly.
 [CHANGELOG.md](https://github.com/catesandrew/recipe-parser/blob/master/CHANGELOG.md)
 lists the known issues.
 
+## Normalize amounts
+
+The parsers return amounts as text. `normalizeIngredient` adds the field `normalized`,
+with numbers and a canonical unit, and changes nothing else.
+
+```ts
+import {
+  convertQuantity,
+  normalizeIngredient,
+  normalizeQuantity,
+  parseIngredient,
+} from 'recipe-parser';
+
+const parsed = parseIngredient('se', '2 (14 oz) cans tomatoes');
+console.log(normalizeIngredient(parsed).normalized);
+// { amount: 2, unit: 'can', kind: 'count', note: '14 oz', text: '2 (14 oz) cans' }
+
+console.log(normalizeQuantity('1½ to 2 cups').amount);
+// { min: 1.5, max: 2 }
+
+console.log(convertQuantity(8, 'tablespoons', 'cup'));
+// 0.5
+console.log(convertQuantity(1, 'cup', 'g'));
+// undefined
+console.log(convertQuantity(1, 'cup', 'g', 'butter'));
+// 227
+```
+
+- `normalizeIngredient` takes everything that `parseIngredient` returns, also a list or
+  a group.
+- What is not understood, or is ambiguous, has no `amount` or no `unit`. The text is
+  then in `note`.
+- Cups, spoons and ounces are US units, and `oz` is always a mass.
+- Volume converts to mass only for about 15 pantry items, such as butter, sugar and
+  all-purpose flour. Those results are approximate.
+
 ## Other exports
 
 - `getParser(site)` creates the parser of a site. Use it to parse many lines.
