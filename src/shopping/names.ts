@@ -1,4 +1,5 @@
 import { plural } from '../parsing/inflect';
+import type { Unit } from '../parsing/units';
 
 const adverbs: ReadonlySet<string> = new Set([
   'coarsely',
@@ -355,4 +356,53 @@ export function nameWords(name: string): string[] {
     .split(/[\s-]+/)
     .filter(Boolean)
     .map(plural);
+}
+
+// Of a food with two meanings, only the spice comes in these units.
+const spiceUnits: ReadonlySet<Unit> = new Set<Unit>([
+  'tsp',
+  'tbsp',
+  'dash',
+  'grind',
+  'pinch',
+  'sprinkle',
+]);
+// Work that is only done to a vegetable, and types of peppers.
+const vegetableText =
+  /\b(?:bell|chopped|cored|cubed|diced|halved|julienned|minced|quartered|seeded|sliced|stemmed|strips|sweet)\b/i;
+const sizedVegetable = /^(?:extra-)?(?:large|medium|small)(?: peppers?)?$/i;
+
+/** What tells the meaning of a name. */
+interface Described {
+  name: string;
+  quantity?: { unit: Unit } | undefined;
+  notes: readonly string[];
+}
+
+function isVegetable({ name, quantity, notes }: Described): boolean {
+  if ([name, ...notes].some((text) => vegetableText.test(text))) return true;
+  if (quantity) return !spiceUnits.has(quantity.unit);
+  // A note that starts with a number is an amount that is not clear.
+  return (
+    /peppers$/i.test(name) ||
+    [name, ...notes].some((text) => sizedVegetable.test(text)) ||
+    notes.some((note) => /^\d/.test(note))
+  );
+}
+
+/**
+ * The name of what to buy. It differs from the name in the recipe when that has two
+ * meanings: `pepper` is a spice in `1 teaspoon pepper`, and a vegetable in `2 peppers`.
+ */
+export function findProduct(line: Described): string {
+  switch (baseName(shorten(line.name)).replace(/s$/, '')) {
+    case 'pepper':
+      return isVegetable(line) ? 'vegetable pepper' : 'pepper';
+    case 'red pepper':
+      return line.quantity && !isVegetable(line)
+        ? 'ground red pepper'
+        : line.name;
+    default:
+      return line.name;
+  }
 }

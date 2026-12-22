@@ -563,12 +563,6 @@ describe('pantry', function() {
     });
   });
 
-  it('should not mark an item that is a vegetable in one of the recipes', function() {
-    [['1 teaspoon pepper', '2 peppers'], ['2 peppers', '1 teaspoon pepper']].forEach(function(lines) {
-      expect(itemsFor(lines).map(function(item) { return item.pantry; })).toStrictEqual([false]);
-    });
-  });
-
   it('should move what is not the name to the notes', function() {
     expect(itemsFor(['pepper', 'pepper to taste']).map(function(item) { return [item.name, item.notes]; }))
       .toStrictEqual([['pepper', ['to taste']]]);
@@ -579,6 +573,63 @@ describe('pantry', function() {
   it('should take other staples', function() {
     expect(staples(names, { pantry: ['Flours'] })).toStrictEqual(['flour']);
     expect(staples(names, { pantry: [] })).toStrictEqual([]);
+  });
+});
+
+describe('names with two meanings', function() {
+  // Each item as its aisle, name, amounts and notes.
+  var itemsBySite = function(site, lines) {
+    var recipes = lines.map(function(line, i) { return { id: 'r' + i, ingredients: recipeParser.parseIngredient(site, line) }; }),
+        summary = inputs.summarize(build(recipes));
+
+    // The aisle does not depend on which line comes first.
+    recipes.forEach(function(recipe, i) { recipe.id = 'r' + (lines.length - i); });
+    expect(Object.keys(inputs.summarize(build(recipes)))).toStrictEqual(Object.keys(summary));
+    return Object.entries(summary).flatMap(function(entry) {
+      return entry[1].map(function(item) { return [entry[0]].concat(item.split(' | ').slice(0, 3)).join(' | '); });
+    });
+  };
+
+  ['ci', 'se'].forEach(function(site) {
+    [
+      [['1 teaspoon pepper', '2 peppers'],
+        ['Produce | peppers | 2 each | no notes', 'Spices | pepper | 1 tsp | no notes']],
+      [['pepper to taste', '1 cup chopped peppers'],
+        ['Produce | peppers | 1 cup | chopped', 'Spices | pepper | no amount | to taste']],
+      [['1 pepper', '2 large peppers', '1 pepper, diced'], ['Produce | pepper | 4 each | large; diced']],
+      [['1 teaspoon red pepper', '2 red peppers', '1 teaspoon ground red pepper'],
+        ['Produce | red peppers | 2 each | no notes', 'Spices | red pepper | 2 tsp | no notes']]
+    ].forEach(function(row) {
+      it('should list ' + row[0].join(' and ') + ' with the parser ' + site, function() {
+        expect(itemsBySite(site, row[0])).toStrictEqual(row[1]);
+      });
+    });
+
+    [
+      '1 pepper', '2 peppers', 'peppers', '1 large pepper', 'large pepper', '1 pound pepper', '1 cup pepper, diced', 'pepper, sliced',
+      '1 cup chopped peppers', '2 tablespoons minced pepper', '2 bell peppers', '1 red pepper', '1 green pepper', '2 yellow peppers',
+      '1 orange pepper', '2 sweet peppers', '1 jalape\u00f1o pepper', '2 serrano peppers', '1 poblano pepper', '1 chili pepper',
+      '1 chile pepper', '1 habanero pepper', '2 banana peppers', '1 pimiento', '1 pimiento pepper', '2 hot peppers', '1 cup roasted peppers'
+    ].forEach(function(line) {
+      it('should find ' + line + ' in Produce with the parser ' + site, function() {
+        expect(itemsBySite(site, [line])).toStrictEqual([expect.stringMatching(/^Produce /)]);
+      });
+    });
+
+    [
+      'pepper', 'pepper to taste', '1 teaspoon pepper', '1 tablespoon pepper', '1 pinch pepper', '1 dash pepper', '1 teaspoon black pepper',
+      'ground pepper', '1 teaspoon cracked pepper', 'freshly ground pepper', '1/2 teaspoon freshly ground black pepper', '1 teaspoon white pepper',
+      '1 tablespoon peppercorns', '1 teaspoon ground red pepper', '1 teaspoon crushed red pepper', '1 teaspoon red pepper flakes'
+    ].forEach(function(line) {
+      it('should find ' + line + ' in Spices with the parser ' + site, function() {
+        expect(itemsBySite(site, [line])).toStrictEqual([expect.stringMatching(/^Spices /)]);
+      });
+    });
+  });
+
+  it('should mark only the spice as a staple', function() {
+    expect(itemsFor(['1 teaspoon pepper', '2 peppers']).map(function(item) { return [item.name, item.pantry]; }))
+      .toStrictEqual([['peppers', false], ['pepper', true]]);
   });
 });
 
