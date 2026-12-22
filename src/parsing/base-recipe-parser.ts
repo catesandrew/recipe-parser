@@ -303,7 +303,7 @@ abstract class BaseRecipeParser implements IngredientParser {
     // strip out parentheses
     const matches = description.match(parenthesesRe);
     if (matches) {
-      parentheses = matches[1];
+      parentheses = matches[1].trim();
       const stripped = this.stripParentheses(parentheses, description);
       if (stripped) {
         parentheses = stripped.parentheses;
@@ -330,8 +330,8 @@ abstract class BaseRecipeParser implements IngredientParser {
     // if first word contained in parentheses is `or` then split
     // think of it as an alternate ingredient.
     //   ex, (or cracked white peppercorns) vs (sweet or bittersweet)
-    // `(organic)` is a note.
-    if (parentheses && /^or\s/.test(parentheses)) {
+    // `(organic)` and `(or )` are notes.
+    if (parentheses && /^or\s+\S/i.test(parentheses)) {
       descriptions.push(this.splitOr(parentheses)[1]);
       const ors = this.adjustOrSplit(descriptions, parentheses);
       if (ors) {
