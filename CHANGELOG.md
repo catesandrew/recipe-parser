@@ -63,8 +63,10 @@ this project follows [Semantic Versioning](https://semver.org/).
 - The MacGourmet file leaves out a missing value, such as the servings, together with its
   key. It used to contain the bare text `undefined`, which is not a valid plist. A plist
   has no null, and the exporter already left out the keys of missing images and times.
-- The category classifier returns the best categories of a single ingredient that it
-  knows. It used to need two. Without any, the result is still empty.
+- The category classifier returns categories when it can use only one of the
+  ingredients. It used to need two. Without any, the result is still empty.
+  Behavior note: one ingredient is a weak signal, so it gives at most 3 categories, and
+  none when more than 3 share the top score.
 - The Serious Eats test fixture for `10 ounce bag tortilla chips` expected an
   `altMeasurement` in its final form. No other final form has one, so the fixture was
   wrong and the parser right. The fixture is corrected; the parser is unchanged.

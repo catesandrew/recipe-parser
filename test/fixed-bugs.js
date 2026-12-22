@@ -137,14 +137,20 @@ describe('categories of a single known ingredient', function() {
   var CategoryClassifier = require('../dist/category-classifier'),
       guess = function(ingredients) { return new CategoryClassifier().guessCategories(ingredients); };
 
-  it('should be its best categories, best first', function() {
+  it('should be its best 3 categories, best first', function() {
     var guesses = guess(['salmon']),
         averages = guesses.map(function(item) { return item.avg; });
 
-    expect(guesses).toHaveLength(10);
+    expect(guesses).toHaveLength(3);
     expect(averages.every(Number.isFinite)).toBe(true);
     expect(averages).toStrictEqual(averages.slice().sort(function(a, b) { return b - a; }));
     expect(guess(['salmon', 'unknownium'])).toStrictEqual(guesses);
+  });
+
+  it('should be empty when more than 3 categories share the top score', function() {
+    // Six categories tie for `parmesan`, so the score does not tell them apart.
+    expect(guess(['parmesan'])).toStrictEqual([]);
+    expect(guess(['parmesan', 'unknownium'])).toStrictEqual([]);
   });
 
   it('should be empty when no ingredient is known', function() {

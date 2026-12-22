@@ -256,16 +256,26 @@ function rankCategories(
 
 class CategoryClassifier {
   // The best categories, best first. An ingredient votes for its best 10, and a
-  // category needs two votes, or one when there is only one usable ingredient. The
-  // result is empty when no ingredient is usable, or when no votes agree.
+  // category needs two votes. The result is empty when no ingredient is usable, or
+  // when no votes agree.
+  //
+  // A single usable ingredient has nothing to agree with, so one vote is enough. That
+  // is a weak signal: the result is at most 3 categories, and empty when more than 3
+  // share the top score.
   guessCategories(ingredients: string[]): CategoryGuess[] {
     const model = getModel();
     const usable = usableIngredients(ingredients, model);
-    const minCount = usable.length > 1 ? 1 : 0;
-    return rankCategories(
+    const isSingle = usable.length === 1;
+    const guesses = rankCategories(
       scoreCategories(usable, model.classifier, 10),
-      minCount,
+      isSingle ? 0 : 1,
     );
+    if (!isSingle) {
+      return guesses;
+    }
+
+    const tied = guesses.filter(({ avg }) => avg === guesses[0].avg);
+    return tied.length > 3 ? [] : guesses.slice(0, 3);
   }
 }
 
