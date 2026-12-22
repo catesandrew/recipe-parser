@@ -97,11 +97,11 @@ export function mapIngredients(
 // numerator and a denominator have at most 15 digits, which a JavaScript number holds
 // exactly. Without a limit, the time to match grows with the cube of the digits. Of a
 // longer number before the unit, only the last 15 digits count. No match starts
-// with more than 30 digits, so `(?!\d{31})` skips the rest of a long number quickly.
+// with more than 15 digits, so `(?!\d{16})` skips the rest of a long number quickly.
 const hoursRe =
-  /(?!\d{31})(\d{1,15}(?:\.\d+)?(?! ?\/))? ?(\d{1,15} ?\/ ?\d{1,15})? ?hours?/;
+  /(?!\d{16})(\d{1,15}(?:\.\d+)?(?!\d| ?\/))? ?(\d{1,15} ?\/ ?\d{1,15})? ?hours?/;
 const minutesRe =
-  /(?!\d{31})(\d{1,15}(?:\.\d+)?(?! ?\/))? ?(\d{1,15} ?\/ ?\d{1,15})? ?minutes?/;
+  /(?!\d{16})(\d{1,15}(?:\.\d+)?(?!\d| ?\/))? ?(\d{1,15} ?\/ ?\d{1,15})? ?minutes?/;
 const lineBreakRe = /[\n\r\u2028\u2029]/;
 
 // '1 1/2 hours 5 minutes' --> 95
