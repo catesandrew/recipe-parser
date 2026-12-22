@@ -93,9 +93,16 @@ export function mapIngredients(
   };
 }
 
-// Each matches an optional whole number and an optional fraction.
-const hoursRe = /(\d+(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)? *hours?.*$/;
-const minutesRe = /(\d+(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)? *minutes?.*$/;
+// Each matches an optional whole number and an optional fraction. A whole number, a
+// numerator and a denominator have at most 15 digits, which a JavaScript number holds
+// exactly. Without a limit, the time to match grows with the cube of the digits. Of a
+// longer number before the unit, only the last 15 digits count. No match starts
+// with more than 30 digits, so `(?!\d{31})` skips the rest of a long number quickly.
+const hoursRe =
+  /(?!\d{31})(\d{1,15}(?:\.\d+)?(?! ?\/))? ?(\d{1,15} ?\/ ?\d{1,15})? ?hours?/;
+const minutesRe =
+  /(?!\d{31})(\d{1,15}(?:\.\d+)?(?! ?\/))? ?(\d{1,15} ?\/ ?\d{1,15})? ?minutes?/;
+const lineBreakRe = /[\n\r\u2028\u2029]/;
 
 // '1 1/2 hours 5 minutes' --> 95
 function parseMinutes(text: string): number {
@@ -103,10 +110,12 @@ function parseMinutes(text: string): number {
     [hoursRe, 60],
     [minutesRe, 1],
   ];
+  // Only the last line counts. Single spaces keep the patterns fast.
+  const line = (text.split(lineBreakRe).pop() ?? '').replace(/ +/g, ' ');
   let minutes = 0;
 
   for (const [re, multiplier] of units) {
-    const [, whole, part] = text.match(re) || [];
+    const [, whole, part] = line.match(re) || [];
     if (whole) {
       minutes += Math.trunc(Number(whole) * multiplier);
     }

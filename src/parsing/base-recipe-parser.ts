@@ -65,8 +65,12 @@ import { altMeasurementTerms } from './units';
 //(\d++(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|to)? *(\d++(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)?.*$/;
 //
 // `to` needs a number after it: `1 tomato` and `1 to-go box` are not ranges.
+//
+// `.` stops at a line break, so a match ends in the last line. It starts at that line,
+// or at an `about` that ends the line before it. The lookahead rejects other starts at once. Without it, a
+// long number before a line break is split in every possible way.
 const quantityRe =
-  /(?:about\s+)?(\d+(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|–|[Tt][Oo](?= *\d))? *(\d+(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)?(.*)$/;
+  /(?:(?<![^\n\r\u2028\u2029])(?:about\s+(?!\s))?|about[^\S\n\r\u2028\u2029]*[\n\r\u2028\u2029]\s*(?!\s))(?=.*$)(\d+(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|–|[Tt][Oo](?= *\d))? *(\d+(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)?(.*)$/;
 const punctStr = '[-!"#$%&\'()\\*+,\\.\\/:;<=>?@\\^_`{|}~]';
 const parenthesesRe = /\(([^)]*)\)/;
 const frontParenthesesRe = /^\(([^)]*)\)(.*)$/;

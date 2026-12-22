@@ -120,6 +120,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - A text with a very long number no longer takes seconds to convert.
 - A decimal with three or more digits is one number. `1.125 cups` used to parse as the
   quantity `1.12 to 5`, and a time of `1.125 hours` was read as 125 hours.
+- A long number before a line break, or in a time, no longer takes seconds or longer to
+  parse. In a time, only the last 15 digits of a longer whole number count.
 
 ### Removed
 
