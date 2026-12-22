@@ -480,7 +480,7 @@ describe('README example', function() {
     var readme = fs.readFileSync(path.join(import.meta.dirname, '..', 'README.md'), 'utf8'),
         section = readme.split('## Normalize amounts')[1],
         code = /```ts\n([^]*?)```/.exec(section)[1],
-        expected = code.match(/^\/\/ .*/gm).map(function(line) { return line.slice(3); }),
+        expected = code.match(/^\/\/ (?!The ).*/gm).map(function(line) { return line.slice(3); }),
         script = code.replace(/^import (\{[^}]*\}) from 'recipe-parser';/, 'const $1 = api;'),
         printed = [];
 

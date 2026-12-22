@@ -83,7 +83,10 @@ import {
 } from 'recipe-parser';
 
 const parsed = parseIngredient('se', '2 (14 oz) cans tomatoes');
-console.log(normalizeIngredient(parsed).normalized);
+// The line can also be a list or a group.
+if (!Array.isArray(parsed) && !parsed.isDivider) {
+  console.log(normalizeIngredient(parsed).normalized);
+}
 // { amount: 2, unit: 'can', kind: 'count', note: '14 oz', text: '2 (14 oz) cans' }
 
 console.log(normalizeQuantity('1½ to 2 cups').amount);
@@ -99,9 +102,16 @@ console.log(convertQuantity(1, 'cup', 'g', 'butter'));
 
 - `normalizeIngredient` takes everything that `parseIngredient` returns, also a list or
   a group.
-- What is not understood, or is ambiguous, has no `amount` or no `unit`. The text is
-  then in `note`.
-- Cups, spoons and ounces are US units, and `oz` is always a mass.
+- What is not understood has no `amount` or no `unit`. The text is then in `note`. If it
+  has a number, such as `1 cup minus 1 tbsp`, then `uncertain` is `true`.
+- Compound amounts add up: `1 lb 4 oz` is 1.25 lb. The second part must be of the same
+  system and smaller than one unit of the first.
+- `2 x 400g tins` is 2 tins, and `2 x 400g` is 2 of `each`. The `note` is `400g`.
+- The letters `T`, `t` and `c` are units only before the name of a food.
+- The parsers read two adjacent numbers as a range. `2 14 oz cans` is therefore
+  `uncertain`, but `2 12 oz steaks` becomes 2 to 12 oz. Write `2 (12 oz) steaks`.
+- Cups, spoons and ounces are US units. `oz` is always a mass, so `8 ounces milk` is
+  read as a mass too, although the cook may mean fluid ounces.
 - Volume converts to mass only for about 15 pantry items, such as butter, sugar and
   all-purpose flour. Those results are approximate.
 
