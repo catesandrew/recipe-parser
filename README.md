@@ -117,15 +117,14 @@ none for Food Network. Without it, `--save` exports the recipe and prints a warn
 
 ## Scrapers are experimental
 
-| Site                                       | Scraper | Status on 2026-12-22                                           |
-| ------------------------------------------ | ------- | -------------------------------------------------------------- |
-| Serious Eats                               | `se`    | Works on the one page checked                                  |
-| Food Network                               | `fn`    | Works on the one page checked, but its ingredient parser fails |
-| Cook's Illustrated, America's Test Kitchen | `ci`    | Unverified: the site is paywalled. Selects the HTML of 2014    |
+| Site                                       | Scraper | Status on 2026-12-22                                        |
+| ------------------------------------------ | ------- | ----------------------------------------------------------- |
+| Serious Eats                               | `se`    | Works on the one page checked                               |
+| Food Network                               | `fn`    | Works on the one page checked                               |
+| Cook's Illustrated, America's Test Kitchen | `ci`    | Unverified: the site is paywalled. Selects the HTML of 2014 |
 
 The `se` and `fn` scrapers read the schema.org `Recipe` in the JSON-LD of a page. It has
-no headings for groups of ingredients. The `fn` parser throws on every ingredient, so
-use `getParser('se')` with the `fn` scraper.
+no headings for groups of ingredients.
 
 The pages were saved from a browser. Whether the sites answer the request of a scraper
 was not checked. The tests run on pages in `test/fixtures/` and never contact a site.

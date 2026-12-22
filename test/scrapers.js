@@ -121,8 +121,7 @@ var jsonLdSites = {
   },
   'food-network': {
     counts: { summaries: 1, ingredients: 7, headings: 0, procedures: 4, tags: 11 },
-    // The parser throws on the first ingredient.
-    recipe: { saveIngredients: 0, ingredients: 0, procedures: 4, times: 2, tags: 11 },
+    recipe: { saveIngredients: 7, ingredients: 7, procedures: 4, times: 2, tags: 11 },
     times: [{ kind: 9, hours: 0, minutes: 20 }, { kind: 30, hours: 1, minutes: 30 }]
   }
 };
