@@ -42,7 +42,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   list holds names without amounts, so only 0.2% of those get one.
   Units that the parsers leave in the description, such as `lb` and `tbsp`, are found.
   An amount that is not clear is left out and flagged as `uncertain`.
-  Numbers in words, such as `two thirds cup` and `half an onion`, are read too.
+  Numbers in words up to `ninety-nine`, such as `two thirds cup` and `twenty five limes`,
+  are read too.
   The parsers split `1 and 1/2 cups milk` in two. `normalizeIngredient` joins the parts.
   Words such as `heaping`, `scant` and `US` before a unit become a note.
 - `convertQuantity(amount, from, to, ingredient)`, which converts within volume, mass or

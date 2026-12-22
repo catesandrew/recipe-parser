@@ -130,6 +130,12 @@ describe('normalizeQuantity', function() {
     ['half a dozen', { amount: 0.5, unit: 'dozen' }],
     ['one-half cup', { amount: 0.5, unit: 'cup' }],
     ['twenty ounces', { amount: 20, unit: 'oz' }],
+    ['twenty five grams', { amount: 25, unit: 'g' }],
+    ['twenty-five grams', { amount: 25, unit: 'g' }],
+    ['Ninety-nine grams', { amount: 99, unit: 'g' }],
+    ['forty grams', { amount: 40, unit: 'g' }],
+    ['twenty to twenty five grams', { amount: range(20, 25), unit: 'g' }],
+    ['thirty two and a half grams', { amount: 32.5, unit: 'g' }],
     ['two thirds cup', { amount: 2 / 3, unit: 'cup' }],
     ['two-thirds of a cup', { amount: 2 / 3, unit: 'cup' }],
     ['a third of a cup', { amount: 1 / 3, unit: 'cup' }],
@@ -220,7 +226,7 @@ describe('normalizeQuantity', function() {
   // There is a number, but the amount is not clear.
   [
     '1 cup minus 1 tbsp', '1 cup less 1 tbsp', '1 quarter cup', '1 half cup', 'two quarters cup', 'two half cups',
-    'third cup', 'one hundred grams', 'a hundred grams', 'twenty five grams', 'twenty-five grams', 'half inch piece',
+    'third cup', 'one hundred grams', 'a hundred grams', 'twenty five hundred grams', 'twenty three four grams', 'half inch piece',
     '1e3 g', '1E3 g', '1 000 g', '1 1/2 1/2', '1 1/2 1/2 cups', '1 1/2 to 1/2 cups', '2-1', '1 1/0 cups', '1/0 cup',
     '1 cup/240 ml', '1 cup 240 ml', '1 lb 16 oz', '1 lb 450 g', '1 lb 2 cups', '1 to 2 lb 4 oz', '1 lb 4 oz 2',
     '1 cup and a half', '1 cup to 2 cups', '1 cup or 2', '2 14', '2 14 oz',
@@ -489,6 +495,11 @@ describe('normalizeIngredient', function() {
       ['scant 1 cup flour', { amount: 1, unit: 'cup', note: 'scant', text: 'scant 1 cup' }],
       ['a pinch salt', { amount: 1, unit: 'pinch', text: 'a pinch' }],
       ['two limes', { amount: 2, unit: 'each', text: 'two' }],
+      ['twenty five limes', { amount: 25, unit: 'each', text: 'twenty five' }],
+      ['thirty-two limes', { amount: 32, unit: 'each', text: 'thirty-two' }],
+      ['ninety limes', { amount: 90, unit: 'each', text: 'ninety' }],
+      ['twenty five cups milk', { amount: 25, unit: 'cup', text: 'twenty five cups' }],
+      ['two one-inch steaks', { amount: 2, unit: 'each', text: 'two' }],
       ['a large egg', { amount: 1, unit: 'each', text: 'a' }],
       ['half an onion', { amount: 0.5, unit: 'each', text: 'half an' }],
       // No amount
@@ -514,6 +525,10 @@ describe('normalizeIngredient', function() {
       // The number can be a part of the name.
       ['five spice powder', 'five spice powder'], ['seven grain crackers', 'seven grain crackers'],
       ['a good olive oil', 'a good olive'],
+      // More than one number.
+      ['two three limes', 'two three limes'], ['twenty three four limes', 'twenty three four'],
+      ['twenty five-ounce steaks', 'twenty five-ounce steaks'],
+      ['twenty five hundred limes', 'twenty five hundred'],
       ['1 & 1/2 cups milk', '1 & 1/2 cups'],
       // An unknown word before the unit.
       ['a metric cup milk', 'a metric cup milk'],
