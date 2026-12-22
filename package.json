@@ -12,7 +12,8 @@
   },
   "scripts": {
     "test": "vitest run",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
   },
   "main": "./index",
   "engines": {
@@ -39,7 +40,9 @@
     "underscore.string": "~2.3.3"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "^5.1.2",
+    "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
 }
