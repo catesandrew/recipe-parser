@@ -136,6 +136,10 @@ console.log(recipe.title);
 // Skillet Chili
 ```
 
+Only `http` and `https` URLs are fetched. A request may take 30 seconds and return 10
+MiB. The options `timeoutMs` and `maxBytes` change these limits. A page is decoded with
+the charset that it declares, or else as UTF-8.
+
 ## Development
 
 ```sh

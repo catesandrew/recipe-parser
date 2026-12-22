@@ -115,9 +115,9 @@ export const parsed: recipeParser.ParsedIngredient = recipeParser.getParser('se'
 `,
   // The global fetch and Response fit the types of this package.
   'dom.mts': `import { getParser, getScraper, type Fetch } from 'recipe-parser';
-const fetches: Fetch[] = [globalThis.fetch, async () => new Response('')];
+const fetches: Fetch[] = [globalThis.fetch, async (url, { signal }) => fetch(url, { signal })];
 export const scraped = fetches.map((fetch) =>
-  getScraper('se').scrape('http://example.com/', getParser('se'), { fetch }),
+  getScraper('se').scrape('http://example.com/', getParser('se'), { fetch, timeoutMs: 1000 }),
 );
 `,
   // No DOM library and no @types/node: the types must not need them.

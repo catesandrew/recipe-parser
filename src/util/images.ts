@@ -1,4 +1,4 @@
-import { type Fetch, fetchOk } from './fetch';
+import { fetchBytes, type FetchOptions, MEBIBYTE } from './fetch';
 
 export interface RecipeImage {
   src?: string;
@@ -18,11 +18,14 @@ interface RecipeImages extends WithImage {
 // Returns the image in base64.
 export async function downloadImage(
   src: string,
-  fetch: Fetch = globalThis.fetch,
+  options: FetchOptions = {},
 ): Promise<string> {
   const url = src.startsWith('//') ? 'http:' + src : src;
-  const response = await fetchOk(url, fetch);
-  return Buffer.from(await response.arrayBuffer()).toString('base64');
+  const { bytes } = await fetchBytes(url, {
+    ...options,
+    maxBytes: options.maxBytes ?? 20 * MEBIBYTE,
+  });
+  return bytes.toString('base64');
 }
 
 // collate all images
@@ -42,13 +45,13 @@ export function collateAllImages(
 // left without `data`, because the recipe is still useful.
 export async function downloadAllImages(
   images: readonly RecipeImage[],
-  { fetch = globalThis.fetch }: { fetch?: Fetch } = {},
+  options?: FetchOptions,
 ): Promise<void> {
   await Promise.all(
     images.map(async (image) => {
       if (!image.src) return;
       try {
-        image.data = await downloadImage(image.src, fetch);
+        image.data = await downloadImage(image.src, options);
         console.log('Downloaded: ' + image.src);
       } catch (err) {
         console.error(`Could not download ${image.src}: ${err}`);

@@ -26,6 +26,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   the files inside it.
 - **Breaking:** the command line does not replace an existing file, unless you use
   `--force`. It exits with 1 when it cannot write the file.
+- The scrapers and the image download only fetch `http` and `https` URLs. They give up
+  after 30 seconds, and after 10 MiB for a page or 20 MiB for an image.
 - The library no longer writes to stdout. The command line still does.
 - A serializer in this package replaces the `plist` git dependency, so an install no
   longer needs GitHub. The MacGourmet file is unchanged.
@@ -33,8 +35,14 @@ this project follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - `parseIngredient(site, text)`.
+- The `timeoutMs` and `maxBytes` options of `scrape`.
 - The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.
+
+### Fixed
+
+- A page that declares another charset than UTF-8 is decoded with it. Its fractions
+  used to be lost.
 
 ### Removed
 
