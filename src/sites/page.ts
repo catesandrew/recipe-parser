@@ -7,10 +7,13 @@ import { substituteDegree } from '../parsing/units';
 import { trim } from '../util/collections';
 import { fulltext, text, type DomNode } from '../util/dom';
 import {
+  MAX_ATTRIBUTES,
   MAX_ELEMENTS,
+  MAX_LINE_LENGTH,
   MAX_NESTED_TEXT,
   MAX_NESTING,
   MAX_NODE_LENGTH,
+  MAX_SOURCE_LENGTH,
   MAX_SUMMARIES,
   MAX_SUMMARY_LENGTH,
 } from './limits';
@@ -52,6 +55,7 @@ class PageHandler extends DomHandler {
   isOverLimit = false;
   private depth = 0;
   private nodes = 0;
+  private attributes = 0;
   private nestedText = 0;
   private isCode = false;
   // The parser reports one text in parts.
@@ -65,6 +69,7 @@ class PageHandler extends DomHandler {
     if (
       this.depth > MAX_NESTING ||
       this.nodes > MAX_ELEMENTS ||
+      this.attributes > MAX_ATTRIBUTES ||
       this.nestedText > MAX_NESTED_TEXT
     ) {
       this.isOverLimit = true;
@@ -88,6 +93,12 @@ class PageHandler extends DomHandler {
 
   override ontext(data: string): void {
     this.pendingText += data;
+  }
+
+  // The parser calls this for each attribute, before it has the whole tag.
+  onattribute(): void {
+    this.attributes++;
+    this.check();
   }
 
   override onopentag(name: string, attribs: Record<string, string>): void {
@@ -180,6 +191,21 @@ export function ownText(selection: Cheerio<DomNode>): string | undefined {
 // '1 1/2 hours at 350 degrees F' --> '1½ hours at 350°F'
 export function prettify(str: string): string {
   return substituteDegree(substituteFraction(str));
+}
+
+export function shortenTo(max: number, text: string): string {
+  return text.length > max ? text.slice(0, max) + '…' : text;
+}
+
+// The line of an ingredient, or nothing if it is too long to parse.
+export function toLines(text: string): IngredientLine[] {
+  return text.length > MAX_LINE_LENGTH ? [] : [{ text }];
+}
+
+// The address of a picture that more than one direction or note can have.
+export function readSource(image: Cheerio<PageElement>): string | undefined {
+  const src = image.attr('src');
+  return src && src.length > MAX_SOURCE_LENGTH ? undefined : src;
 }
 
 // The text of each paragraph, without its markup. Paragraphs can be nested in each other.

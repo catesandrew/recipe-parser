@@ -19,6 +19,11 @@ import type {
 import { compact, zip } from '../util/collections';
 import { trimMultipleWhiteSpace } from '../util/text';
 import { measurements, uncountableWords } from './measurements';
+import {
+  findParentheses,
+  readParentheses,
+  replaceAllParentheses,
+} from './parentheses';
 import { altMeasurementTerms } from './units';
 
 //(\d++(?! */))? *-? *(?:(\d+) */ *(\d+))?.*$  original
@@ -74,7 +79,6 @@ import { altMeasurementTerms } from './units';
 const quantityRe =
   /(?:(?<![^\n\r\u2028\u2029])(?:about\s+(?!\s))?|about[^\S\n\r\u2028\u2029]*[\n\r\u2028\u2029]\s*(?!\s))(?=.*$)(\d+(?:\.\d+)?(?!\d| *\/))? *(\d+ *\/ *\d+)? *(?:-|–|[Tt][Oo](?= *\d))? *(\d+(?:\.\d+)?(?!\d| *\/))? *(\d+ *\/ *\d+)?(.*)$/;
 const punctStr = '[-!"#$%&\'()\\*+,\\.\\/:;<=>?@\\^_`{|}~]';
-const parenthesesRe = /\(([^)]*)\)/;
 const frontParenthesesRe = /^\(([^)]*)\)(.*)$/;
 
 const commaSplitterRe = /,/;
@@ -132,20 +136,16 @@ abstract class BaseRecipeParser implements IngredientParser {
   splitOnRegex(regex: RegExp, text: string): string[] {
     // no state in regex engine so this is a hack around it to keep
     // us from splitting within a parentheses group.
-    const groups = text.match(/\(([^)]*)\)/g) || [];
+    const groups = findParentheses(text);
     let next = 0;
 
-    return text
-      .replace(/\(([^)]*)\)/g, '-placeholder-')
+    return replaceAllParentheses(text, '-placeholder-')
       .split(regex)
       .map((item) => {
-        let entry = item.trim();
-        while (groups.length && entry.includes('-placeholder-')) {
-          // A function, because `$` has a meaning in a replacement string.
-          const group = String(groups[next++]);
-          entry = entry.replace('-placeholder-', () => group);
-        }
-        return entry;
+        const entry = item.trim();
+        return groups.length
+          ? entry.replace(/-placeholder-/g, () => String(groups[next++]))
+          : entry;
       });
   }
 
@@ -260,13 +260,15 @@ abstract class BaseRecipeParser implements IngredientParser {
 
       if (rest) {
         // strip out parentheses from direction
-        const groups = rest.match(/\(([^)]+?)\),?/g); // there's only 1 for 1..2 descriptions
+        const groups = rest
+          .slice(0, rest.lastIndexOf(')') + 2) // see parentheses.ts
+          .match(/\(([^)]+?)\),?/g); // there's only 1 for 1..2 descriptions
         if (groups) {
           // lets go with the last match (not foolproof by any means), but
           // when there's more than one pair of parentheses, who wins?
           // cut crosswise into very thin (1/16-inch) slices (about 2 tablespoons)
           const last = groups[groups.length - 1];
-          alt = last.match(parenthesesRe)?.[1];
+          alt = readParentheses(last);
           rest = trimMultipleWhiteSpace(rest.replace(last, '').trim());
         } else {
           // lets try tokenizing the direction and look for a `quantity` missing parentheses
@@ -312,9 +314,9 @@ abstract class BaseRecipeParser implements IngredientParser {
     let isOrSplit = false;
 
     // strip out parentheses
-    const matches = description.match(parenthesesRe);
-    if (matches) {
-      parentheses = matches[1].trim();
+    const inside = readParentheses(description);
+    if (inside !== undefined) {
+      parentheses = inside.trim();
       const stripped = this.stripParentheses(parentheses, description);
       if (stripped) {
         parentheses = stripped.parentheses;

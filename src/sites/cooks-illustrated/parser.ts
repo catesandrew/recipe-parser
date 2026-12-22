@@ -6,6 +6,7 @@ import type {
   StrippedParentheses,
 } from '../../model/pieces';
 import BaseRecipeParser from '../../parsing/base-recipe-parser';
+import { replaceParentheses } from '../../parsing/parentheses';
 import { altMeasurementTerms } from '../../parsing/units';
 import { compact, trim } from '../../util/collections';
 import { regexIndexOf } from '../../util/text';
@@ -25,7 +26,6 @@ const beginsWithXChickenY =
   /^((?:skinless|skin-on)\s+chicken\s+(?:breasts|thighs))(.*)$/;
 const cloveGarlicRe = /^((cloves?)\s+garlic)(.*)$/;
 const blackWhitePepperRe = /^(?:(black|white)\s+pepper)$/;
-const parenthesesRe = /\(([^)]*)\)/;
 const groundRe = /^ground$/i;
 
 const descriptionMatches: readonly MoveRule[] = [
@@ -135,7 +135,7 @@ class CooksIllustratedParser extends BaseRecipeParser {
     // remove the parentheses from the description
     return {
       parentheses,
-      description: description.replace(parenthesesRe, ''),
+      description: replaceParentheses(description, ''),
     };
   }
 

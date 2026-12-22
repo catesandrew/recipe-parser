@@ -2,6 +2,7 @@ import { constants } from '../../mac-gourmet-constants';
 import type { IngredientParser } from '../../model/ingredient';
 import type { Category, Note, Recipe } from '../../model/recipe';
 import { linefeed } from '../../util/text';
+import { MAX_NOTES } from '../limits';
 import {
   mapIngredients,
   mapPublicationPage,
@@ -44,7 +45,7 @@ function mapCourses(names: readonly string[]): {
   };
 }
 
-// Notes, then aside notes with their pictures, in one list.
+// Notes, then aside notes with their pictures, in one list of at most MAX_NOTES.
 function mapNotes(notes: string[], asideNotes: AsideNote[]): Note[] {
   const result: Note[] = notes.map((text) => ({ text }));
 
@@ -52,6 +53,7 @@ function mapNotes(notes: string[], asideNotes: AsideNote[]): Note[] {
     // Only the first note of an aside has the headings.
     let headings = [`<h4>${h4}</h4>`, `<h3>${h3}</h3>`];
     const add = (paragraphs: (string | undefined)[], image?: Note['image']) => {
+      if (result.length >= MAX_NOTES) return;
       const lines = paragraphs.map((text) => `<p>${text}</p>`);
       result.push({ text: [...headings, ...lines].join(linefeed), image });
       headings = [];

@@ -29,10 +29,15 @@ this project follows [Semantic Versioning](https://semver.org/).
 - The scrapers and the image download only fetch `http` and `https` URLs. They give up
   after 30 seconds, and after 10 MiB for a page or 20 MiB for an image.
 - The `se`, `fn` and `ci` scrapers do not read the markup of a page with more than 512
-  levels of nested elements, more than 10,000 elements and comments, or too much text in
-  nested elements, because such a page could take minutes. They still read its JSON-LD,
+  levels of nested elements, more than 10,000 elements and comments, more than 250,000
+  attributes, or too much text in nested elements, because such a page could take minutes. They still read its JSON-LD,
   except `ci`, which reads none. `se` reads at most 1000 directions and paragraphs in them,
-  and `ci` at most 1000 notes.
+  and 1,000,000 characters in the directions. `ci` keeps at most 100 notes.
+- In the markup, these scrapers leave out an ingredient line of more than 500 characters,
+  because a part of it could give a wrong amount. They cut a heading or caption after 1000
+  characters, and a direction or note after 20,000, and end it with `…`. They leave out the
+  address of a picture of a direction or note with more than 4096 characters. The texts from
+  JSON-LD have limits of their own.
 - These scrapers leave out a text, comment or attribute of more than 1 MiB. `se` and `ci`
   read at most 20 paragraphs of the summary, and 1,000,000 characters in them.
 - The summaries that `se` reads from markup are plain text, like those of `ci`. They used
@@ -99,6 +104,12 @@ this project follows [Semantic Versioning](https://semver.org/).
 
 - The report of a recipe no longer takes quadratic time for a long text. A paragraph of
   200 KB took 7 seconds, also when nothing was printed.
+- An ingredient line with many `(` that do not end, and spaces after `1.` or a header, no
+  longer take quadratic time. A page with 16 KB of `(` took 6 seconds, and 1 MB of spaces a
+  minute. A long header or caption is no longer copied into each direction or note, which
+  took up to 25 seconds and could use up the memory.
+- With the markup of 2014, `se` changes the case of a header only once. A second direction
+  of the same item now has exactly the header of the first.
 - The `ci` scraper reads the background of an image in linear time. A style with 45 quotes
   took half a minute, and one with 1,000,000 parentheses threw a `RangeError`. A background
   of more than 4096 characters, or 32 levels of parentheses, gives no image.
@@ -182,9 +193,11 @@ fixed in a change of its own.
 - Other quantities are still read wrongly, with no warning. `1,000 g` gives `1`, `1½ cups`
   gives `1`, `1-1/2` gives `1 to 1/2`, `1.125/2 cups` gives `1`, and `1 and 1/2 cups` splits
   into two ingredients. In times, `1/0 hours` gives a number that is not finite.
-- Some regular expressions take quadratic time on a very long line. Ten thousand `(` take
-  about 2 seconds, and 50,000 digits followed by 50,000 spaces and a `/` take about 17
-  seconds, in the patterns that split on `and` and `or`.
+- Some regular expressions take quadratic time on a very long line, in the patterns that
+  split on `and` and `or`: a line with 20,000 spaces takes about 3 seconds. This is only for
+  `parseIngredient` and the parsers. The scrapers parse at most 500 characters of a line.
+- A page with 10,000 ingredient lines of almost 500 characters takes `fn` and `ci` about 5
+  seconds. The time grows with the number of lines, and `MAX_ELEMENTS` limits that.
 - The direction of a second ingredient with its own quantity is lost or misplaced.
   `1 cup sugar and 2 cups finely chopped walnuts` loses `finely chopped`, and
   `1 cup oil or 2 tablespoons butter, melted` gives `melted` to the oil. `getAllPieces`

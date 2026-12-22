@@ -86,6 +86,7 @@ document for a page that is over one of these limits, which are in `src/sites/li
 | ----------------- | -------------------------------------------------------------- | ---------: | -----------: | -----------: |
 | `MAX_NESTING`     | Levels of nested elements                                      |        512 |           17 |           27 |
 | `MAX_ELEMENTS`    | Elements and comments                                          |     10,000 |        1,943 |        1,695 |
+| `MAX_ATTRIBUTES`  | Attributes of all the elements together                        |    250,000 |        4,603 |        2,870 |
 | `MAX_NESTED_TEXT` | Characters of text, each times the square of its nesting level | 60,000,000 |    1,512,297 |   13,668,632 |
 
 The last two columns are the saved pages. Scripts and styles do not count as text. The
@@ -93,13 +94,13 @@ JSON-LD is read before that, from the text of the page, so `se` and `fn` still f
 recipe there.
 
 Without the limits, 40,000 nested elements took from 3 seconds to more than a minute, and
-50,000 `<p>` next to each other more than 20 seconds. The square is there because the text
+50,000 `<p>` next to each other more than 20 seconds. One tag with 1.9 million attributes
+took 4 seconds. The square is there because the text
 of an element is decoded at each level inside it, and is read again for each selected
 element around it.
 
-`MAX_STEPS` limits what is read again from directions and notes that are nested in each
-other: `se` reads 1000 directions and paragraphs, and `ci` reads 1000 notes. The rest is
-left out.
+`MAX_STEPS` limits what is read again from directions that are nested in each other: `se`
+reads 1000 directions and paragraphs. The rest is left out.
 
 `loadPage` and the extractors leave out what is over these limits, and read the rest:
 
@@ -108,6 +109,30 @@ left out.
 | `MAX_NODE_LENGTH`    | Characters in one text, comment, attribute or script | 1,048,576 |
 | `MAX_SUMMARIES`      | Paragraphs of the summary that `se` and `ci` read    |        20 |
 | `MAX_SUMMARY_LENGTH` | Characters in all of these paragraphs together       | 1,000,000 |
+
+These limits are for the texts that are parsed, or that a recipe can repeat. An `se` item
+with more than one direction repeats its header and text, and a `ci` note without a heading,
+caption or picture repeats the one before it:
+
+| Limit                | Counts                                                      |     Value | What is over it      |
+| -------------------- | ----------------------------------------------------------- | --------: | -------------------- |
+| `MAX_LINE_LENGTH`    | Characters in an ingredient line                            |       500 | The line is left out |
+| `MAX_HEADING_LENGTH` | Characters in a heading of ingredients, a header or caption |     1,000 | Cut, with `…`        |
+| `MAX_STEP_LENGTH`    | Characters in a direction or note                           |    20,000 | Cut, with `…`        |
+| `MAX_STEPS_LENGTH`   | Characters in all the directions of `se` together           | 1,000,000 | Left out             |
+| `MAX_NOTES`          | Notes of `ci`                                               |       100 | Left out             |
+| `MAX_SOURCE_LENGTH`  | Characters in the address of a picture that can repeat      |     4,096 | Left out             |
+
+A long ingredient line is left out and not cut, because the amount in a part of it can be
+wrong. Nothing reports that a line is missing. These limits are for the markup only; the
+JSON-LD has those of the `generic` scraper, which cuts a line after 500 characters.
+
+What is still slow, and is not going to be fixed for now:
+
+- 10,000 ingredient lines of almost 500 characters, a page of 5 MB, take `fn` and `ci` about
+  5 seconds and 500 MB. The time grows with the number of lines.
+- `parseIngredient`, called without a scraper, has no limit on the length of a line. 20,000
+  spaces in a line take about 3 seconds, and the time grows with the square of the spaces.
 
 The longest script of the two saved pages has 107,015 characters, the longest attribute
 5,227 and the longest text 837. A summary is only the text of its paragraph. `se` used to

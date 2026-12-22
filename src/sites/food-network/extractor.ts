@@ -4,6 +4,7 @@ import { trim } from '../../util/collections';
 import { fulltext, text } from '../../util/dom';
 import { extractJsonLd } from '../jsonld/extractor';
 import { type SitePage, toSitePage } from '../jsonld/site-page';
+import { MAX_HEADING_LENGTH } from '../limits';
 import {
   choosePage,
   type ExtractedImage,
@@ -12,6 +13,8 @@ import {
   ownText,
   type PageQuery,
   removeEndingColon,
+  shortenTo,
+  toLines,
 } from '../page';
 
 // The summaries, the directions and the times are only in JSON-LD.
@@ -26,13 +29,17 @@ function extractImage($: PageQuery): ExtractedImage {
 function extractIngredients($: PageQuery): IngredientLine[] {
   return $('.ingredients > ul li')
     .toArray()
-    .map((item) =>
-      $(item).attr('itemprop') === 'ingredients'
-        ? { text: trim(fulltext(item)) }
-        : {
-            heading: changeCase.titleCase(removeEndingColon(trim(text(item)))),
-          },
-    );
+    .flatMap((item): IngredientLine[] => {
+      if ($(item).attr('itemprop') === 'ingredients') {
+        return toLines(trim(fulltext(item)));
+      }
+      const heading = removeEndingColon(trim(text(item)));
+      return [
+        {
+          heading: changeCase.titleCase(shortenTo(MAX_HEADING_LENGTH, heading)),
+        },
+      ];
+    });
 }
 
 // The markup of 2014.

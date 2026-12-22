@@ -437,11 +437,14 @@ MiB. The options `timeoutMs` and `maxBytes` change these limits. A page is decod
 the charset that it declares, or else as UTF-8.
 
 The `se`, `fn` and `ci` scrapers read a page as if it had no markup when it has more than
-512 levels of nested elements, more than 10,000 elements and comments, or too much text in
-nested elements, so that it cannot take minutes. `se` and `fn` still read its JSON-LD. A
-single text, comment or attribute of more than 1 MiB is left out, and so are the summary
-paragraphs of `se` and `ci` after the first 20, or after 1,000,000 characters. The limits
-are in `src/sites/limits.ts`.
+512 levels of nested elements, more than 10,000 elements and comments, more than 250,000
+attributes, or too much text in nested elements, so that it cannot take minutes. `se` and
+`fn` still read its JSON-LD. A single text, comment or attribute of more than 1 MiB is
+left out, and so are the summary paragraphs of `se` and `ci` after the first 20, or after
+1,000,000 characters. In the markup, an ingredient line of more than 500 characters is
+left out, because a part of it could give a wrong amount. A longer heading or caption is
+cut at 1000 characters, and a direction or note at 20,000, and ends with `…`. A `ci`
+recipe has at most 100 notes. The limits are in `src/sites/limits.ts`.
 
 The command line prints at most 2000 characters of each text, and ends a longer one with
 `…`. The recipe that it saves, and that `scrape` returns, has all of it.

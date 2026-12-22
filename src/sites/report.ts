@@ -2,13 +2,9 @@ import log from '../log';
 import type { IngredientNode } from '../model/recipe';
 import { MAX_REPORT_LENGTH } from './limits';
 import type { ScrapedRecipe } from './mapping';
-import { prettify } from './page';
+import { prettify, shortenTo } from './page';
 
-function shorten(text: string): string {
-  return text.length > MAX_REPORT_LENGTH
-    ? text.slice(0, MAX_REPORT_LENGTH) + '…'
-    : text;
-}
+const shorten = (text: string) => shortenTo(MAX_REPORT_LENGTH, text);
 
 function reportIngredients(node: IngredientNode): void {
   if (Array.isArray(node)) {

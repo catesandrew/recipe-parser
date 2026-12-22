@@ -8,6 +8,7 @@ import type {
 import BaseRecipeParser from '../../parsing/base-recipe-parser';
 import { decodeFractions } from '../../parsing/fractions';
 import { measurements } from '../../parsing/measurements';
+import { replaceParentheses } from '../../parsing/parentheses';
 import { MAX_INGREDIENT_LENGTH } from './limits';
 
 // Like the pattern of the base parser, but `to` must be a word, so that the `to`
@@ -40,7 +41,6 @@ const abbreviations = [
   'kilograms',
 ];
 
-const parenthesesRe = /\(([^)]*)\)/;
 const attachedUnitRe = /(\d)(tbsps?|tsps?|oz|lbs?|kg|mg|ml|cl|dl|g|l)\b/gi;
 
 // Give the amounts the form that the quantity pattern reads.
@@ -78,7 +78,7 @@ class GenericParser extends BaseRecipeParser {
   ): StrippedParentheses {
     return {
       parentheses,
-      description: description.replace(parenthesesRe, ''),
+      description: replaceParentheses(description, ''),
     };
   }
 
