@@ -114,6 +114,9 @@ The longest script of the two saved pages has 107,015 characters, the longest at
 serialize the HTML, with the comments and attributes in it: 250 nested paragraphs around
 one attribute of 9 MB took 40 seconds and 2 GB of memory.
 
+`ci` reads its image from a CSS background. A background of more than 4096 characters
+(`MAX_BACKGROUND_LENGTH`) or 32 nested parentheses (`MAX_BACKGROUND_DEPTH`) gives no image.
+
 `MAX_REPORT_LENGTH` is for what the command line prints, from every scraper: 2000
 characters of each text, and then `…`. It does not change the recipe.
 

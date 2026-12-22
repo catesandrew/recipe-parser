@@ -3,7 +3,11 @@ import { substituteFraction } from '../../parsing/fractions';
 import { trim } from '../../util/collections';
 import { fulltext, text } from '../../util/dom';
 import { splitCSS } from '../../util/text';
-import { MAX_STEPS } from '../limits';
+import {
+  MAX_BACKGROUND_DEPTH,
+  MAX_BACKGROUND_LENGTH,
+  MAX_STEPS,
+} from '../limits';
 import {
   type ExtractedImage,
   type IngredientLine,
@@ -40,15 +44,12 @@ function extractImage($: PageQuery): ExtractedImage {
   const image = $('.recipe-image .image').first();
   if (!image.length) return {};
 
-  try {
-    // FROZEN BUG: without a background, `src` is the text 'undefined'.
-    const background = splitCSS(String(image.css('background')))[0];
-    return { src: background.match(/\('(.+?)'\)/)?.[1] ?? background };
-  } catch (err) {
-    // Too many nested parentheses overflow the stack.
-    if (err instanceof RangeError) return {};
-    throw err;
-  }
+  // FROZEN BUG: without a background, `src` is the text 'undefined'.
+  const value = String(image.css('background'));
+  if (value.length > MAX_BACKGROUND_LENGTH) return {};
+  const [background] = splitCSS(value, MAX_BACKGROUND_DEPTH);
+  if (background === undefined) return {};
+  return { src: background.match(/\('(.+?)'\)/)?.[1] ?? background };
 }
 
 function extractIngredients($: PageQuery): IngredientLine[] {

@@ -68,15 +68,26 @@ const pages = {
   'nested, a script of 9 MB': [9 * MEBIBYTE, (n, id) => nested(id) + '<script>' + 'x'.repeat(n) + '</script>'],
   'nested, a declaration of 9 MB': [9 * MEBIBYTE, (n, id) => nested(id) + '<?' + 'x'.repeat(n) + '>'],
   '48 steps of 20,000 characters': [48, steps],
-  'an image style of 1,000,000 parentheses': [
-    1_000_000,
-    (n) =>
-      '<div class="recipe-image"><div class="image" style="background: ' +
-      '('.repeat(n) +
-      '">x</div></div>',
-  ],
 };
 
+// The backgrounds of an image that `ci` reads.
+const backgrounds = {
+  '1,000,000 parentheses': '('.repeat(1_000_000),
+  '1,000,000 commas': ','.repeat(1_000_000),
+  '100,001 quotes': '"'.repeat(100_001),
+  '100,000 quotes and another one': '""'.repeat(50_000) + "'",
+  '60 quotes and another one': '""'.repeat(30) + "'",
+  'a quote, parentheses and commas': '"' + '(,'.repeat(50_000),
+};
+for (const [name, value] of Object.entries(backgrounds)) {
+  pages['an image style of ' + name] = [
+    1,
+    () =>
+      '<div class="recipe-image"><div class="image" style="background: ' +
+      value.replaceAll('"', '&quot;') +
+      '">x</div></div>',
+  ];
+}
 for (const [name, gap] of Object.entries(gaps)) {
   pages[name] = [1, (n, id) => paragraph[id] + 'Test</p>' + gap];
 }

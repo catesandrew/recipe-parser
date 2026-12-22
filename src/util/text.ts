@@ -52,32 +52,49 @@ export function unescape(str?: string | null): string {
   );
 }
 
-// http://stackoverflow.com/questions/6970221/parsing-css-background-image
-export function splitCSS(str: string): string[] {
-  // The recursion shares one lastIndex, so each call needs its own regex.
-  const token = /((?:[^"']|".*?"|'.*?')*?)([(,)]|$)/g;
+// Splits a CSS value at its commas: "url('a,b') no-repeat, red" --> ["url('a,b')", 'red'].
+// What follows a closing parenthesis is left out. A quote without an end runs to the end.
+// The list is empty when parentheses are nested in more than `maxDepth` levels.
+export function splitCSS(str: string, maxDepth: number): string[] {
+  // The lists around the current one, each with the name before its parenthesis.
+  const outer: { list: string[]; name: string }[] = [];
+  let list: string[] = [];
+  let start = 0;
+  let isAfterGroup = false;
 
-  // The pattern can match an empty string at the end, so exec finds a match
-  // until it has reached the end once.
-  const next = () => token.exec(str) as RegExpExecArray;
+  for (let i = 0; ; i++) {
+    const char = str.charAt(i); // '' at the end
 
-  const recurse = (): string[] => {
-    const array: string[] = [];
-    for (;;) {
-      let result = next();
-      if (result[2] === '(') {
-        array.push(result[1].trim() + '(' + recurse().join(',') + ')');
-        result = next();
-      } else {
-        array.push(result[1].trim());
-      }
-      if (result[2] !== ',') {
-        return array;
-      }
+    if (char === '"' || char === "'") {
+      const end = str.indexOf(char, i + 1);
+      i = end === -1 ? str.length - 1 : end;
+      continue;
     }
-  };
+    if (char && char !== '(' && char !== ',' && char !== ')') continue;
 
-  return recurse();
+    const item = str.slice(start, i).trim();
+    start = i + 1;
+
+    if (char === '(' && !isAfterGroup) {
+      if (outer.length === maxDepth) return [];
+      outer.push({ list, name: item });
+      list = [];
+      continue;
+    }
+    if (!isAfterGroup) list.push(item);
+    isAfterGroup = false;
+    if (char === ',') continue;
+
+    // The end of a group. A second group without a comma before it also ends the list.
+    // At the end of the text, every open group ends.
+    do {
+      const group = outer.pop();
+      if (!group) return list;
+      group.list.push(`${group.name}(${list.join(',')})`);
+      list = group.list;
+    } while (!char);
+    isAfterGroup = true;
+  }
 }
 
 export function trimMultipleWhiteSpace(text: string): string {
