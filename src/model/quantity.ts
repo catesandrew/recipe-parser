@@ -559,7 +559,9 @@ function findAmountText(ingredient: Ingredient): {
   const part = parseMeasure(rest.replace(joiner, ''));
   if (part) {
     const end = rest.length - part.rest.length;
-    return { text: join(text, rest.slice(0, end).trim()), isClear: true };
+    // A third part, as in '1 cup 2 tbsp 1 tsp milk', would get lost.
+    const third = parseMeasure(part.rest.replace(joiner, ''));
+    return { text: join(text, rest.slice(0, end).trim()), isClear: !third };
   }
   if (otherJoiner.test(rest)) {
     return { text: join(text, start(rest)), isClear: false };
@@ -756,6 +758,86 @@ function normalizeNext(ingredient: Ingredient, previous: Ingredient) {
     : normalizeOne(ingredient);
 }
 
+// An amount and nothing else: the '1 cup' of '1 cup and 2 tablespoons milk'. But '2 cloves'
+// are also a food.
+function isOnlyAmount(ingredient: Ingredient): boolean {
+  const { quantity, measurement, description, alt, normalized } = ingredient;
+  if (alt || normalized?.amount === undefined) return false;
+  if (!measurement && normalized.kind === 'count') return false;
+  const letters = (...texts: (string | undefined)[]) =>
+    cleanText(texts.filter(Boolean).join(' ')).replaceAll(' ', '').length;
+  return (
+    letters(quantity, measurement, description) === letters(normalized.text)
+  );
+}
+
+// Whether two amounts can be one: '1 stick' and '2 tablespoons', but not '2 fillets' and
+// '2 lemons'. A second part without an amount of its own has a copy of the first one.
+function isNextPart(
+  first: NormalizedQuantity | undefined,
+  second: NormalizedQuantity | undefined,
+): boolean {
+  if (second?.amount === undefined || second.text === first?.text) return false;
+  return (
+    first?.unit === 'dozen' ||
+    first?.kind !== 'count' ||
+    second.kind !== 'count'
+  );
+}
+
+// The parsers split '1 cup and 2 tablespoons milk' into '1 cup' and '2 tablespoons milk'.
+// Join the parts to one ingredient like that of '1 cup 2 tablespoons milk'. When that is
+// not one clear amount, all of the parts are uncertain.
+function joinMeasures(
+  first: Ingredient,
+  ingredients: readonly Ingredient[],
+  index: number,
+): { joined: Ingredient[]; count: number } | undefined {
+  const parts = [first];
+  const texts = [first.normalized?.text];
+  let joined = first;
+  for (let last = first; isOnlyAmount(last);) {
+    const next = ingredients[index + parts.length];
+    const previous = ingredients[index + parts.length - 1];
+    if (!next || !previous) break;
+    const part = normalizeNext(next, previous);
+    if (!isNextPart(last.normalized, part.normalized)) break;
+
+    const { quantity, measurement, ...others } = next;
+    const isCopy =
+      quantity === previous.quantity && measurement === previous.measurement;
+    const { direction = joined.direction } = next;
+    joined = {
+      ...(joined.quantity && { quantity: joined.quantity }),
+      ...(joined.measurement && { measurement: joined.measurement }),
+      ...others,
+      description: [
+        joined.description,
+        'and',
+        ...(isCopy ? [] : [quantity, measurement]),
+        next.description,
+      ]
+        .filter(Boolean)
+        .join(' '),
+      ...(direction !== undefined && { direction }),
+    };
+    parts.push(part);
+    texts.push(part.normalized?.text);
+    last = part;
+  }
+  if (parts.length === 1) return undefined;
+
+  const whole = normalizeOne(joined);
+  const normalized = unclear(texts.join(' and '));
+  return {
+    joined:
+      whole.normalized?.amount === undefined
+        ? parts.map((part) => ({ ...part, normalized }))
+        : [whole],
+    count: parts.length,
+  };
+}
+
 function normalizeParts(
   ingredients: readonly Ingredient[],
   joiner: string,
@@ -769,13 +851,17 @@ function normalizeParts(
     if (joined) {
       all.push(...joined);
       index++;
-    } else {
-      all.push(
-        previous
-          ? normalizeNext(ingredient, previous)
-          : normalizeOne(ingredient),
-      );
+      continue;
     }
+    const normalized = previous
+      ? normalizeNext(ingredient, previous)
+      : normalizeOne(ingredient);
+    const measures =
+      joiner === 'and'
+        ? joinMeasures(normalized, ingredients, index)
+        : undefined;
+    all.push(...(measures?.joined ?? [normalized]));
+    index += (measures?.count ?? 1) - 1;
   }
   return all;
 }
@@ -804,7 +890,9 @@ function normalizeAll(
  * Add the field `normalized` to what `parseIngredient` returns. The argument does
  * not change, and neither does any other field, with one exception. The parsers split
  * `1 and 1/2 cups milk` into two ingredients, `1` and `1/2 cups milk`. They are joined to
- * one with the quantity `1 and 1/2`, or both are `uncertain`.
+ * one with the quantity `1 and 1/2`, or both are `uncertain`. The `1 cup` and
+ * `2 tablespoons milk` of `1 cup and 2 tablespoons milk` are joined too. The quantity is
+ * then `1`, and the description `and 2 tablespoons milk`.
  *
  * An ingredient without a quantity, such as `Cooking spray`, gets no `normalized`. If it
  * already has one, that stays, but an amount that is not a finite number, or a unit that

@@ -44,7 +44,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   An amount that is not clear is left out and flagged as `uncertain`.
   Numbers in words up to `ninety-nine`, such as `two thirds cup` and `twenty five limes`,
   are read too.
-  The parsers split `1 and 1/2 cups milk` in two. `normalizeIngredient` joins the parts.
+  The parsers split `1 and 1/2 cups milk` and `1 pound and 4 ounces beef` in two.
+  `normalizeIngredient` joins the parts.
   Words such as `heaping`, `scant` and `US` before a unit become a note.
 - `convertQuantity(amount, from, to, ingredient)`, which converts within volume, mass or
   count. It converts between volume and mass only for about 15 pantry items.
