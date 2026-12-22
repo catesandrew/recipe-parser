@@ -8,6 +8,10 @@ declare module 'async' {
   ): void;
 }
 
+declare module 'change-case' {
+  export function titleCase(str: string): string;
+}
+
 // Version 0.6 also adds a getter per style to String.prototype.
 declare module 'colors' {
   type Style =

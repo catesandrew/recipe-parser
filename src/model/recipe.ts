@@ -31,12 +31,17 @@ export interface RecipeTime {
   minutes: number;
 }
 
-// What a scraper collects from a page.
+export interface Category {
+  id: number; // a MacGourmet category id
+  name: string;
+}
+
+// What a scraper collects from a page. A page can lack the markup for a field.
 export interface Recipe {
-  title: string;
+  title?: string;
   ingredients: IngredientNode;
   parsedUrl: UrlObject;
-  categories?: { id: number; name: string }[];
+  categories?: Category[];
   course?: { id: number | string; name: string };
   procedures?: Procedure[];
   image?: RecipeImage;

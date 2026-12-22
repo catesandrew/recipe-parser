@@ -9,26 +9,17 @@ import CooksIllustratedParser from './cooks-illustrated-parser';
 import FoodNetworkParser from './food-network-parser';
 import log from './log';
 import MacGourmetExport from './mac-gourmet-export';
-import type { Recipe } from './model/recipe';
 import type BaseRecipeParser from './parsing/base-recipe-parser';
 import cooksIllustratedScraper from './scrub-cooks-illustrated';
 import foodNetworkScraper from './scrub-food-network';
 import seriousEatsScraper from './scrub-serious-eats';
 import SeriousEatsParser from './serious-eats-parser';
+import type { Scraper } from './sites/scraper';
 import util from './util';
 
 interface RecipeParserOptions {
   debug?: boolean;
   verbose?: boolean;
-}
-
-// The scrapers are still JavaScript. This is the type of what they export.
-interface Scraper {
-  scrape(
-    callback: (err: Error | null, items: Recipe[]) => void,
-    parser: BaseRecipeParser,
-    url: string,
-  ): void;
 }
 
 // Each getter returns undefined for a name it does not know.

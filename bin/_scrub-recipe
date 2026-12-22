@@ -156,9 +156,7 @@ var interactiveIngredientCheck = function(obj, callback) {
 };
 
 var scrapeIt = function(url, callback) {
-  scraper.scrape(function(err, items) {
-    if (err) { log.error(err); }
-
+  scraper.scrape(url, parser).then(function(items) {
     if (program.save) {
       util.saveIngredients(items, parser.get('dataFile'));
     }
@@ -181,7 +179,10 @@ var scrapeIt = function(url, callback) {
       });
     });
 
-  }, parser, url);
+  }).catch(function(err) {
+    log.error(err);
+    process.exit(1);
+  });
 };
 
 if (program.loop) {

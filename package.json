@@ -32,9 +32,10 @@
   "dependencies": {
     "async": "~0.2.9",
     "change-case": "~1.0.4",
-    "cheerio": "~0.13.1",
+    "cheerio": "^1.2.0",
     "colors": "~0.6.2",
     "commander": "~2.1.0",
+    "entities": "^7.0.1",
     "natural": "~0.1.25",
     "plist": "git://github.com/catesandrew/node-plist.git",
     "pluralize": "0.0.6",

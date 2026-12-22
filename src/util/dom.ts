@@ -5,19 +5,21 @@ export interface DomNode {
   type?: string;
   name?: string;
   data?: string;
-  children: DomNode[];
+  children?: DomNode[]; // text and comments have none
 }
 
 // A cheerio selection. Only its first element is read.
 export interface DomSelection {
-  0: DomNode;
+  [index: number]: DomNode;
   children: (...args: never[]) => unknown;
 }
 
 function childrenOf(elem: DomNode | DomSelection): DomNode[] {
-  return typeof elem.children === 'function'
-    ? (elem as DomSelection)[0].children
-    : elem.children;
+  const node =
+    typeof elem.children === 'function'
+      ? (elem as DomSelection)[0]
+      : (elem as DomNode);
+  return node.children || [];
 }
 
 // returns text immediately inside the selected element
@@ -60,8 +62,7 @@ export function text(elem: DomNode | DomSelection): string {
 export function striptags(elem: DomNode | DomSelection): string {
   let result = '';
 
-  // Nested nodes such as comments can lack `children`.
-  for (const child of childrenOf(elem) || []) {
+  for (const child of childrenOf(elem)) {
     if (child.type === 'text') {
       result += child.data;
     } else if (child.type === 'tag') {
@@ -82,7 +83,7 @@ export function striptags(elem: DomNode | DomSelection): string {
 export function fulltext(elem: DomNode | DomSelection): string {
   let result = '';
 
-  for (const child of childrenOf(elem) || []) {
+  for (const child of childrenOf(elem)) {
     if (child.type === 'text') {
       result += child.data;
     } else if (child.name === 'br') {
