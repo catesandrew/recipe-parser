@@ -28,6 +28,9 @@ this project follows [Semantic Versioning](https://semver.org/).
   `--force`. It exits with 1 when it cannot write the file.
 - The scrapers and the image download only fetch `http` and `https` URLs. They give up
   after 30 seconds, and after 10 MiB for a page or 20 MiB for an image.
+- The `se`, `fn` and `ci` scrapers do not read the markup of a page with more than 512
+  levels of nested elements, because the time grows with the square of the nesting. They
+  still read its JSON-LD, except `ci`, which reads none.
 - The library no longer writes to stdout. The command line still does.
 - A serializer in this package replaces the `plist` git dependency, so an install no
   longer needs GitHub.

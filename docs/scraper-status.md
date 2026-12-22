@@ -77,6 +77,14 @@ duration with one of them is left out, unless it is zero.
 `HowToSection`, instructions and images that are plain strings, and a yield that is a
 number or an array.
 
+## The limit on nesting
+
+`loadPage` in `src/sites/page.ts` gives the `se`, `fn` and `ci` extractors an empty
+document for a page with more than 512 levels of nested elements (`MAX_NESTING` in
+`src/sites/limits.ts`). Without the limit, 40,000 nested elements took from 3 seconds to
+more than a minute. The JSON-LD is read before that, from the text of the page, so `se`
+and `fn` still find a recipe there. The two saved pages have 17 and 27 levels.
+
 ## What the tests show
 
 The tests in `test/scrapers.js` never contact a site. They run on two kinds of page in
