@@ -68,7 +68,7 @@ this project follows [Semantic Versioning](https://semver.org/).
   ingredients are there, and returns what is missing. It ignores pantry staples and
   optional ingredients, compares amounts up to rounding errors, and knows about 45
   synonyms. An ingredient is
-  optional if all of its remark or heading says so, not in `plus more for garnish`.
+  optional if all of its remark or heading says so, not in `plus more for garnish`. Each option can be `undefined`.
 - The `timeoutMs` and `maxBytes` options of `scrape`.
 - The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.
