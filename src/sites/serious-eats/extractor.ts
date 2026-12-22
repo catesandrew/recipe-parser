@@ -6,7 +6,12 @@ import { linefeed } from '../../util/text';
 import { extractJsonLd } from '../jsonld/extractor';
 import { toSitePage } from '../jsonld/site-page';
 import type { Duration } from '../jsonld/values';
-import { MAX_STEPS } from '../limits';
+import {
+  MAX_HEADING_LENGTH,
+  MAX_STEP_LENGTH,
+  MAX_STEPS,
+  MAX_STEPS_LENGTH,
+} from '../limits';
 import {
   choosePage,
   type ExtractedImage,
@@ -15,8 +20,11 @@ import {
   ownText,
   type PageQuery,
   prettify,
+  readSource,
   readSummaries,
   removeEndingColon,
+  shortenTo,
+  toLines,
 } from '../page';
 
 export interface SeriousEatsPage {
@@ -55,38 +63,49 @@ function extractIngredients($: PageQuery): IngredientLine[] {
       $(span).children('strong').length
         ? $('strong', span)
             .toArray()
-            .map((strong) => ({ heading: trim(text(strong)) }))
-        : [{ text: decodeFractions(trim(fulltext(span))) }],
+            .map((strong) => ({
+              heading: shortenTo(MAX_HEADING_LENGTH, trim(text(strong))),
+            }))
+        : toLines(decodeFractions(trim(fulltext(span)))),
     );
 }
 
 function extractProcedures($: PageQuery): SeriousEatsPage['procedures'] {
   const procedures: SeriousEatsPage['procedures'] = [];
   let left = MAX_STEPS;
+  let charsLeft = MAX_STEPS_LENGTH;
 
   for (const item of $('.hrecipe .procedure ol.instructions li').toArray()) {
-    const src = $('.recipe-image-large > img', item).last().attr('src');
+    const src = readSource($('.recipe-image-large > img', item).last());
     // Both carry over when an item has more than one `.procedure-text`.
     let header: string | undefined;
     let steps = '';
 
     for (const procedure of $('.procedure-text', item).toArray()) {
-      if (left-- <= 0) return procedures;
-      header = ownText($('strong', procedure).last()) ?? header;
+      if (left-- <= 0 || charsLeft <= 0) return procedures;
+      const strong = ownText($('strong', procedure).last());
+      const label =
+        strong === undefined ? header : shortenTo(MAX_HEADING_LENGTH, strong);
 
       for (const paragraph of $('p', procedure).toArray()) {
         if (left-- <= 0) break;
         let step = trim(prettify(fulltext(paragraph)));
-        if (step && header) {
-          step = trim(step.replace(header, '')).replace(/^:\s*(.*)$/, '$1');
+        if (step && label) {
+          step = trim(step.replace(label, '')).replace(
+            /^:\s*(?!\s)(.*)$/, // without the lookahead, the time is quadratic
+            '$1',
+          );
         }
-        steps += step;
+        // What is longer is cut anyway, and copying it each time is slow.
+        if (steps.length <= MAX_STEP_LENGTH) steps += step;
       }
 
-      if (header) {
-        header = removeEndingColon(changeCase.titleCase(header));
+      if (strong !== undefined) {
+        header = label && removeEndingColon(changeCase.titleCase(label));
       }
-      procedures.push({ header, text: steps, image: { src } });
+      const max = Math.min(MAX_STEP_LENGTH, charsLeft);
+      procedures.push({ header, text: shortenTo(max, steps), image: { src } });
+      charsLeft -= Math.min(max, steps.length);
     }
   }
   return procedures;

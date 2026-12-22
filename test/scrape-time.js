@@ -8,7 +8,8 @@ const require = createRequire(import.meta.url);
 var MAX_SUMMARIES = require('../dist/sites/limits').MAX_SUMMARIES,
     MAX_TEXT_LENGTH = require('../dist/sites/jsonld/limits').MAX_TEXT_LENGTH,
     helper = path.join(import.meta.dirname, 'helpers', 'scrape-page.js'),
-    pages = require(helper).pages;
+    pages = require(helper).pages,
+    repeated = require(helper).repeated;
 
 // The whole scrape, with the report, of pages that took from seconds to minutes. A scrape
 // that is still that slow is killed, and the test fails with the signal.
@@ -50,25 +51,27 @@ var summaries = {
   'a long value before a quote': none,
 };
 
-// Only `ci` reads a style.
+// Only `ci` reads a style. These pages have no summary.
 var styled = { se: [], fn: undefined, ci: [], generic: undefined };
 
 describe('the time of a scrape', { timeout: 90000 }, function() {
   pages.forEach(function(page) {
     it('should be short: ' + page, async function() {
-      var results = await run([page]),
+      var output = await run([page]),
+          results = output.result,
           isStyle = page.startsWith('an image style'),
-          expected = isStyle ? styled : summaries[page] || nested;
+          expected = isStyle || repeated.includes(page) ? styled : summaries[page] || nested;
 
       Object.keys(results).forEach(function(id) {
         expect(results[id].summaries, id).toStrictEqual(expected[id]);
         expect(results[id].ms, id).toBeLessThan(results[id].slowness * (isStyle ? 1000 : 3000));
       });
+      expect(output.rss, 'KiB of memory').toBeLessThan(1024 * 1024);
     });
   });
 
   it('should keep all of the steps', async function() {
-    var results = await run(['48 steps of 20,000 characters']);
+    var results = (await run(['48 steps of 20,000 characters'])).result;
 
     ['se', 'fn', 'generic'].forEach(function(id) {
       expect(results[id].title, id).toBe('Test');
@@ -83,9 +86,9 @@ describe('the time of a scrape', { timeout: 90000 }, function() {
       return run(['an image style of ' + name]);
     }));
 
-    results.forEach(function(result) {
-      expect(result.ci.found).toBe(true);
-      expect(result.ci.image).toStrictEqual({});
+    results.forEach(function(output) {
+      expect(output.result.ci.found).toBe(true);
+      expect(output.result.ci.image).toStrictEqual({});
     });
   });
 
@@ -94,7 +97,7 @@ describe('the time of a scrape', { timeout: 90000 }, function() {
   ['one paragraph of 200 KB', 'nested, a comment of 1 MB',
     '48 steps of 20,000 characters'].forEach(function(page) {
     it('should not be quadratic: ' + page, async function() {
-      var results = await run([page, 'scaling']);
+      var results = (await run([page, 'scaling'])).result;
 
       Object.keys(results).forEach(function(id) {
         expect(results[id].ms, id).toBeLessThan(8 * Math.max(results[id].quarter, 25));

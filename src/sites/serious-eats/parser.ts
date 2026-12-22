@@ -6,6 +6,7 @@ import type {
   StrippedParentheses,
 } from '../../model/pieces';
 import BaseRecipeParser from '../../parsing/base-recipe-parser';
+import { readParentheses, replaceParentheses } from '../../parsing/parentheses';
 import { altMeasurementTerms } from '../../parsing/units';
 import { compact, trim } from '../../util/collections';
 import { regexIndexOf } from '../../util/text';
@@ -25,7 +26,6 @@ const beginsWithXChickenY =
   /^((?:skinless|skin-on)\s+chicken\s+(?:breasts?|thighs?)(?:\s+or\s+legs)?)(.*)$/;
 const cloveGarlicRe = /^((cloves?)\s+garlic)(.*)$/;
 const blackWhitePepperRe = /^(?:(black|white)\s+pepper)$/;
-const parenthesesRe = /\(([^)]*)\)/;
 const groundRe = /^ground$/i;
 const fruitRe = /(lemon|orange|lime|sweet potato)/i;
 const stockBrothRe =
@@ -221,21 +221,20 @@ class SeriousEatsParser extends BaseRecipeParser {
       // remove the parentheses from the description
       return {
         parentheses,
-        description: description.replace(parenthesesRe, ''),
+        description: replaceParentheses(description, ''),
       };
     }
 
     // BEGIN HACK
     // 3/4 pound Hatch (Anaheim) chiles (see note above)
-    const [before, after] = description
-      .replace(parenthesesRe, '-placeholder-')
+    const [before, after] = replaceParentheses(description, '-placeholder-')
       .split('-placeholder-')
       .map((part) => part.trim());
-    const note = after.match(parenthesesRe)?.[1];
+    const note = readParentheses(after);
 
     return {
       parentheses: note === 'see note above' ? undefined : parentheses,
-      description: [before, '(Anaheim)', after.replace(parenthesesRe, '')].join(
+      description: [before, '(Anaheim)', replaceParentheses(after, '')].join(
         ' ',
       ),
     };

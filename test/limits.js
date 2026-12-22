@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 
 var limits = require('../dist/sites/limits'),
+    cpu = require('./helpers/cpu-budget'),
+    timed = cpu.timed,
+    budget = cpu.budget,
     loadPage = require('../dist/sites/page').loadPage,
     gaps = require('./helpers/scrape-page').gaps,
     MAX_NODE_LENGTH = limits.MAX_NODE_LENGTH,
@@ -130,6 +133,160 @@ Object.keys(sites).forEach(function(name) {
 
       expect(summaries(('<p>' + part + '</p>').repeat(4)))
         .toStrictEqual([part, part, part.slice(0, MAX_SUMMARY_LENGTH * 0.2)]);
+    });
+  });
+});
+
+// The texts that a recipe can repeat, or that take long to parse.
+describe('the limits of the lists', function() {
+  var MAX_LINE = limits.MAX_LINE_LENGTH,
+      MAX_HEADING = limits.MAX_HEADING_LENGTH,
+      MAX_STEP = limits.MAX_STEP_LENGTH,
+      MAX_NOTES = limits.MAX_NOTES,
+      MAX_SOURCE = limits.MAX_SOURCE_LENGTH,
+      heading = 'X' + 'x'.repeat(MAX_HEADING - 1),
+      step = 'x'.repeat(MAX_STEP),
+      se = extractor('serious-eats'),
+      fn = extractor('food-network'),
+      ci = extractor('cooks-illustrated');
+
+  // An ingredient line and a heading in the markup of each site.
+  var lines = {
+    'serious-eats': ['<div class="hrecipe"><div class="content-unit"><div class="ingredients"><ul>',
+      '<li><span>', '</span></li>', '<li><span><strong>', '</strong></span></li>'],
+    'food-network': ['<div class="ingredients"><ul>',
+      '<li itemprop="ingredients">', '</li>', '<li>', '</li>'],
+    'cooks-illustrated': ['<div class="ingredients"><ul>',
+      '<li itemprop="ingredients">', '</li>', '<li><h5>', '</h5></li>'],
+  };
+
+  Object.keys(lines).forEach(function(name) {
+    var part = lines[name],
+        most = '1 ' + 'x'.repeat(MAX_LINE - 2),
+        ingredients = function(html) { return extractor(name)(part[0] + html).ingredients; };
+
+    it('should leave out a longer ingredient line, and keep the others: ' + name, function() {
+      expect(ingredients([most, most + 'x', '1 egg'].map(function(line) {
+        return part[1] + line + part[2];
+      }).join(''))).toStrictEqual([{ text: most }, { text: '1 egg' }]);
+    });
+
+    it('should cut a longer heading: ' + name, function() {
+      expect(ingredients([heading, heading + 'x'].map(function(text) {
+        return part[3] + text + part[4];
+      }).join(''))).toStrictEqual([{ heading: heading }, { heading: heading + '…' }]);
+    });
+  });
+
+  var seSteps = function(items) {
+    return se('<div class="hrecipe"><div class="procedure"><ol class="instructions">' + items).procedures;
+  };
+  var direction = function(html) { return '<div class="procedure-text">' + html + '</div>'; };
+
+  it('should cut a longer direction, header and picture address: serious-eats', function() {
+    var image = function(length) {
+      return '<div class="recipe-image-large"><img src="' + 'x'.repeat(length) + '"></div>';
+    };
+
+    expect(seSteps(
+      '<li>' + image(MAX_SOURCE) + direction('<strong>' + heading + '</strong><p>' + step + '</p>') + '</li>' +
+      '<li>' + image(MAX_SOURCE + 1) + direction('<strong>' + heading + 'x</strong><p>' + step + 'x</p>') + '</li>'
+    )).toStrictEqual([
+      { header: heading, text: 'x'.repeat(MAX_STEP), image: { src: 'x'.repeat(MAX_SOURCE) } },
+      { header: heading + '…', text: 'x'.repeat(MAX_STEP) + '…', image: { src: undefined } },
+    ]);
+  });
+
+  it('should repeat the header and the text of an item: serious-eats', function() {
+    expect(seSteps('<li>' + direction('<strong>for the SAUCE:</strong><p>for the SAUCE: \n Mix.</p>') +
+      direction('<p>For The Sauce:  Stir.</p>') + '</li>')).toStrictEqual([
+      { header: 'For The Sauce', text: 'Mix.', image: { src: undefined } },
+      { header: 'For The Sauce', text: 'Mix.Stir.', image: { src: undefined } },
+    ]);
+  });
+
+  it('should limit all the directions together: serious-eats', function() {
+    var count = limits.MAX_STEPS_LENGTH / MAX_STEP,
+        found = seSteps('<li>' + direction('<p>' + step + '</p>') + direction('').repeat(count) + '</li>');
+    expect(found).toHaveLength(count);
+    expect(found.at(-1).text).toBe(step);
+  });
+
+  it('should cut a longer direction, header and note: cooks-illustrated', function() {
+    var page = ci('<div class="instructions"><ol><li itemprop="recipeInstructions">' +
+      '<div>1. ' + step + '</div><div>1. ' + step + 'x</div><div><b>' + heading + 'x</b>y</div></li></ol></div>' +
+      '<div class="serves"><p>' + step + 'x</p></div>');
+
+    expect(page.procedures).toStrictEqual([
+      { header: undefined, text: step },
+      { header: undefined, text: step + '…' },
+      { header: heading + '…', text: heading + 'xy' },
+    ]);
+    expect(page.notes).toStrictEqual([step + '…']);
+  });
+
+  it('should cut what the notes repeat: cooks-illustrated', function() {
+    var long = heading + 'x',
+        item = '<div class="page-item"></div>',
+        cut = heading + '…',
+        src = 'x'.repeat(MAX_SOURCE);
+
+    expect(ci('<div class="asides"><div class="aside"><h4>' + long + '</h4><h3>' + long + '</h3>' +
+      '<p>' + long + '</p>' + item +
+      '<div class="page-item"><figure><img src="' + src + '"><figcaption>1. ' + long + '</figcaption></figure></div>' +
+      '<div class="page-item"><figure><img src="' + src + 'x"></figure></div>').asideNotes).toStrictEqual([{
+      h4: cut,
+      h3: cut,
+      intros: [long],
+      notes: [
+        { text: cut, image: { src: undefined } },
+        { text: cut, image: { src: src } },
+        { text: cut, image: { src: undefined } },
+      ],
+    }]);
+  });
+
+  it('should keep the spaces and lines after a number: cooks-illustrated', function() {
+    expect(ci('<div class="instructions"><ol><li itemprop="recipeInstructions">' +
+      '<div>1.&#32;&#32; Mix.</div><div>2.<br> Mix.</div><div>3. Mix.<br>Stir.</div>').procedures.map(function(found) {
+      return found.text;
+    })).toStrictEqual(['Mix.', 'Mix.', '3. Mix.\nStir.']);
+  });
+
+  it('should limit the notes of a recipe: cooks-illustrated', async function() {
+    var recipeParser = require('../dist/index.js'),
+        scrape = async function(html) {
+          var recipes = await recipeParser.getScraper('ci').scrape('https://example.com/a',
+            recipeParser.getParser('ci'), { fetch: async function() { return new Response(html); } });
+          return recipes[0].notes;
+        },
+        notes = await scrape('<div class="serves">' + '<p>a</p>'.repeat(MAX_NOTES - 1) + '</div>' +
+          '<div class="asides">' + '<div class="aside"><p>b</p></div>'.repeat(5));
+
+    expect(notes).toHaveLength(MAX_NOTES);
+    expect(notes.at(-2).text).toBe('a');
+    expect(notes.at(-1).text).toContain('<p>b</p>');
+    expect(await scrape('<div class="serves">' + '<p>a</p>'.repeat(MAX_NOTES + 1))).toHaveLength(MAX_NOTES);
+  });
+
+  it('should limit the attributes of a page: ' + limits.MAX_ATTRIBUTES, function() {
+    var title = '<div class="section title"><div class="title"><h1 itemprop="name">Test</h1></div></div>', // has 3
+        tags = function(count) { return '<i ' + 'a '.repeat(count) + '></i>'; };
+
+    expect(fn(title + tags(limits.MAX_ATTRIBUTES - 4) + tags(1)).title).toBe('Test');
+    expect(fn(title + tags(limits.MAX_ATTRIBUTES - 4) + tags(2)).title).toBeUndefined();
+  });
+});
+
+describe('a line with parentheses that do not end', function() {
+  ['se', 'fn', 'ci'].forEach(function(site) {
+    it('should be parsed in a short time: ' + site, function() {
+      var parser = require('../dist/index.js').getParser(site);
+
+      ['('.repeat(20000), '() '.repeat(20000), '1 cup a, ' + '('.repeat(20000)].forEach(function(line) {
+        var parse = timed(function() { return parser.parseIngredient(line); });
+        expect(parse.ms, line.slice(0, 12)).toBeLessThan(budget(1000));
+      });
     });
   });
 });

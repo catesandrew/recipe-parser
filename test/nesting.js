@@ -10,6 +10,7 @@ var cpu = require('./helpers/cpu-budget'),
     MAX_NESTING = limits.MAX_NESTING,
     MAX_ELEMENTS = limits.MAX_ELEMENTS,
     MAX_STEPS = limits.MAX_STEPS,
+    MAX_NOTES = limits.MAX_NOTES,
     MAX_NODES = require('../dist/sites/jsonld/limits').MAX_NODES;
 
 // The time to parse a page and to select from it grows with the square of its nesting.
@@ -272,7 +273,7 @@ describe('pages with many elements', { timeout: 120000 }, function() {
       var asides = read('cooks-illustrated', '<div class="asides"><div class="aside">'.repeat(120) +
         '<div class="page-item">'.repeat(240) + '<figure><figcaption>' + hidden).asideNotes;
       expect(asides).toHaveLength(120);
-      expect(asides.flatMap(function(aside) { return aside.notes; })).toHaveLength(MAX_STEPS);
+      expect(asides.flatMap(function(aside) { return aside.notes; })).toHaveLength(MAX_NOTES);
     });
 
     it('should be read in a short time, for ingredients: generic', function() {

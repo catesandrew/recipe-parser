@@ -53,6 +53,43 @@ const gaps = {
     "<a x='" + LONG + "'\"" + hidden(600) + '">',
 };
 
+// Where the 2014 markup of each site has an ingredient line.
+const line = {
+  se: '<div class="hrecipe"><div class="content-unit"><div class="ingredients"><ul><li><span>',
+  fn: '<div class="ingredients"><ul><li itemprop="ingredients">',
+  ci: '<div class="ingredients"><ul><li itemprop="ingredients">',
+  generic: '<p>',
+};
+const seSteps =
+  '<div class="hrecipe"><div class="procedure"><ol class="instructions"><li>';
+const ciSteps =
+  '<div class="instructions"><ol><li itemprop="recipeInstructions"><div>';
+const asides = '<div class="asides"><div class="aside">';
+
+// These took from 4 seconds to minutes, or more than 1 GB of memory. The scrapers find no
+// summary in them.
+const repeated = {
+  'an ingredient line of 1 MB of (': (id) => line[id] + '('.repeat(1_000_000),
+  'an ingredient line of 100,000 ()': (id) => line[id] + '() '.repeat(100_000),
+  'a caption of 3.6 MB in 1000 notes': () =>
+    asides + '<p>' + ('ab '.repeat(300_000) + '<i></i>').repeat(4) + '</p>' +
+    '<div class="page-item"></div>'.repeat(990),
+  'a heading of 1 MB in 1000 notes': () =>
+    asides + '<h4>' + 'ab '.repeat(340_000) + '</h4></div>' +
+    '<div class="aside"><div class="page-item"></div></div>'.repeat(990),
+  'a header of 1 MB in 900 directions': () =>
+    seSteps + '<div class="procedure-text"><strong>' + 'aB1 '.repeat(250_000) +
+    '</strong><p>x</p></div>' + '<div class="procedure-text"></div>'.repeat(900),
+  '100,000 spaces after a colon': () =>
+    seSteps + '<div class="procedure-text"><strong>H</strong><p>H:' +
+    '&#32;'.repeat(100_000) + 'a<br>b',
+  '100,000 spaces after a number': () =>
+    ciSteps + '1.' + '&#32;'.repeat(100_000) + 'a<br>b',
+  'a tag with 1.9 million attributes': (id) =>
+    line[id].slice(0, -1) + ' ' +
+    Array.from({ length: 1_900_000 }, (_, i) => i.toString(36)).join(' ') + '>',
+};
+
 // Each page has a size, which `scaling` divides by 4.
 const pages = {
   'one paragraph of 100 KB': [100_000, (n, id) => paragraph[id] + 'word '.repeat(n / 5)],
@@ -91,6 +128,10 @@ for (const [name, value] of Object.entries(backgrounds)) {
 }
 for (const [name, gap] of Object.entries(gaps)) {
   pages[name] = [1, (n, id) => paragraph[id] + 'Test</p>' + gap];
+}
+
+for (const [name, create] of Object.entries(repeated)) {
+  pages[name] = [1, (n, id) => create(id)];
 }
 
 async function scrape(id, html) {
@@ -136,9 +177,15 @@ async function main([page, scaling]) {
       ingredients: recipe?.ingredients.length,
     };
   }
-  process.stdout.write(JSON.stringify(result));
+  // The most memory that the process used, in KiB.
+  const rss = process.resourceUsage().maxRSS;
+  process.stdout.write(JSON.stringify({ result, rss }));
 }
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { pages: Object.keys(pages), gaps };
+module.exports = {
+  pages: Object.keys(pages),
+  repeated: Object.keys(repeated),
+  gaps,
+};

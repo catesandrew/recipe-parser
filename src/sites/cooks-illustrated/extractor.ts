@@ -6,7 +6,9 @@ import { splitCSS } from '../../util/text';
 import {
   MAX_BACKGROUND_DEPTH,
   MAX_BACKGROUND_LENGTH,
-  MAX_STEPS,
+  MAX_HEADING_LENGTH,
+  MAX_NOTES,
+  MAX_STEP_LENGTH,
 } from '../limits';
 import {
   type ExtractedImage,
@@ -15,8 +17,11 @@ import {
   ownText,
   type PageQuery,
   prettify,
+  readSource,
   readSummaries,
   removeEndingColon,
+  shortenTo,
+  toLines,
 } from '../page';
 
 export interface AsideNote {
@@ -40,6 +45,12 @@ export interface CooksIllustratedPage {
   asideNotes: AsideNote[];
 }
 
+// The own text of the last of these headings.
+function readHeading(headings: ReturnType<PageQuery>): string | undefined {
+  const heading = ownText(headings.last());
+  return heading && shortenTo(MAX_HEADING_LENGTH, heading);
+}
+
 function extractImage($: PageQuery): ExtractedImage {
   const image = $('.recipe-image .image').first();
   if (!image.length) return {};
@@ -57,31 +68,36 @@ function extractIngredients($: PageQuery): IngredientLine[] {
     .toArray()
     .flatMap((item): IngredientLine[] =>
       $(item).attr('itemprop') === 'ingredients'
-        ? [{ text: trim(fulltext(item)) }]
+        ? toLines(trim(fulltext(item)))
         : $('h5', item)
             .toArray()
-            .map((heading) => ({ heading: trim(text(heading)) })),
+            .map((heading) => ({
+              heading: shortenTo(MAX_HEADING_LENGTH, trim(text(heading))),
+            })),
     );
 }
 
 // '1. Heat oven' --> 'Heat oven'
+// Without the lookahead, the time grows with the square of the spaces.
 function removeLeadingNumber(str: string): string {
-  return str.match(/^\d+\.\s+(.*)$/)?.[1] ?? str;
+  return str.match(/^\d+\.\s+(?!\s)(.*)$/)?.[1] ?? str;
 }
 
 function extractProcedures($: PageQuery): CooksIllustratedPage['procedures'] {
   return $('.instructions ol li[itemprop="recipeInstructions"] div')
     .toArray()
     .map((procedure) => {
-      const header = ownText($('b', procedure).last());
+      const header = readHeading($('b', procedure));
       const step = removeLeadingNumber(prettify(trim(fulltext(procedure))));
-      if (!header) return { header, text: step };
+      if (!header) {
+        return { header, text: shortenTo(MAX_STEP_LENGTH, step) };
+      }
 
       return {
         header: header.endsWith(':')
           ? changeCase.titleCase(removeEndingColon(header))
           : header,
-        text: trim(step.replace(header, '')),
+        text: shortenTo(MAX_STEP_LENGTH, trim(step.replace(header, ''))),
       };
     });
 }
@@ -92,28 +108,32 @@ function extractAsideNotes($: PageQuery): AsideNote[] {
   let h3: string | undefined;
   let caption: string | undefined;
   let src: string | undefined;
-  let left = MAX_STEPS;
+  let left = MAX_NOTES;
 
   return $('.asides > .aside')
     .toArray()
     .map((aside) => {
-      h4 = ownText($('h4', aside).last()) ?? h4;
-      h3 = ownText($('h3', aside).last()) ?? h3;
+      h4 = readHeading($('h4', aside)) ?? h4;
+      h3 = readHeading($('h3', aside)) ?? h3;
       const note: AsideNote = { h4, h3, intros: [], notes: [] };
 
       for (const intro of $(aside).children('p').toArray()) {
-        caption = prettify(trim(text(intro)));
-        if (caption) note.intros.push(caption);
+        const paragraph = prettify(trim(text(intro)));
+        caption = shortenTo(MAX_HEADING_LENGTH, paragraph);
+        if (paragraph) note.intros.push(shortenTo(MAX_STEP_LENGTH, paragraph));
       }
 
       for (const item of $('.page-item', aside).toArray()) {
         if (left-- <= 0) break;
         const image = $('figure > img', item).last();
-        if (image.length) src = image.attr('src');
+        if (image.length) src = readSource(image);
 
         const figcaption = $('figure > figcaption', item).last();
         if (figcaption.length) {
-          caption = removeLeadingNumber(prettify(trim(fulltext(figcaption))));
+          caption = shortenTo(
+            MAX_HEADING_LENGTH,
+            removeLeadingNumber(prettify(trim(fulltext(figcaption)))),
+          );
         }
         note.notes.push({ text: caption, image: { src } });
       }
@@ -140,7 +160,10 @@ export function extract(html: string): CooksIllustratedPage {
     procedures: extractProcedures($),
     notes: $('.serves > p')
       .toArray()
-      .map((note) => prettify(trim(fulltext(note)))),
+      .slice(0, MAX_NOTES)
+      .map((note) =>
+        shortenTo(MAX_STEP_LENGTH, prettify(trim(fulltext(note)))),
+      ),
     totalTime: totalTime.length ? trim(totalTime.attr('content')) : undefined,
     courses: $(`${attributes}[itemprop="recipeCategory"]`)
       .toArray()

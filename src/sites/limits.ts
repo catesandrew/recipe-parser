@@ -16,6 +16,12 @@ export const MAX_NESTING = 512;
 export const MAX_ELEMENTS = 10_000;
 
 /**
+ * Attributes on all the elements of a page together. The two real pages have 4603 and
+ * 2870.
+ */
+export const MAX_ATTRIBUTES = 250_000;
+
+/**
  * Characters of text on a page, each one times the square of its level of nesting. Text is
  * read again for each element around it that is selected, and decoded at each level. The
  * scripts and styles do not count. The two real pages have 1.5 and 13.7 million.
@@ -23,10 +29,37 @@ export const MAX_ELEMENTS = 10_000;
 export const MAX_NESTED_TEXT = 60_000_000;
 
 /**
- * Directions and their paragraphs that `se` reads, and notes that `ci` reads. The rest is
- * left out. When these are nested in each other, the same text is read for each one.
+ * Directions and their paragraphs that `se` reads. The rest is left out. When these are
+ * nested in each other, the same text is read for each one.
  */
 export const MAX_STEPS = 1000;
+
+/** Notes that `ci` reads. The rest is left out. Headings and captions repeat in them. */
+export const MAX_NOTES = 100;
+
+/**
+ * Characters in one ingredient line. A longer one is left out, because the amounts in a part
+ * of it can be wrong. The time to parse a line can grow with the square of its length.
+ */
+export const MAX_LINE_LENGTH = 500;
+
+/** Characters in one heading or caption. A longer one is cut, and ends with `…`. */
+export const MAX_HEADING_LENGTH = 1000;
+
+/** Characters in one direction or note. A longer one is cut, and ends with `…`. */
+export const MAX_STEP_LENGTH = 20_000;
+
+/**
+ * Characters in all the directions together that `se` reads. The last one is cut, and the
+ * rest is left out. An item with more than one direction repeats the text of the first.
+ */
+export const MAX_STEPS_LENGTH = 1_000_000;
+
+/**
+ * Characters in the address of a picture of a direction or note, which can repeat. A longer
+ * one is left out.
+ */
+export const MAX_SOURCE_LENGTH = 4096;
 
 /**
  * Characters in one text, comment or attribute. A longer one is left out, and the rest of
