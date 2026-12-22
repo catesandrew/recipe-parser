@@ -1,0 +1,102 @@
+{
+  "title": "Crème Brûlée Tart & Berries",
+  "datePublished": "March 1, 2013",
+  "servings": "Serves 6 to 8 (makes 1½ quarts)",
+  "image": {
+    "src": "http://example.com/tart.jpg?w=1&h=2"
+  },
+  "summaries": [
+    "We baked it at 325°For ½ hour — gently.",
+    "Line one\nline two."
+  ],
+  "ingredients": [
+    {
+      "heading": "Tart Shell"
+    },
+    {
+      "text": "1 1/4 cups all-purpose flour"
+    },
+    {
+      "text": "8 tablespoons unsalted butter, cut into 1/2-inch pieces and chilled"
+    },
+    {
+      "heading": "Filling & Topping"
+    },
+    {
+      "text": "2 cups heavy cream"
+    },
+    {
+      "text": "1/2 cup light brown sugar or granulated sugar"
+    },
+    {
+      "text": "6 ounces bittersweet chocolate, chopped fine"
+    },
+    {
+      "text": "1 teaspoon vanilla extract"
+    },
+    {
+      "text": "Table salt and ground black pepper"
+    }
+  ],
+  "procedures": [
+    {
+      "header": "For The Tart Shell",
+      "text": "Heat oven to 375°F. Mix ½ of the butter."
+    },
+    {
+      "text": "Chill the dough & roll it out."
+    },
+    {
+      "header": "To Serve",
+      "text": "Torch the top."
+    }
+  ],
+  "notes": [
+    "Chill for 2½ hours before serving at 40°F.",
+    "Use heavy cream."
+  ],
+  "totalTime": "PT1H20M",
+  "courses": [
+    "Desserts or Baked Goods",
+    "Side Dishes",
+    "Unknown & Other"
+  ],
+  "asideNotes": [
+    {
+      "h4": "Technique",
+      "h3": "Rolling the Dough",
+      "intros": [
+        "Work fast — keep it under 70°F."
+      ],
+      "notes": [
+        {
+          "text": "Roll to ¼ inch.",
+          "image": {
+            "src": "http://example.com/aside-1.jpg"
+          }
+        },
+        {
+          "text": "Trim the edges.",
+          "image": {
+            "src": "http://example.com/aside-2.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "h4": "Technique",
+      "h3": "Which Torch?",
+      "intros": [
+        "Any small torch."
+      ],
+      "notes": [
+        {
+          "text": "Any small torch.",
+          "image": {
+            "src": "http://example.com/aside-2.jpg"
+          }
+        }
+      ]
+    }
+  ]
+}
