@@ -210,6 +210,8 @@ wedges`, is in `notes`.
   in Produce, and are not merged with `1 teaspoon pepper`. `red pepper` in spoons is the
   ground spice.
 - `to taste`, `as needed` and `for serving` after a name are notes: `salt to taste` is `salt`.
+- `salt` and `kosher salt` are one item, because the parsers write `kosher salt` for `salt`.
+  `sea salt` and `table salt` are items of their own.
 
 ## Other exports
 

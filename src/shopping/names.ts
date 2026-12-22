@@ -402,6 +402,9 @@ export function findProduct(line: Described): string {
       return line.quantity && !isVegetable(line)
         ? 'ground red pepper'
         : line.name;
+    // The parsers write this for `salt`, so nobody knows which one the recipe has.
+    case 'kosher salt':
+      return 'salt';
     default:
       return line.name;
   }
