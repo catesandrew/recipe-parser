@@ -92,5 +92,8 @@ exports.names = [
   'olive oil', 'soy sauce', 'peanut butter', 'red wine vinegar', 'Dijon mustard',
   'kosher salt', 'freshly ground black pepper', 'garlic powder', 'dried thyme', 'bay leaves', 'red pepper flakes',
   'whole cloves', 'dry white wine', 'orange juice', 'water',
-  'escarole', 'arrowroot', 'watercress', 'wheat berries', 'bay seasoning', 'parchment paper', 'xyzzy'
+  'escarole', 'arrowroot', 'watercress', 'wheat berries', 'bay seasoning', 'parchment paper', 'xyzzy',
+  'hot dogs', 'hot dog buns', 'water chestnuts', 'cream of mushroom soup', 'mushrooms', 'tuna steaks', 'tuna in oil',
+  'potato chips', 'pumpkin pie spice', 'lemon extract', 'apple butter', 'canned tomatoes', 'crushed pineapple',
+  'diced green chiles', 'chipotle chiles in adobo sauce', 'tomatoes with green chiles', 'cream of tartar'
 ];

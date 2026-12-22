@@ -40,6 +40,7 @@ const keywords: Record<Exclude<Aisle, 'Other'>, string> = {
     strawberry, sweet pepper, sweet potato, tofu, tomatillo, tomato, turnip, watercress,
     watermelon, yam, yellow pepper, zest, zucchini`,
   Bakery: `bagel, baguette, bread, brioche, bun, ciabatta, croissant, english muffin,
+    hamburger bun, hot dog bun, hot dog roll,
     naan, pita, roll, tortilla`,
   Meat: `bacon, beef, brisket, chicken, chorizo, duck, ham, hot dog, lamb, meatloaf mix,
     pancetta, pepperoni, pork, prosciutto, salami, sausage, sirloin, steak, turkey,
@@ -53,17 +54,19 @@ const keywords: Record<Exclude<Aisle, 'Other'>, string> = {
     yogurt`,
   Frozen: 'ice, ice cream, phyllo, phyllo dough, puff pastry, sherbet, sorbet',
   'Pantry and Baking': `almond, almond flour, baking powder, baking soda, barley, bean,
-    bread crumb, breadcrumb, bulgur, cashew, chickpea, chocolate, chocolate chip, cocoa,
+    bread crumb, breadcrumb, bulgur, cashew, chickpea, chip, chocolate, chocolate chip, cocoa,
     cocoa powder, coconut, corn syrup, cornmeal, cornstarch, couscous, cracker, cream of
-    tartar, dried apricot, dried cherry, dried cranberry, dried fig, dried fruit,
+    tartar, extract, dried apricot, dried cherry, dried cranberry, dried fig, dried fruit,
     fettuccine, flour, gelatin, grits, hazelnut, honey, lard, lentil, linguine,
     macaroni, marshmallow, molasses, noodle, nut, oat, oatmeal, orzo, panko, pasta,
     peanut, pecan, penne, pine nut, pistachio, polenta, popcorn, powdered milk, quinoa,
     raisin, rice, semolina, sesame seed, shortening, spaghetti, split pea, sugar, syrup,
     tapioca, vanilla, vanilla extract, walnut, wheat berry, yeast`,
-  Canned: `bouillon, broth, coconut milk, condensed milk, crushed tomato, diced tomato,
-    evaporated milk, pumpkin puree, stock, tomato paste, tomato puree, tomato sauce`,
-  Condiments: `almond butter, apple cider vinegar, caper, cooking spray, dressing,
+  Canned: `bouillon, broth, chopped tomato, coconut milk, condensed milk, crushed
+    pineapple, crushed tomato, diced green chile, diced tomato, evaporated milk, peeled
+    tomato, pumpkin puree, soup, stock, tomato paste, tomato puree, tomato sauce, water
+    chestnut`,
+  Condiments: `almond butter, apple butter, apple cider vinegar, caper, cooking spray, dressing,
     horseradish, jam, jelly, ketchup, marmalade, mayonnaise, mirin, miso, mustard, oil,
     olive, peanut butter, pickle, relish, salsa, sauce, sriracha, tahini, vinegar`,
   Spices: `${herbs.replace(/\w+/g, 'dried $&')}, allspice, allspice berry, anise, bay
@@ -71,7 +74,7 @@ const keywords: Record<Exclude<Aisle, 'Other'>, string> = {
     powder, cinnamon, clove, coriander, cumin, curry powder, dry mustard, fennel seed,
     garlic powder, garlic salt, ginger powder, ground ginger, ground mustard, juniper
     berry, mustard powder, mustard seed, nutmeg, onion flake, onion powder, oregano,
-    paprika, pepper, pepper flake, peppercorn, poppy seed, saffron, salt, seasoning,
+    paprika, pepper, pepper flake, peppercorn, pie spice, poppy seed, saffron, salt, seasoning, spice,
     star anise, turmeric`,
   Beverages: `apple cider, beer, bourbon, brandy, champagne, club soda, coconut water,
     coffee, cognac, espresso, gin, ginger ale, juice, rum, sake, sherry, soda, tea,
@@ -156,15 +159,27 @@ const freshOrDry: ReadonlySet<Aisle | undefined> = new Set([
   'Pantry and Baking',
 ]);
 
+// What follows only describes the food: 'oil' in 'tuna in oil', 'chiles' in 'tomatoes with
+// green chiles'.
+const description = / (?:in|with) /i;
+const canLiquid =
+  /^ in (?:[a-z-]+ ){0,3}(?:adobo|brine|juice|oil|sauce|syrup|water)\b/i;
+
 /**
- * Find the aisle of an ingredient. `isCanned` tells that it is bought in cans. Only the
- * first 200 characters of the name count.
+ * Find the aisle of an ingredient. `isCanned` tells that it is bought in cans, and so does
+ * the word `canned` or a liquid, as in `tuna in oil`. Only the first 200 characters of the
+ * name count, up to ` in ` or ` with `.
  */
 export function findAisle(fullName: string, isCanned = false): Aisle {
-  const name = shorten(fullName);
-  if (/\bfrozen\b/i.test(name)) return 'Frozen';
+  const short = shorten(fullName);
+  if (/\bfrozen\b/i.test(short)) return 'Frozen';
+
+  const end = description.exec(short)?.index ?? short.length;
+  const name = short.slice(0, end);
+  const inCan =
+    isCanned || /\bcanned\b/i.test(name) || canLiquid.test(short.slice(end));
 
   const aisle = lookUp(nameWords(name));
-  if (isCanned && freshOrDry.has(aisle)) return 'Canned';
+  if (inCan && freshOrDry.has(aisle)) return 'Canned';
   return aisle ?? classify(name);
 }
