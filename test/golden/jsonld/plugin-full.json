@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Granola",
+    "authors": [
+      "Jo Placeholder"
+    ],
+    "datePublished": "2023-11-20",
+    "servings": "10 servings",
+    "videoUrl": "https://video.example.com/granola.mp4",
+    "summaries": [],
+    "ingredients": [
+      {
+        "quantity": "3",
+        "measurement": "cups",
+        "description": "oats"
+      },
+      {
+        "quantity": "1/3",
+        "measurement": "cup",
+        "description": "maple syrup"
+      },
+      {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "nuts",
+        "direction": "organic"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "3 cups oats": {
+          "quantity": "3",
+          "measurement": "cups",
+          "description": "oats"
+        }
+      },
+      {
+        "1/3 cup maple syrup": {
+          "quantity": "1/3",
+          "measurement": "cup",
+          "description": "maple syrup"
+        }
+      },
+      {
+        "1 cup nuts (organic)": {
+          "quantity": "1",
+          "measurement": "cup",
+          "description": "nuts",
+          "direction": "organic"
+        }
+      }
+    ],
+    "categories": [],
+    "procedures": [
+      {
+        "text": "Step one text."
+      },
+      {
+        "text": "Bake until golden."
+      }
+    ],
+    "notes": [],
+    "times": [],
+    "tags": [
+      "breakfast",
+      "granola"
+    ],
+    "nutrition": {
+      "servingSize": "1 cup",
+      "calories": "320 kcal",
+      "proteinContent": "8 g",
+      "sodiumContent": "95"
+    },
+    "rating": {
+      "value": 4.8,
+      "count": 126
+    },
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/plugin-full",
+      "path": "/recipes/plugin-full?ref=1",
+      "href": "https://example.com/recipes/plugin-full?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/plugin-full'>2023-11-20</a></li></ul>"
+  }
+]

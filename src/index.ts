@@ -13,6 +13,9 @@ import cooksIllustratedScraper from './scrub-cooks-illustrated';
 import foodNetworkScraper from './scrub-food-network';
 import seriousEatsScraper from './scrub-serious-eats';
 import SeriousEatsParser from './serious-eats-parser';
+import { siteForUrl } from './sites/hosts';
+import GenericParser from './sites/jsonld/parser';
+import genericScraper from './sites/jsonld/scrape';
 import type { Scraper } from './sites/scraper';
 
 export type {
@@ -60,6 +63,8 @@ export {
   type ShoppingRecipe,
   type ShoppingSection,
 } from './shopping/shopping-list';
+export { siteForUrl } from './sites/hosts';
+export type { Nutrition, Rating } from './sites/jsonld/extractor';
 export type { ScrapedRecipe } from './sites/mapping';
 export type { Scraper } from './sites/scraper';
 export type {
@@ -77,8 +82,10 @@ export type { RecipeImage } from './util/images';
  * - `ci`, `atk`, `cc`: Cook's Illustrated, America's Test Kitchen and Cook's
  *   Country, which share one parser and one scraper
  * - `fn`: Food Network. Its parser currently throws on every ingredient.
+ * - `generic`: any other site. Its scraper reads the schema.org `Recipe` in the
+ *   JSON-LD of a page, or else in its microdata.
  */
-export type SiteId = 'se' | 'ci' | 'atk' | 'cc' | 'fn';
+export type SiteId = 'se' | 'ci' | 'atk' | 'cc' | 'fn' | 'generic';
 
 /** A supported export format. `mgd` is MacGourmet Deluxe. */
 export type ExporterId = 'mgd';
@@ -124,6 +131,8 @@ export function getParser(site: SiteId): IngredientParser {
       return new CooksIllustratedParser();
     case 'fn':
       return new FoodNetworkParser();
+    case 'generic':
+      return new GenericParser();
     default:
       throw new UnknownIdError('site', site);
   }
@@ -132,8 +141,8 @@ export function getParser(site: SiteId): IngredientParser {
 /**
  * Get the scraper of a site.
  *
- * @experimental The scrapers were checked on one page per site at most. See
- * docs/scraper-status.md in the repository.
+ * @experimental The scrapers of the sites were checked on one page per site at most.
+ * See docs/scraper-status.md in the repository.
  * @throws {@link UnknownIdError} if `site` is not a {@link SiteId}.
  */
 export function getScraper(site: SiteId): Scraper {
@@ -146,9 +155,20 @@ export function getScraper(site: SiteId): Scraper {
       return cooksIllustratedScraper;
     case 'fn':
       return foodNetworkScraper;
+    case 'generic':
+      return genericScraper;
     default:
       throw new UnknownIdError('site', site);
   }
+}
+
+/**
+ * Get the scraper for a page: the one of its site, or else the `generic` one.
+ *
+ * @experimental See {@link getScraper}.
+ */
+export function scraperForUrl(url: string): Scraper {
+  return getScraper(siteForUrl(url));
 }
 
 /**

@@ -50,7 +50,7 @@ const lines = ['cooks-illustrated', 'serious-eats'].flatMap((name) =>
 const useApi = `
 const fs = require('node:fs');
 const parsed = JSON.parse(fs.readFileSync('lines.json', 'utf8')).flatMap((line) =>
-  ['se', 'ci'].map((site) => {
+  ['se', 'ci', 'generic'].map((site) => {
     try {
       return api.parseIngredient(site, line);
     } catch (err) {
@@ -93,7 +93,8 @@ import { parseIngredient } from 'recipe-parser';
 const require = createRequire(import.meta.url);
 if (parseIngredient !== api.parseIngredient) throw new Error('named import');${useApi}`,
   // A .mts file gets the types for `import`, a .cts file those for `require`.
-  'types.mts': `import { getExporter, getScraper, parseIngredient, UnknownIdError, version } from 'recipe-parser';
+  'types.mts': `import { getExporter, getParser, getScraper, parseIngredient, UnknownIdError, version } from 'recipe-parser';
+import { scraperForUrl, siteForUrl, type Nutrition } from 'recipe-parser';
 import type { Ingredient, ParsedIngredient, Recipe, SiteId } from 'recipe-parser';
 
 const site: SiteId = 'atk';
@@ -106,9 +107,13 @@ const exported: Record<string, unknown> = getExporter('mgd').exportRecipe(recipe
 const scraped: Promise<Recipe[]> = getScraper('se').scrape('http://example.com/', {
   parseIngredient: (text) => ({ description: text }),
 });
+const generic: SiteId = siteForUrl('http://example.com/');
+const calories: Promise<Nutrition['calories'][]> = scraperForUrl('http://example.com/')
+  .scrape('http://example.com/', getParser(generic))
+  .then((recipes) => recipes.map(({ nutrition }) => nutrition?.calories));
 // @ts-expect-error an unknown site
 parseIngredient('nope', '');
-export { exported, first, scraped, UnknownIdError };
+export { calories, exported, first, scraped, UnknownIdError };
 `,
   'types.cts': `import recipeParser = require('recipe-parser');
 export const parsed: recipeParser.ParsedIngredient = recipeParser.getParser('se').parseIngredient('1 egg');
@@ -143,9 +148,9 @@ try {
   const { names, version, unknown, parsed } = JSON.parse(cjs);
   check('require', version === pkg.version && unknown);
   check('import gives what require gives', esm === cjs);
-  check(`parses ${lines.length} lines`, parsed.length === lines.length * 2);
-  // test/recipe-parser.js lists the names. `recommend` is the eleventh.
-  check('exports', names.length === 11);
+  check(`parses ${lines.length} lines`, parsed.length === lines.length * 3);
+  // test/recipe-parser.js lists the names.
+  check('exports', names.length === 13);
 
   // tsc prints its errors to stdout, which the exception does not show.
   for (const config of ['tsconfig.json', 'tsconfig.dom.json']) {

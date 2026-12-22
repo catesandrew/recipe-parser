@@ -1,0 +1,160 @@
+[
+  {
+    "title": "Lemon Lentil Soup",
+    "authors": [
+      "Pat Example"
+    ],
+    "datePublished": "2024-03-05T08:00:00+00:00",
+    "servings": "4 servings",
+    "image": {
+      "src": "https://img.example.com/soup.jpg"
+    },
+    "summaries": [
+      "A bright weeknight soup."
+    ],
+    "ingredients": [
+      {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "red lentils",
+        "direction": "rinsed"
+      },
+      {
+        "quantity": "1",
+        "description": "tomato",
+        "direction": "diced"
+      },
+      {
+        "quantity": "2",
+        "measurement": "tbsp",
+        "description": "olive oil"
+      },
+      [
+        {
+          "description": "Salt"
+        },
+        {
+          "description": "pepper"
+        }
+      ]
+    ],
+    "saveIngredients": [
+      {
+        "1 cup red lentils, rinsed": {
+          "quantity": "1",
+          "measurement": "cup",
+          "description": "red lentils",
+          "direction": "rinsed"
+        }
+      },
+      {
+        "1 tomato, diced": {
+          "quantity": "1",
+          "description": "tomato",
+          "direction": "diced"
+        }
+      },
+      {
+        "2 tbsp olive oil": {
+          "quantity": "2",
+          "measurement": "tbsp",
+          "description": "olive oil"
+        }
+      },
+      {
+        "Salt and pepper": [
+          {
+            "description": "Salt"
+          },
+          {
+            "description": "pepper"
+          }
+        ]
+      }
+    ],
+    "categories": [
+      {
+        "id": 22,
+        "name": "Soups"
+      },
+      {
+        "id": 181,
+        "name": "Meats"
+      },
+      {
+        "id": 21,
+        "name": "Side Dishes"
+      },
+      {
+        "id": 71,
+        "name": "Vegetable"
+      },
+      {
+        "id": 57,
+        "name": "Beef"
+      },
+      {
+        "id": 44,
+        "name": "Desserts"
+      },
+      {
+        "id": 3,
+        "name": "Baked Goods"
+      },
+      {
+        "id": 202,
+        "name": "Breakfast"
+      },
+      {
+        "id": 23,
+        "name": "Salads"
+      }
+    ],
+    "procedures": [
+      {
+        "text": "Warm the oil."
+      },
+      {
+        "text": "Simmer the lentils for 1 hour."
+      },
+      {
+        "text": "Season and serve."
+      }
+    ],
+    "notes": [],
+    "times": [
+      {
+        "kind": 9,
+        "hours": 0,
+        "minutes": 10
+      },
+      {
+        "kind": 30,
+        "hours": 1,
+        "minutes": 20
+      }
+    ],
+    "cookTime": "PT1H10M",
+    "totalTime": "PT1H20M",
+    "tags": [
+      "lentils",
+      "lemon",
+      "weeknight",
+      "Soup",
+      "Mediterranean"
+    ],
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/bare-object",
+      "path": "/recipes/bare-object?ref=1",
+      "href": "https://example.com/recipes/bare-object?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/bare-object'>2024-03-05T08:00:00+00:00</a></li></ul>"
+  }
+]

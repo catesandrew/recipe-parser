@@ -1,0 +1,111 @@
+[
+  {
+    "title": "Layer Cake",
+    "authors": [],
+    "summaries": [],
+    "ingredients": [
+      {
+        "description": "For the cake",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "2",
+            "measurement": "cups",
+            "description": "flour"
+          },
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "sugar"
+          }
+        ]
+      },
+      {
+        "description": "For the frosting",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "description": "Or",
+            "isDivider": true,
+            "ingredients": [
+              {
+                "quantity": "1/2",
+                "measurement": "cup",
+                "description": "butter"
+              },
+              {
+                "quantity": "1/2",
+                "measurement": "cup",
+                "description": "margarine"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "saveIngredients": [
+      {
+        "2 cups flour": {
+          "quantity": "2",
+          "measurement": "cups",
+          "description": "flour"
+        }
+      },
+      {
+        "1 cup sugar": {
+          "quantity": "1",
+          "measurement": "cup",
+          "description": "sugar"
+        }
+      },
+      {
+        "1/2 cup butter or margarine": {
+          "description": "Or",
+          "isDivider": true,
+          "ingredients": [
+            {
+              "quantity": "1/2",
+              "measurement": "cup",
+              "description": "butter"
+            },
+            {
+              "quantity": "1/2",
+              "measurement": "cup",
+              "description": "margarine"
+            }
+          ]
+        }
+      }
+    ],
+    "categories": [],
+    "procedures": [
+      {
+        "header": "Cake",
+        "text": "Mix the batter."
+      },
+      {
+        "text": "Bake for 30 minutes. Rotate the pan once."
+      },
+      {
+        "header": "Frosting",
+        "text": "Beat the butter."
+      }
+    ],
+    "notes": [],
+    "times": [],
+    "tags": [],
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/howto-sections",
+      "path": "/recipes/howto-sections?ref=1",
+      "href": "https://example.com/recipes/howto-sections?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/howto-sections'></a></li></ul>"
+  }
+]
