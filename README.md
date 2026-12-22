@@ -391,8 +391,15 @@ The scraper limits what it reads from a page, and leaves out the rest. For examp
 skips a JSON-LD block of more than 1,000,000 characters, and reads at most 300
 ingredients. `src/sites/jsonld/limits.ts` lists every limit.
 
-It was written from the schema.org specification and tested on hand-made pages only.
-Check that a site allows you to scrape it.
+It was written from the schema.org specification. The tests use hand-made pages, and it
+was also run on the two saved pages that [the table below](#scrapers-are-experimental) is
+about. Check that a site allows you to scrape it.
+
+Simple Green Smoothies has no scraper of its own, and `cc` for Cook's Country is still
+the scraper for the HTML of 2014. Neither is an alias of `generic`, because there was no
+saved page to check whether they have schema.org data. America's Test Kitchen and Cook's
+Illustrated are paywalled, so they were not checked either. `scraperForUrl` returns
+`generic` for every host that it does not know, which includes Simple Green Smoothies.
 
 ## Scrapers are experimental
 

@@ -76,7 +76,10 @@ this project follows [Semantic Versioning](https://semver.org/).
   the schema.org `Recipe` of any page, from JSON-LD or else from microdata. Its parser
   does not throw.
 - `scraperForUrl(url)` and `siteForUrl(url)`. They choose `generic` for a site without a
-  scraper of its own.
+  scraper of its own. Simple Green Smoothies and Cook's Country are not aliases of
+  `generic`, because there was no saved page to check. America's Test Kitchen and Cook's
+  Illustrated are paywalled. An unknown host, such as Simple Green Smoothies, still gets
+  `generic`.
 - The `timeoutMs` and `maxBytes` options of `scrape`.
 - The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.
