@@ -51,4 +51,5 @@ declare module 'plist' {
 
 declare module 'pluralize' {
   export function plural(word: string): string;
+  export function addUncountableRule(word: string): void;
 }

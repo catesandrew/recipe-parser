@@ -55,14 +55,6 @@ export function filter<T>(
   return result;
 }
 
-export function find<T>(
-  list: List<T>,
-  test: Visitor<T, unknown>,
-  context?: unknown,
-): T | undefined {
-  return filter(list, test, context)[0];
-}
-
 export function reduce<T, R>(
   list: List<T>,
   visit: (memo: R, value: T, key: number & string, list: List<T>) => R,
@@ -119,10 +111,6 @@ export function indexOf<T>(
   item: T,
 ): number {
   return array ? Array.prototype.indexOf.call(array, item) : -1;
-}
-
-export function union<T>(...arrays: (readonly T[])[]): T[] {
-  return [...new Set(arrays.flat() as T[])];
 }
 
 export function difference<T>(
@@ -189,17 +177,6 @@ export function toArray<T>(list: ArrayLike<T>): T[] {
 export function clone<T>(value: T): T {
   if (typeof value !== 'object' || value === null) return value;
   return (Array.isArray(value) ? value.slice() : { ...value }) as T;
-}
-
-export function defaults<T extends object, D extends object>(
-  value: T,
-  fallback: D,
-): T & D {
-  for (const [key, item] of Object.entries(fallback)) {
-    const target = value as Record<string, unknown>;
-    if (target[key] === undefined) target[key] = item;
-  }
-  return value as T & D;
 }
 
 // Remove the items from index `from` to index `to` in place. Returns the new

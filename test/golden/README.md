@@ -21,8 +21,6 @@ version could shift them by one.
 - The plist export writes missing values as the bare text `undefined`.
 - `util.writePlist` calls back a second time, with success, after a failed write.
 - The category classifier returns nothing for fewer than two usable ingredients.
-- Requiring a file in `lib/` before the package index can throw, because the
-  parsers and the index require each other.
 
 ## Line coverage
 

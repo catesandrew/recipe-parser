@@ -3,7 +3,7 @@ var nodeUtil = require('util'),
     pluralize = require('pluralize'),
     Backbone = require('backbone'),
     natural = require('natural'),
-    BaseRecipeParser = require('./base-recipe-parser'),
+    BaseRecipeParser = require('./parsing/base-recipe-parser'),
     nodePath = require('path'),
     util = require('./util'),
     log = require('./log'),
@@ -89,6 +89,9 @@ var FoodNetworkRecipeParser = module.exports = BaseRecipeParser.extend({
       descriptions: descriptions
     });
   },
+  // FROZEN BUG: the base parser passes the plural `quantities` and
+  // `measurementObjs`. This still reads the old singular names, so it throws a
+  // TypeError on every ingredient. The goldens record that.
   adjustQtyDescriptionsDirections: function(args, callback) {
     args || (args = {});
     var quantity = args.quantity,
