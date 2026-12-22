@@ -86,55 +86,60 @@ function uncolor(str: string): string {
   return str.replace(/\x1B\[\d+m/g, '');
 }
 
-// Word-wrap text to a given width, permitting ANSI color codes.
-function wraptext(width: number, text: string): string {
-  // notes to self:
-  // grab 1st character or ansi code from string
-  // if ansi code, add to array and save for later, strip from front of string
-  // if character, add to array and increment counter, strip from front of string
-  // if width + 1 is reached and current character isn't space:
-  //  slice off everything after last space in array and prepend it to string
-  //  etc
+// The end of the ANSI color code at `start`, or `start` without one.
+function endOfColor(chars: readonly string[], start: number): number {
+  if (chars[start] !== '\x1B' || chars[start + 1] !== '[') return start;
+  let end = start + 2;
+  while (chars[end] >= '0' && chars[end] <= '9') end++;
+  return end > start + 2 && chars[end] === 'm' ? end + 1 : start;
+}
 
+// Word-wrap text to a given width, permitting ANSI color codes. The time is linear: a
+// line that is too long puts only its last word back.
+function wraptext(width: number, text: string): string {
   // This result array will be joined on \n.
   const result: string[] = [];
-  let matches: RegExpMatchArray | null;
+  const chars = text.split('');
   let color: string | undefined;
+  // The characters and color codes of the current line.
   let captured: string[] = [];
+  // The color codes do not count.
   let charlen = 0;
+  let next = 0;
 
-  // eslint-disable-next-line no-control-regex -- matches ANSI color codes
-  while ((matches = text.match(/(?:(\x1B\[\d+m)|\n|(.))([\s\S]*)/))) {
-    // Updated text to be everything not matched.
-    text = matches[3];
-
-    // Matched a color code?
-    if (matches[1]) {
+  while (next < chars.length) {
+    const end = endOfColor(chars, next);
+    if (end > next) {
       // Save last captured color code for later use.
-      color = matches[1];
-      // Capture color code.
-      captured.push(matches[1]);
+      color = chars.slice(next, end).join('');
+      captured.push(color);
+      next = end;
       continue;
+    }
 
-      // Matched a non-newline character?
-    } else if (matches[2]) {
+    const char = chars[next++];
+    // These have always been left out.
+    if (char === '\r' || char === '\u2028' || char === '\u2029') continue;
+
+    if (char !== '\n') {
       // If this is the first character and a previous color code was set, push
       // that onto the captured array first.
       if (charlen === 0 && color) {
         captured.push(color);
       }
-      // Push the matched character.
-      captured.push(matches[2]);
-      // Increment the current charlen.
+      captured.push(char);
       charlen++;
       // If not yet at the width limit or a space was matched, continue.
-      if (charlen <= width || matches[2] === ' ') {
+      if (charlen <= width || char === ' ') {
         continue;
       }
       // The current charlen exceeds the width and a space wasn't matched.
-      // "Roll everything back" until the last space character.
+      // "Roll everything back" until the last space character. What is put back came
+      // from just before `next`, so there is room for it.
       const space = captured.lastIndexOf(' ');
-      text = captured.slice(space === -1 ? space : space + 1).join('') + text;
+      const rest = captured.slice(space === -1 ? space : space + 1).join('');
+      next -= rest.length;
+      for (let i = 0; i < rest.length; i++) chars[next + i] = rest[i];
       captured = captured.slice(0, space);
     }
 

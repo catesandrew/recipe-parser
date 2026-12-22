@@ -1,5 +1,6 @@
 // What the `se`, `fn` and `ci` scrapers read from the markup of one page at most. A page
-// with more nesting, elements or text is read as an empty one.
+// with more nesting, elements or text is read as an empty one. The last limit is for the
+// report of every scraper.
 
 /**
  * Levels of nested elements in the markup of a page. The time to parse a page and to
@@ -26,3 +27,9 @@ export const MAX_NESTED_TEXT = 60_000_000;
  * left out. When these are nested in each other, the same text is read for each one.
  */
 export const MAX_STEPS = 1000;
+
+/**
+ * Characters of each title, summary, ingredient, direction or other text in the report that
+ * the command line prints. A longer text ends with `…` there. The recipe keeps all of it.
+ */
+export const MAX_REPORT_LENGTH = 2000;
