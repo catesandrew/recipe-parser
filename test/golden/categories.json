@@ -1,0 +1,647 @@
+[
+  {
+    "input": [],
+    "categories": []
+  },
+  {
+    "input": [
+      "sugar"
+    ],
+    "categories": []
+  },
+  {
+    "input": [
+      "heavy cream"
+    ],
+    "categories": []
+  },
+  {
+    "input": [
+      "unknownium",
+      "xyzzy"
+    ],
+    "categories": []
+  },
+  {
+    "input": [
+      "heavy cream",
+      "bittersweet chocolate",
+      "cocoa powder",
+      "light brown sugar"
+    ],
+    "categories": [
+      {
+        "id": "Frostings and Icings",
+        "avg": 3716
+      },
+      {
+        "id": "Chocolate",
+        "avg": 3680
+      },
+      {
+        "id": "Muffins",
+        "avg": 3654
+      },
+      {
+        "id": "Brownies",
+        "avg": 3220
+      },
+      {
+        "id": "Desserts",
+        "avg": 3152
+      },
+      {
+        "id": "Pizza",
+        "avg": 2509
+      },
+      {
+        "id": "Linguine",
+        "avg": 2475
+      },
+      {
+        "id": "Ravioli",
+        "avg": 2475
+      },
+      {
+        "id": "Duck",
+        "avg": 2475
+      }
+    ]
+  },
+  {
+    "input": [
+      "ground beef",
+      "cumin",
+      "chili powder",
+      "tomatoes"
+    ],
+    "categories": [
+      {
+        "id": "Meats",
+        "avg": 55350
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 43461
+      },
+      {
+        "id": "Seafood",
+        "avg": 33939
+      },
+      {
+        "id": "Vegetable",
+        "avg": 31559
+      },
+      {
+        "id": "Desserts",
+        "avg": 31559
+      },
+      {
+        "id": "Beef",
+        "avg": 28032
+      },
+      {
+        "id": "Sauces",
+        "avg": 27988
+      },
+      {
+        "id": "Pasta",
+        "avg": 23979
+      },
+      {
+        "id": "Spice Rubs",
+        "avg": 22687
+      }
+    ]
+  },
+  {
+    "input": [
+      "salmon",
+      "dill",
+      "lemon juice"
+    ],
+    "categories": [
+      {
+        "id": "Meats",
+        "avg": 16959
+      },
+      {
+        "id": "Vegetable",
+        "avg": 13190
+      },
+      {
+        "id": "Beef",
+        "avg": 13190
+      },
+      {
+        "id": "Fish",
+        "avg": 11934
+      }
+    ]
+  },
+  {
+    "input": [
+      "shrimp",
+      "cayenne",
+      "paprika",
+      "white wine"
+    ],
+    "categories": [
+      {
+        "id": "Meats",
+        "avg": 23866
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 18420
+      },
+      {
+        "id": "Vegetable",
+        "avg": 18012
+      },
+      {
+        "id": "Desserts",
+        "avg": 16416
+      },
+      {
+        "id": "Salads",
+        "avg": 14666
+      },
+      {
+        "id": "Poultry",
+        "avg": 14602
+      },
+      {
+        "id": "Fish",
+        "avg": 14172
+      },
+      {
+        "id": "Chicken",
+        "avg": 13600
+      },
+      {
+        "id": "Spreads",
+        "avg": 13332
+      }
+    ]
+  },
+  {
+    "input": [
+      "active dry yeast",
+      "bread flour",
+      "honey",
+      "warm water"
+    ],
+    "categories": [
+      {
+        "id": "Oats",
+        "avg": 2789
+      },
+      {
+        "id": "Chili",
+        "avg": 2053
+      },
+      {
+        "id": "Linguine",
+        "avg": 2018
+      },
+      {
+        "id": "Brownies",
+        "avg": 2018
+      },
+      {
+        "id": "Ravioli",
+        "avg": 2018
+      },
+      {
+        "id": "Duck",
+        "avg": 2018
+      }
+    ]
+  },
+  {
+    "input": [
+      "carrots",
+      "celery",
+      "chicken stock",
+      "thyme",
+      "bay leaf"
+    ],
+    "categories": [
+      {
+        "id": "Desserts",
+        "avg": 25484
+      },
+      {
+        "id": "Meats",
+        "avg": 24306
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 19577
+      },
+      {
+        "id": "Chicken",
+        "avg": 12222
+      },
+      {
+        "id": "Linguine",
+        "avg": 11109
+      }
+    ]
+  },
+  {
+    "input": [
+      "romaine lettuce",
+      "Parmesan",
+      "anchovies",
+      "Worcestershire sauce"
+    ],
+    "categories": [
+      {
+        "id": "Vegetable",
+        "avg": 5576
+      },
+      {
+        "id": "Beef",
+        "avg": 4406
+      },
+      {
+        "id": "Breads",
+        "avg": 4324
+      },
+      {
+        "id": "Linguine",
+        "avg": 3319
+      },
+      {
+        "id": "Healthy",
+        "avg": 3005
+      }
+    ]
+  },
+  {
+    "input": [
+      "cream cheese",
+      "sour cream",
+      "graham crackers",
+      "vanilla extract"
+    ],
+    "categories": [
+      {
+        "id": "Lasagna",
+        "avg": 4400
+      },
+      {
+        "id": "Frostings and Icings",
+        "avg": 4104
+      },
+      {
+        "id": "Ravioli",
+        "avg": 3772
+      },
+      {
+        "id": "Brines",
+        "avg": 3457
+      },
+      {
+        "id": "Linguine",
+        "avg": 3143
+      }
+    ]
+  },
+  {
+    "input": [
+      "rum",
+      "lime juice",
+      "mint",
+      "ice"
+    ],
+    "categories": [
+      {
+        "id": "Side Dishes",
+        "avg": 23723
+      },
+      {
+        "id": "Baked Goods",
+        "avg": 22510
+      },
+      {
+        "id": "Desserts",
+        "avg": 22236
+      },
+      {
+        "id": "Meats",
+        "avg": 22140
+      },
+      {
+        "id": "Fruit",
+        "avg": 17837
+      },
+      {
+        "id": "Mixed Drinks",
+        "avg": 16352
+      },
+      {
+        "id": "Beef",
+        "avg": 16049
+      }
+    ]
+  },
+  {
+    "input": [
+      "soy sauce",
+      "ginger",
+      "sesame oil",
+      "rice wine vinegar",
+      "scallions"
+    ],
+    "categories": [
+      {
+        "id": "Desserts",
+        "avg": 24346
+      },
+      {
+        "id": "Meats",
+        "avg": 22979
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 21025
+      },
+      {
+        "id": "Fruit",
+        "avg": 16725
+      },
+      {
+        "id": "Vegetable",
+        "avg": 16308
+      },
+      {
+        "id": "Seafood",
+        "avg": 14253
+      },
+      {
+        "id": "Salads",
+        "avg": 12044
+      },
+      {
+        "id": "Beef",
+        "avg": 12035
+      },
+      {
+        "id": "Rices",
+        "avg": 11857
+      },
+      {
+        "id": "Sauces",
+        "avg": 9581
+      },
+      {
+        "id": "Linguine",
+        "avg": 9376
+      },
+      {
+        "id": "Squashes",
+        "avg": 9259
+      },
+      {
+        "id": "Chicken",
+        "avg": 8880
+      }
+    ]
+  },
+  {
+    "input": [
+      "potatoes",
+      "half-and-half",
+      "nutmeg"
+    ],
+    "categories": [
+      {
+        "id": "Meats",
+        "avg": 35175
+      },
+      {
+        "id": "Desserts",
+        "avg": 33919
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 32662
+      },
+      {
+        "id": "Vegetable",
+        "avg": 28893
+      }
+    ]
+  },
+  {
+    "input": [
+      "bacon",
+      "eggs",
+      "cheddar cheese",
+      "chives"
+    ],
+    "categories": [
+      {
+        "id": "Vegetable",
+        "avg": 21760
+      },
+      {
+        "id": "Desserts",
+        "avg": 19367
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 19040
+      },
+      {
+        "id": "Baked Goods",
+        "avg": 18170
+      },
+      {
+        "id": "Beef",
+        "avg": 15225
+      }
+    ]
+  },
+  {
+    "input": [
+      "black beans",
+      "jalapeno",
+      "cilantro",
+      "red onion"
+    ],
+    "categories": []
+  },
+  {
+    "input": [
+      "apples",
+      "cinnamon",
+      "lemon juice",
+      "unsalted butter"
+    ],
+    "categories": [
+      {
+        "id": "Desserts",
+        "avg": 37827
+      },
+      {
+        "id": "Baked Goods",
+        "avg": 34058
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 32802
+      },
+      {
+        "id": "Meats",
+        "avg": 32802
+      },
+      {
+        "id": "Vegetable",
+        "avg": 29033
+      },
+      {
+        "id": "Sauces",
+        "avg": 27777
+      },
+      {
+        "id": "Fruit",
+        "avg": 27777
+      },
+      {
+        "id": "Holiday",
+        "avg": 26520
+      },
+      {
+        "id": "Pies",
+        "avg": 25264
+      }
+    ]
+  },
+  {
+    "input": [
+      "spaghetti",
+      "Parmesan",
+      "olive oil",
+      "basil",
+      "garlic"
+    ],
+    "categories": [
+      {
+        "id": "Vegetable",
+        "avg": 17378
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 16121
+      },
+      {
+        "id": "Baked Goods",
+        "avg": 14865
+      },
+      {
+        "id": "Beef",
+        "avg": 14865
+      },
+      {
+        "id": "Fish",
+        "avg": 12353
+      },
+      {
+        "id": "Breakfast",
+        "avg": 12353
+      }
+    ]
+  },
+  {
+    "input": [
+      "Chicken Thighs",
+      "BUTTERMILK",
+      "Paprika"
+    ],
+    "categories": [
+      {
+        "id": "Meats",
+        "avg": 41708
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 34170
+      },
+      {
+        "id": "Vegetable",
+        "avg": 31657
+      },
+      {
+        "id": "Desserts",
+        "avg": 31657
+      },
+      {
+        "id": "Fish",
+        "avg": 26632
+      }
+    ]
+  },
+  {
+    "input": [
+      "honey",
+      "honey",
+      "honey"
+    ],
+    "categories": []
+  },
+  {
+    "input": [
+      "pork shoulder",
+      "molasses",
+      "brown sugar",
+      "cider vinegar",
+      "dry mustard"
+    ],
+    "categories": [
+      {
+        "id": "Meats",
+        "avg": 12865
+      },
+      {
+        "id": "Desserts",
+        "avg": 11170
+      },
+      {
+        "id": "Baked Goods",
+        "avg": 9565
+      },
+      {
+        "id": "Fruit",
+        "avg": 9237
+      },
+      {
+        "id": "Side Dishes",
+        "avg": 9166
+      },
+      {
+        "id": "Vegetable",
+        "avg": 8685
+      },
+      {
+        "id": "Salads",
+        "avg": 7135
+      },
+      {
+        "id": "Pizza",
+        "avg": 7101
+      },
+      {
+        "id": "Nuts",
+        "avg": 6932
+      },
+      {
+        "id": "Vinaigrettes",
+        "avg": 6703
+      }
+    ]
+  }
+]
