@@ -12,6 +12,9 @@ them unchanged.
   `regen.js` does not write this file. The serializer now differs from it on purpose:
   it strips characters that XML forbids, and throws for NaN, infinity, invalid dates
   and binary data. `test/plist.js` allows for that.
+- `GOLDEN.sha256` holds the checksum of every golden file. CI runs
+  `npm run check:goldens`, which fails when a file differs or is not listed.
+  `scripts/check-goldens.sh` says how to update it.
 
 The category averages are truncated floating point values. A new V8 or `natural`
 version could shift them by one.

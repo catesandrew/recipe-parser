@@ -19,6 +19,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check:goldens
       # Runs every test, and checks the coverage thresholds.
       - run: npm run coverage
       - run: npm run smoke:pack
+      - run: npm run check:package

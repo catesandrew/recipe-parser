@@ -147,7 +147,10 @@ npm test # builds first
 npm run typecheck
 npm run lint
 npm run format:check
+npm run coverage # the tests, with thresholds for the parsers
+npm run check:goldens # compares test/golden/ with its checksums
 npm run smoke:pack # packs, installs and uses the package
+npm run check:package # checks the exports and types of the package
 ```
 
 `test/golden/README.md` describes the golden files and the known bugs they freeze.

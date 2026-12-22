@@ -59,6 +59,8 @@
     "pretest": "npm run build",
     "test": "vitest run",
     "smoke:pack": "node scripts/smoke-pack.mjs",
+    "check:goldens": "sh scripts/check-goldens.sh",
+    "check:package": "publint --strict && attw --pack .",
     "precoverage": "npm run build",
     "coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
@@ -74,12 +76,14 @@
     "pluralize": "^8.0.0"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
+    "publint": "^0.3.25",
     "tsup": "^9.0.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",
