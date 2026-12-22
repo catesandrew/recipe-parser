@@ -1,0 +1,454 @@
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
+var fs = require('fs'),
+    path = require('path'),
+    util = require('util'),
+    recipeParser = require('../'),
+    tables = require('../dist/recommend/aliases'),
+    keyOf = require('../dist/shopping/shopping-list').keyOf,
+    inputs = require('./golden/recommend/recipes'),
+    golden = require('./golden/recommend/recommendations.json');
+
+var recommend = recipeParser.recommend;
+
+// A recipe with the lines parsed by the rules of Cook's Illustrated.
+function recipe(id, lines) {
+  return { id: id, ingredients: lines.map(function(line) { return recipeParser.parseIngredient('ci', line); }) };
+}
+
+// The result for one recipe.
+function check(have, lines, options) {
+  return recommend(have, [recipe('a', lines)], options)[0];
+}
+
+function idsOf(results) {
+  return results.map(function(result) { return result.recipeId; });
+}
+
+function deepFreeze(value) {
+  if (value && typeof value === 'object') {
+    Object.values(value).forEach(deepFreeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+// A generator with a seed (mulberry32), so that a failure can be repeated.
+function createRandom(seed) {
+  return function() {
+    seed = (seed + 0x6d2b79f5) | 0;
+    var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(items, random) {
+  var result = items.slice();
+  for (var i = result.length - 1; i > 0; i--) {
+    var j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+describe('recommendation golden', function() {
+  it('should have ten recipes and a result for each case', function() {
+    expect(inputs.recipes()).toHaveLength(10);
+    expect(Object.keys(golden)).toStrictEqual(Object.keys(inputs.cases));
+  });
+
+  Object.entries(inputs.cases).forEach(function([name, { have, options }]) {
+    it('should match for: ' + name, function() {
+      expect(recommend(have, inputs.recipes(), options)).toStrictEqual(golden[name]);
+    });
+
+    it('should not depend on the order of the input for: ' + name, function() {
+      var random = createRandom(1);
+
+      for (var i = 0; i < 20; i++) {
+        expect(recommend(shuffle(have, random), shuffle(inputs.recipes(), random), options)).toStrictEqual(golden[name]);
+      }
+    });
+
+    it('should not change its input for: ' + name, function() {
+      var recipes = inputs.recipes();
+
+      expect(recommend(deepFreeze(have.slice()), deepFreeze(recipes), deepFreeze({ ...options }))).toStrictEqual(golden[name]);
+      expect(recipes).toStrictEqual(inputs.recipes());
+    });
+  });
+
+  it('should cover everything with a full pantry, and nothing with an empty one', function() {
+    expect(golden['full pantry'].every(function(result) { return result.coverage === 1 && !result.missingCount; })).toBe(true);
+    // The recipe of water and salt needs only staples.
+    expect(golden['empty pantry'].filter(function(result) { return result.coverage > 0; }).map(function(result) {
+      return result.recipeId;
+    })).toStrictEqual(['salted-water']);
+  });
+});
+
+describe('ranking', function() {
+  it('should sort by coverage, then missing ingredients, then id', function() {
+    expect(idsOf(recommend(['milk', 'sugar'], [
+      recipe('d', ['milk', 'sugar', 'cream', 'butter']), // 2 of 4
+      recipe('c', ['milk', 'cream']), // 1 of 2
+      recipe('b', ['sugar', 'cream']), // 1 of 2
+      recipe('e', ['milk', 'sugar']), // all
+      recipe('a', ['cream']) // nothing
+    ]))).toStrictEqual(['e', 'b', 'c', 'd', 'a']);
+  });
+
+  it('should compare ids by their characters', function() {
+    var recipes = ['b', 'a', 'B', '\u00e4', '10', '9'].map(function(id) { return recipe(id, ['milk']); });
+
+    expect(idsOf(recommend([], recipes))).toStrictEqual(['10', '9', 'B', 'a', 'b', '\u00e4']);
+  });
+
+  it('should have a fixed order for different recipes with one id', function() {
+    var recipes = [recipe('a', ['milk']), recipe('a', ['cream'])];
+
+    expect(recommend([], recipes)).toStrictEqual(recommend([], recipes.slice().reverse()));
+  });
+
+  it('should fall back to the title and then the position', function() {
+    var ingredients = [{ description: 'lime' }];
+
+    expect(idsOf(recommend([], [ingredients, { title: 'Pie', ingredients: ingredients }, { id: 'x', title: 'y', ingredients: ingredients }])))
+      .toStrictEqual(['Pie', 'recipe 1', 'x']);
+  });
+
+  it('should weigh each ingredient the same', function() {
+    var result = check(['milk', '2 eggs'], ['1 cup milk', '4 eggs', '1 cup sugar']);
+
+    expect(result.score).toBe(1.5);
+    expect(result.coverage).toBe(0.5);
+    expect(result.have).toStrictEqual(['milk']);
+    expect(result.missingCount).toBe(2);
+  });
+
+  it('should count an ingredient that is there twice once', function() {
+    var result = check([], ['1 cup sugar', '2 tablespoons sugar', 'milk']);
+
+    expect(result.missing).toStrictEqual([
+      { name: 'sugar', amounts: [{ amount: 1.125, unit: 'cup' }], notes: [] },
+      { name: 'milk', amounts: [], notes: [] }
+    ]);
+  });
+});
+
+describe('options', function() {
+  var recipes = [recipe('a', ['milk']), recipe('b', ['milk', 'cream']), recipe('c', ['cream', 'sugar'])];
+
+  [
+    ['no options', undefined, ['a', 'b', 'c']],
+    ['minCoverage', { minCoverage: 0.5 }, ['a', 'b']],
+    ['maxMissing', { maxMissing: 0 }, ['a']],
+    ['limit', { limit: 2 }, ['a', 'b']],
+    ['a limit of 0', { limit: 0 }, []],
+    ['a negative limit', { limit: -1 }, []],
+    ['pantry', { pantry: ['Creams'] }, ['a', 'b', 'c']]
+  ].forEach(function(row) {
+    it('should support ' + row[0], function() {
+      expect(idsOf(recommend(['milk'], recipes, row[1]))).toStrictEqual(row[2]);
+    });
+  });
+
+  it('should ignore the default staples', function() {
+    var result = check(['milk'], ['1 cup milk', '1 teaspoon table salt', 'freshly ground black pepper', '1 cup water', 'cooking spray']);
+
+    expect(result).toStrictEqual({
+      recipeId: 'a', score: 1, have: ['milk'], missing: [], missingCount: 0, coverage: 1, notes: []
+    });
+  });
+
+  it('should replace the default staples', function() {
+    var names = function(options) {
+      return check([], ['1 cup water', '1 cup milk'], options).missing.map(function(item) { return item.name; });
+    };
+
+    expect(names()).toStrictEqual(['milk']);
+    expect(names({ pantry: ['milk'] })).toStrictEqual(['water']);
+    expect(names({ pantry: [] })).toStrictEqual(['water', 'milk']);
+    expect(check([], ['2 scallions'], { pantry: ['green onions'] }).missing).toStrictEqual([]);
+  });
+});
+
+describe('optional ingredients', function() {
+  [
+    '1 tablespoon chives, optional',
+    '1 tablespoon chives (optional)',
+    'chives, for garnish',
+    '1 cup cream or milk, optional'
+  ].forEach(function(line) {
+    it('should ignore ' + line, function() {
+      var result = check(['eggs'], ['2 eggs', line]);
+
+      expect(result.coverage).toBe(1);
+      expect(result.have).toStrictEqual(['eggs']);
+      expect(result.missing).toStrictEqual([]);
+    });
+  });
+
+  it('should ignore a section for the garnish', function() {
+    expect(recommend([], [{ id: 'a', ingredients: [
+      { description: 'Garnishes', isDivider: true, ingredients: [{ description: 'chives' }] }, { description: 'eggs' }
+    ] }])[0].missing).toStrictEqual([{ name: 'eggs', amounts: [], notes: [] }]);
+  });
+
+  it('should still need an ingredient that is also a garnish', function() {
+    expect(check([], ['1 cup parsley', 'parsley, for garnish']).missing)
+      .toStrictEqual([{ name: 'parsley', amounts: [{ amount: 1, unit: 'cup' }], notes: [] }]);
+  });
+});
+
+describe('alternatives', function() {
+  it('should need only one of them', function() {
+    ['butter', 'margarine'].forEach(function(name) {
+      var result = check([name], ['butter or margarine']);
+
+      expect(result.have).toStrictEqual([name]);
+      expect(result.coverage).toBe(1);
+    });
+    expect(check([], ['butter or margarine']).missing)
+      .toStrictEqual([{ name: 'butter', amounts: [], notes: ['or margarine'] }]);
+  });
+
+  it('should need none of them if one is a staple', function() {
+    expect(check([], ['butter or margarine'], { pantry: ['margarine'] }).missing).toStrictEqual([]);
+  });
+});
+
+describe('amounts', function() {
+  // What is there, the line of the recipe, and what is missing, if anything.
+  [
+    [['4 eggs'], '4 eggs'],
+    [['1 dozen eggs'], '4 eggs'],
+    [['2 eggs'], '4 eggs', 2, 'each', 0.5],
+    [['1 egg', '2 eggs'], '4 eggs', 1, 'each', 0.75],
+    [['1 cup flour'], '2 1/2 cups flour', 1.5, 'cup', 0.4],
+    [['4 tablespoons flour'], '1 cup flour', 0.75, 'cup', 0.25],
+    [['16 tablespoons flour'], '1 cup flour'],
+    [['125 g flour'], '1 cup flour'],
+    [['1 cup flour'], '250 g flour', 125, 'g', 0.5],
+    [['\u00bd cup milk'], '1 cup milk', 0.5, 'cup', 0.5],
+    [['0.1 pound butter', '0.2 pound butter'], '0.3 pound butter'],
+    [['1 lime'], '1 to 2 limes'],
+    [['1 lime'], '2 to 3 limes', { min: 1, max: 2 }, 'each', 0.5],
+    [['1 to 2 limes'], '2 limes', 1, 'each', 0.5],
+    [['0 eggs'], '2 eggs', 2, 'each', 0],
+    [['1 (14-ounce) can black beans'], '2 (14-ounce) cans black beans', 1, 'can', 0.5]
+  ].forEach(function([have, line, amount, unit, part]) {
+    it('should compare ' + have.join(' and ') + ' with ' + line, function() {
+      var result = check(have, [line]);
+
+      expect(result.notes).toStrictEqual([]);
+      if (amount === undefined) {
+        expect(result.missing).toStrictEqual([]);
+        expect(result.coverage).toBe(1);
+      } else {
+        expect(result.have).toStrictEqual([]);
+        expect(result.missing[0].amounts).toHaveLength(1);
+        expect(result.missing[0].amounts[0]).toMatchObject({ amount: amount, unit: unit });
+        expect(result.coverage).toBe(part);
+      }
+    });
+  });
+
+  // It is there, but the user has to check whether it is enough.
+  [
+    ['1 head garlic', '4 garlic cloves'],
+    ['100 g walnuts', '2 cups walnuts'],
+    ['1 to 20 eggs', '4 eggs'], // too wide to be a range
+    ['4 eggs', '1 to 20 eggs'],
+    ['1 can black beans', '2 (14-ounce) cans black beans'],
+    ['2 limes', 'limes']
+  ].forEach(function(row) {
+    it('should not compare ' + row[0] + ' with ' + row[1], function() {
+      var result = check([row[0]], [row[1]]);
+
+      expect(result.coverage).toBe(1);
+      expect(result.missing).toStrictEqual([]);
+      expect(result.notes).toStrictEqual([result.have[0] + ': amount not compared']);
+    });
+  });
+
+  it('should assume that a name without an amount is enough', function() {
+    var result = check(['flour'], ['20 cups flour']);
+
+    expect(result.coverage).toBe(1);
+    expect(result.notes).toStrictEqual([]);
+    expect(check(['flour', '1 cup flour'], ['20 cups flour']).notes).toStrictEqual(['flour: amount not compared']);
+  });
+
+  it('should not compare an uncertain amount of a recipe', function() {
+    var unclear = { quantity: '1 cup minus 2', measurement: 'tablespoons', description: 'jam' };
+
+    expect(recommend(['1 cup jam'], [[unclear]])[0].notes).toStrictEqual(['jam: amount not compared']);
+    expect(recommend([], [[unclear]])[0].missing)
+      .toStrictEqual([{ name: 'jam', amounts: [], notes: ['1 cup minus 2 tablespoons'] }]);
+  });
+
+  it('should compare what it can', function() {
+    var result = check(['1 cup basil'], ['2 cups basil', '3 sprigs basil']);
+
+    expect(result.missing).toStrictEqual([{ name: 'basil', amounts: [{ amount: 1, unit: 'cup' }], notes: [] }]);
+    expect(result.coverage).toBe(0.75);
+    expect(result.notes).toStrictEqual(['basil: amount not compared']);
+  });
+
+  it('should keep the notes of the recipe', function() {
+    expect(check([], ['2 large eggs']).missing[0].notes).toStrictEqual(['large']);
+  });
+});
+
+describe('names', function() {
+  it('should match like the shopping list', function() {
+    [
+      ['Large Onions', 'onion'],
+      ['jalape\u00f1o', '2 jalapenos'],
+      ['fresh thyme', '1 teaspoon chopped thyme'],
+      ['whole milk', '1 cup whole milk'],
+      ['ground beef', '1 pound ground beef']
+    ].forEach(function(row) {
+      expect(check([row[0]], [row[1]]).coverage).toBe(1);
+    });
+  });
+
+  it('should keep different products apart', function() {
+    [
+      ['flour', '1 cup all-purpose flour'],
+      ['milk', '1 cup whole milk'],
+      ['garlic', '1 teaspoon garlic powder'],
+      ['coriander', '1 cup cilantro'],
+      ['beef', '1 pound ground beef'],
+      ['minced beef', '1 pound ground beef']
+    ].forEach(function(row) {
+      expect(check([row[0]], [row[1]]).coverage).toBe(0);
+    });
+  });
+
+  it('should have at least 25 synonyms, each once', function() {
+    var synonyms = tables.aliases.concat(tables.cutNames).map(function(pair) { return keyOf(pair[1]); }),
+        names = tables.aliases.concat(tables.cutNames).map(function(pair) { return keyOf(pair[0]); });
+
+    expect(tables.aliases.length).toBeGreaterThanOrEqual(25);
+    expect(new Set(synonyms).size).toBe(synonyms.length);
+    // A canonical name is no synonym, or a match would depend on the direction.
+    expect(names.filter(function(name) { return synonyms.includes(name); })).toStrictEqual([]);
+  });
+
+  tables.aliases.concat(tables.cutNames).forEach(function([name, synonym]) {
+    it('should match ' + name + ' and ' + synonym, function() {
+      expect(keyOf(name)).not.toBe(keyOf(synonym));
+      [[name, synonym], [synonym, name]].forEach(function([have, needed]) {
+        expect(recommend([have], [[{ description: needed }]])[0].have).toStrictEqual([needed]);
+      });
+    });
+  });
+
+  it('should find the names that the parsers cut', function() {
+    ['tofu', 'tomatillos', 'tomatoes', 'tortillas'].forEach(function(name) {
+      expect(check([name], ['4 ' + name]).coverage).toBe(1);
+      expect(check(['2 ' + name], ['4 ' + name]).coverage).toBe(0.5);
+    });
+  });
+});
+
+describe('odd input', function() {
+  it('should return nothing for no recipes', function() {
+    expect(recommend([], [])).toStrictEqual([]);
+    expect(recommend(['eggs'], [])).toStrictEqual([]);
+  });
+
+  it('should cover nothing of a recipe without ingredients', function() {
+    expect(recommend(['eggs'], [{ id: 'a', ingredients: [{}, { quantity: '2' }] }, { id: 'b', ingredients: [] }])
+      .map(function(result) { return result.coverage; })).toStrictEqual([0, 0]);
+  });
+
+  it('should ignore empty texts', function() {
+    expect(recommend(['', '  ', ',', '()', '2'], [recipe('a', ['2 eggs'])])[0].coverage).toBe(0);
+  });
+
+  it('should never throw for a text in `have`', function() {
+    var random = createRandom(42),
+        pieces = ['1', '1/2', '0', '\u00bd', '1/0', '1e999', '-', ' ', '  ', '(', ')', ',', '.', '%', '\\', '$&', '\n', '\0', '\ud800',
+          '\ud83e\udd5a', '\u0301', 'cup', 'lb', 'or', 'and', 'to', 'plus', 'minus', 'x', 'eggs', 'flour', '__proto__', 'constructor',
+          'optional', '(14-ounce)', 'cans', 'tomatoes', 'T', 'c', '<b>', '[a-z]*'],
+        texts = Array.from({ length: 5000 }, function(_, i) {
+          return Array.from({ length: Math.floor(random() * 12) }, function() {
+            return i % 2 ? pieces[Math.floor(random() * pieces.length)] : String.fromCharCode(Math.floor(random() * 65536));
+          }).join(i % 4 === 1 ? ' ' : '');
+        }),
+        recipes = [recipe('a', ['4 eggs', '1 cup flour'])];
+
+    texts.forEach(function(text) {
+      var [result] = recommend([text], recipes);
+
+      if (!(result.coverage >= 0 && result.coverage <= 1)) throw new Error('coverage for ' + JSON.stringify(text));
+    });
+    expect(recommend(texts, recipes)).toHaveLength(1);
+  }, 60000);
+});
+
+describe('limits', function() {
+  it('should reject too many recipes or texts', function() {
+    expect(function() { recommend(new Array(10001).fill('egg'), []); }).toThrow(RangeError);
+    expect(function() { recommend([], new Array(100001).fill([])); }).toThrow(RangeError);
+    expect(recommend(new Array(10000).fill('egg'), [])).toStrictEqual([]);
+  });
+
+  it('should count only the first 300 ingredients, and say so', function() {
+    var ingredients = Array.from({ length: 301 }, function(_, i) { return { description: 'spice ' + i }; }),
+        [first] = recommend([], [ingredients.slice(0, 300)]),
+        [cut] = recommend([], [ingredients]);
+
+    expect(first.missingCount).toBe(300);
+    expect(first.notes).toStrictEqual([]);
+    expect(cut.missingCount).toBe(300);
+    expect(cut.notes).toStrictEqual(['only the first 300 ingredients count']);
+  });
+
+  it('should be fast for a very long text', function() {
+    var start = performance.now();
+
+    expect(recommend(['1 '.repeat(500000), 'egg '.repeat(500000)], [recipe('a', ['1 egg'])])[0].coverage).toBe(0);
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+
+  it('should rank 5,000 recipes of 20 ingredients in less than a second', function() {
+    var random = createRandom(7),
+        lines = inputs.recipes().flatMap(function(item) { return item.ingredients; }),
+        recipes = Array.from({ length: 5000 }, function(_, i) {
+          return { id: 'recipe-' + i, ingredients: shuffle(lines, random).slice(0, 20) };
+        }),
+        // The best of three, because other processes can slow down one of them.
+        times = [1, 2, 3].map(function() {
+          var start = performance.now();
+
+          expect(recommend(inputs.cases['some of it'].have, recipes)).toHaveLength(5000);
+          return performance.now() - start;
+        });
+
+    expect(Math.min.apply(null, times)).toBeLessThan(process.env.COVERAGE ? 5000 : 1000);
+  }, 60000);
+});
+
+describe('README example of the recommendation', function() {
+  it('should print what its comments say', function() {
+    var readme = fs.readFileSync(path.join(import.meta.dirname, '..', 'README.md'), 'utf8'),
+        section = readme.split('## Find a recipe for what you have')[1],
+        code = /```ts\n([^]*?)```/.exec(section)[1],
+        expected = code.match(/^\/\/ .*/gm).map(function(line) { return line.slice(3); }),
+        script = code.replace(/^import (\{[^}]*\}) from 'recipe-parser';/, 'const $1 = api;'),
+        printed = [];
+
+    new Function('api', 'console', script)(recipeParser, {
+      log: function() { printed.push(util.formatWithOptions.apply(null, [{ breakLength: Infinity }].concat(Array.from(arguments)))); }
+    });
+    expect(printed).toStrictEqual(expected);
+  });
+});
