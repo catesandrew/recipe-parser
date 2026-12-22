@@ -413,7 +413,7 @@ class SeriousEatsParser extends BaseRecipeParser {
       if (['boneless', 'bone-in'].includes(description.toLowerCase())) {
         const match = direction.match(beginsWithXChickenY);
         if (match) {
-          piece.direction = trim(match[2]);
+          piece.direction = trim(match[2]) || undefined;
           description = compact([description, trim(match[1])]).join(', ');
         }
       }
