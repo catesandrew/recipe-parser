@@ -65,7 +65,7 @@ console.log(ingredientsOf('salt and pepper'));
 // [ { description: 'kosher salt' }, { description: 'pepper' } ]
 ```
 
-Some lines make the parser throw a `TypeError`, and some parse wrongly.
+Some lines parse wrongly.
 [CHANGELOG.md](https://github.com/catesandrew/recipe-parser/blob/master/CHANGELOG.md)
 lists the known issues.
 

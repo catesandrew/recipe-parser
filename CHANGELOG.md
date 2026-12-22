@@ -36,7 +36,7 @@ this project follows [Semantic Versioning](https://semver.org/).
 
 - `parseIngredient(site, text)`.
 - `normalizeQuantity(text)` and `normalizeIngredient(parsed)`, which turn amounts into
-  numbers, ranges and canonical units. The parsers return what they did before. In the
+  numbers, ranges and canonical units. The parsers still return amounts as text. In the
   regression data, 293 of 316 ingredients (92.7%) get a numeric amount: 94.8% for Cook's
   Illustrated and 91.1% for Serious Eats. The others have no quantity. The Good Eats
   list holds names without amounts, so only 0.2% of those get one.
