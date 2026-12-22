@@ -1,20 +1,27 @@
 import log from '../log';
 import type { IngredientNode } from '../model/recipe';
+import { MAX_REPORT_LENGTH } from './limits';
 import type { ScrapedRecipe } from './mapping';
 import { prettify } from './page';
+
+function shorten(text: string): string {
+  return text.length > MAX_REPORT_LENGTH
+    ? text.slice(0, MAX_REPORT_LENGTH) + '…'
+    : text;
+}
 
 function reportIngredients(node: IngredientNode): void {
   if (Array.isArray(node)) {
     node.forEach(reportIngredients);
   } else if (node.isDivider) {
-    log.oklns(node.description);
+    log.oklns(shorten(node.description));
     reportIngredients(node.ingredients);
   } else {
     const { quantity, measurement, description, direction, alt } = node;
     let line = [quantity, measurement, description].filter(Boolean).join(' ');
     if (direction) line += ', ' + direction;
     if (alt) line += ` (${alt})`;
-    if (line) log.ok(prettify(line));
+    if (line) log.ok(prettify(shorten(line)));
   }
 }
 
@@ -24,7 +31,9 @@ function reportSection(
 ): void {
   log.writelns(name);
   lines.forEach((line, i) => {
-    if (line) log.oklns(lines.length > 1 ? `${i + 1} - ${line}` : line);
+    if (!line) return;
+    const text = shorten(line);
+    log.oklns(lines.length > 1 ? `${i + 1} - ${text}` : text);
   });
 }
 
