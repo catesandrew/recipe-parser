@@ -288,6 +288,29 @@ describe('amounts', function() {
     });
   });
 
+  // Numbers that are not exact, and units that convert.
+  [
+    ...['1/3', '2/3', '1 1/3', '2 1/3', '1/7', '3/7', '1/9', '1/6', '1/8'].map(function(amount) {
+      return [[amount + ' cup milk'], amount + ' cup milk'];
+    }),
+    [['16 teaspoons sugar'], '1/3 cup sugar'],
+    [['1/3 cup sugar'], '16 teaspoons sugar'],
+    [['1/3 cup sugar', '1/3 cup sugar', '1/3 cup sugar'], '1 cup sugar'],
+    [['1/9 pound butter'], '1/9 pound butter'],
+    [['16 ounces butter'], '1 pound butter'],
+    [['1 pound butter'], '453.59 g butter']
+  ].forEach(function([have, line]) {
+    it('should find enough in ' + have.join(' and ') + ' for ' + line, function() {
+      var [result] = recommend(have, [recipe('a', [line])], { maxMissing: 0, minCoverage: 1 });
+
+      expect(result).toMatchObject({ score: 1, coverage: 1, missing: [], missingCount: 0, notes: [] });
+    });
+  });
+
+  it('should still find a small shortage', function() {
+    expect(check(['0.99 cup milk'], ['1 cup milk'])).toMatchObject({ coverage: 0.99, missingCount: 1 });
+  });
+
   // It is there, but the user has to check whether it is enough.
   [
     ['1 head garlic', '4 garlic cloves'],

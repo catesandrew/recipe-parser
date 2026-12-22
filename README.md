@@ -277,6 +277,8 @@ garnish`, or under a heading that is just `Garnish`, `Topping` or `Optional`. A 
   id.
 - Write what you have as a name, or as an amount in digits and a name. A name without an
   amount is always enough.
+- Amounts are compared with a tolerance of one part in a billion, so 16 teaspoons are enough
+  for 1/3 cup.
 - If an amount does not convert to the unit of the recipe, or is not clear, the
   ingredient counts as there. `notes` then has a text such as
   `garlic: amount not compared`.
