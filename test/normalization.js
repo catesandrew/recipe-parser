@@ -232,6 +232,20 @@ describe('normalizeQuantity', function() {
     });
   });
 
+  // `2 12 oz` comes from the parsers as `2 to 12 oz`.
+  it('should be uncertain about a wide range', function() {
+    ['2 to 12 oz', '1 to 12 tablespoons', '1 to 4 cups', '100 g to 400', '1 to 500 g', '1 to 10'].forEach(function(text) {
+      var actual = quantity.normalizeQuantity(text);
+
+      expect(actual.uncertain).toBe(true);
+      expect(actual.amount).toBeUndefined();
+    });
+    expect(quantity.normalizeQuantity('2 to 12 oz'))
+      .toStrictEqual({ note: 'wide range: 2 to 12 oz', uncertain: true, text: '2 to 12 oz' });
+    expect(quantity.normalizeQuantity('1 to 3 cups').amount).toStrictEqual(range(1, 3));
+    expect(quantity.normalizeQuantity('2 to 8 cloves').amount).toStrictEqual(range(2, 8));
+  });
+
   it('should tell the kinds of units apart', function() {
     expect(['2 cups', '2 g', '2 cans'].map(function(text) {
       return quantity.normalizeQuantity(text).kind;
@@ -492,7 +506,7 @@ describe('normalizeIngredient', function() {
       ['2 T', '2 T'], ['2 c', '2 c'], ['2 T bone steaks', '2 T'],
       ['1 cup minus 1 tbsp flour', '1 cup minus 1 tbsp'], ['1 cup to 2 cups milk', '1 cup to 2 cups'],
       ['1 cup/240 ml milk', '1 cup 240 ml'], ['1 quarter cup milk', '1 quarter cup milk'],
-      ['1e3 g flour', '1 e3 g flour'], ['1 000 g flour', '1 to 000 g'], ['1 500 g flour', '1 to 500 g'],
+      ['1e3 g flour', '1 e3 g flour'], ['1 000 g flour', '1 to 000 g'],
       ['1,000 g flour', '1 000 g flour'], ['1 1/2 1/2 cups milk', '1 1/2 to 1/2 cups'],
       ['1 1/0 cups milk', '1 1/0 cups'], ['2% milk', '2 % milk'],
       ['3 pounds \u00bd-inch-thick steaks', '3 pounds \u00bd-inch-thick steaks'],
@@ -514,6 +528,21 @@ describe('normalizeIngredient', function() {
         expect(normalize(row[0]))
           .toStrictEqual([{ note: row[1].replaceAll('\u00bd', '1/2'), uncertain: true, text: row[1] }]);
       });
+    });
+
+    // The parsers write ` to ` between two adjacent numbers.
+    it('should not make a range of a count and a size', function() {
+      [
+        ['2 12 oz steaks', '2 to 12 oz'], ['4 16 ounce steaks', '4 to 16 ounce'],
+        ['1 12 oz steak', '1 to 12 oz'], ['1 500 g flour', '1 to 500 g'],
+        ['1 to 12 tablespoons milk', '1 to 12 tablespoons']
+      ].forEach(function(row) {
+        expect(normalize(row[0])).toStrictEqual([{ note: 'wide range: ' + row[1], uncertain: true, text: row[1] }]);
+      });
+      expect(normalize('1-2 cups milk')[0].amount).toStrictEqual(range(1, 2));
+      expect(normalize('2 to 3 lb beef')[0].amount).toStrictEqual(range(2, 3));
+      expect(normalize('1 to 3 tablespoons milk')[0].amount).toStrictEqual(range(1, 3));
+      expect(normalize('2 to 8 limes')[0].amount).toStrictEqual(range(2, 8));
     });
 
     // The parsers split these at `and` or `or`.

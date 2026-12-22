@@ -117,8 +117,11 @@ limes`. `five spice powder` is `uncertain`.
   `loosely`, `firmly` or `tightly packed`) and `US`. Any other word before a measure or
   a package, as in `1 metric cup milk`, makes the amount `uncertain`.
 - The letters `T`, `t` and `c` are units only before the name of a food.
-- The parsers read two adjacent numbers as a range. `2 14 oz cans` is therefore
-  `uncertain`, but `2 12 oz steaks` becomes 2 to 12 oz. Write `2 (12 oz) steaks`.
+- The parsers read two adjacent numbers as a range: `2 12 oz steaks` becomes `2 to 12 oz`.
+  A range of a volume or a mass is therefore `uncertain` when its end is 4 times its start or
+  more, and any other range from 10 times. The `note` is then `wide range: 2 to 12 oz`. A
+  smaller range, such as the `2 to 6 oz` of `2 6 oz fillets`, looks like a real one and
+  stays. Write `2 (6 oz) fillets`.
 - Cups, spoons and ounces are US units. `oz` is always a mass, so `8 ounces milk` is
   read as a mass too, although the cook may mean fluid ounces.
 - Volume converts to mass only for about 15 pantry items, such as butter, sugar and

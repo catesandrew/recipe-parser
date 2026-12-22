@@ -375,9 +375,19 @@ export function normalizeQuantity(text: string): NormalizedQuantity {
   if (isPackageSize || hasNumber(others) || otherJoiner.test(others)) {
     return unclear(text);
   }
+  if (isTooWide(amount, unit)) {
+    return { ...unclear(text), note: `wide range: ${cleanText(text)}` };
+  }
   notes.push(others.replace(/^[\s,;:]+/, ''));
   // '2 large' counts things.
   return build(text, amount, unit ?? (size ? 'each' : undefined), notes);
+}
+
+// The parsers write ' to ' between two numbers without a word: '2 12 oz steaks' becomes
+// '2 to 12 oz'. Hardly a cook asks for a range that wide, least of all of a measure.
+function isTooWide(amount: Amount, unit: Unit | undefined): boolean {
+  const limit = unit && kindOf(unit) !== 'count' ? 4 : 10;
+  return typeof amount === 'object' && amount.max >= limit * amount.min;
 }
 
 // '2 x 400g tins' is 2 tins with the note '400g'.
@@ -541,12 +551,6 @@ function findAmountText(ingredient: Ingredient): {
   return { text: join(text, container || ''), isClear: true };
 }
 
-// The parsers also write ' to ' between two numbers without a word: '1 500 g' becomes
-// '1 to 500'. No cook asks for a range that wide.
-function isTooWide(amount: Amount | undefined): boolean {
-  return typeof amount === 'object' && amount.max >= 10 * amount.min;
-}
-
 // 'grain bread' after 'seven' and 'pot meal' after 'one': the number is a part of the name.
 const isNamePart =
   /^(?:bean|cheese|course|grain|layer|minute|pan|pepper|pot|spice|star|way)\b/i;
@@ -597,9 +601,6 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
   if (quantity || /^[\u00bc-\u00be\u2150-\u215e]/.test(description)) {
     const { text, isClear } = findAmountText(ingredient);
     const normalized = isClear ? normalizeQuantity(text) : unclear(text);
-    if (isTooWide(normalized.amount)) {
-      return { ...ingredient, normalized: unclear(text) };
-    }
     const isCount =
       normalized.amount !== undefined && !normalized.unit && !measurement;
     return {
