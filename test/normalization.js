@@ -554,6 +554,14 @@ describe('normalizeIngredient', function() {
       ].forEach(function(row) {
         expect(normalize(row[0])).toStrictEqual([{ note: 'wide range: ' + row[1], uncertain: true, text: row[1] }]);
       });
+      ['2 6 oz fillets', '2 5 oz cans tuna'].forEach(function(line) {
+        expect(normalize(line)[0].uncertain, line).toBe(true);
+      });
+      // A known limit: the parsers return the same for both lines.
+      [['4 6 oz steaks', '4-6 oz steaks'], ['2 3 lb chickens', '2-3 lb chickens']].forEach(function(lines) {
+        expect(recipeParser.parseIngredient(site, lines[0])).toStrictEqual(recipeParser.parseIngredient(site, lines[1]));
+      });
+      expect(normalize('4 6 oz steaks')[0].amount).toStrictEqual(range(4, 6));
       expect(normalize('1-2 cups milk')[0].amount).toStrictEqual(range(1, 2));
       expect(normalize('2 to 3 lb beef')[0].amount).toStrictEqual(range(2, 3));
       expect(normalize('1 to 3 tablespoons milk')[0].amount).toStrictEqual(range(1, 3));
