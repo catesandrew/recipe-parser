@@ -3,6 +3,5 @@ coverage/
 dist/
 
 # Legacy style
-README.md
 data/
 test/
