@@ -175,7 +175,6 @@ fixed in a change of its own.
   as in `2 6 oz fillets`.
 - `4 6 oz steaks` gets the quantity `4 to 6`, exactly like `4-6 oz steaks`. Its normalized
   amount is therefore a range of 4 to 6 oz, and that of `2 3 lb chickens` 2 to 3 lb.
-- `1 and 1/2 cups milk` parses as two ingredients, `1` and `1/2 cups milk`.
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
