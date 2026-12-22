@@ -95,19 +95,24 @@ export interface ShoppingList {
   aisles: ShoppingAisle[];
 }
 
-// An item to which lines are still added. The sets keep the order, without duplicates.
-interface Draft {
-  name: string;
-  product: string;
+/** Amounts to which more are added. */
+export interface Sums {
   amounts: Quantity[];
   /** The same amounts, by the size of what they count. */
   bySize: Map<string, Quantity[]>;
   notes: Set<string>;
+}
+
+// An item to which lines are still added. The sets keep the order, without duplicates.
+interface Draft extends Sums {
+  name: string;
+  product: string;
   sources: Set<string>;
   pantry: boolean;
 }
 
-interface Line {
+/** One ingredient of a recipe. */
+export interface Line {
   name: string;
   /** What to buy, by which lines are merged. See `findProduct`. */
   product: string;
@@ -115,9 +120,16 @@ interface Line {
   form?: Form;
   quantity?: Quantity;
   notes: string[];
+  /** Whether the recipe says that it is optional or a garnish. */
+  isOptional: boolean;
+  /**
+   * The names in `butter or margarine`. The lines of one choice share one array, so
+   * that they can be found.
+   */
+  choice?: readonly string[];
 }
 
-const defaultPantry: readonly string[] = [
+export const defaultPantry: readonly string[] = [
   'salt',
   'kosher salt',
   'sea salt',
@@ -135,12 +147,12 @@ const defaultPantry: readonly string[] = [
 ];
 
 // Compare code units. The order of `localeCompare` depends on the machine.
-function compare(a: string, b: string): number {
+export function compare(a: string, b: string): number {
   return a < b ? -1 : Number(a > b);
 }
 
 // Two names that are longer than the limit are only the same when all of it is.
-function keyOf(name: string): string {
+export function keyOf(name: string): string {
   const short = shorten(name);
   return nameWords(short).join(' ') + name.slice(short.length).toLowerCase();
 }
@@ -156,7 +168,7 @@ function isStaple({ quantity }: Line, staple: string | undefined): boolean {
 }
 
 // Drop the noise of floating point numbers, such as in 0.1 + 0.2.
-function round(value: number): number {
+export function round(value: number): number {
   return Number(value.toPrecision(12));
 }
 
@@ -304,7 +316,16 @@ function toLine(parsed: Ingredient, labels: readonly string[]): Line {
     form,
     notes: [...notes, ingredient.measurement ?? ''],
   });
-  return { name, product, form, quantity, notes };
+  return {
+    name,
+    product,
+    form,
+    quantity,
+    notes,
+    isOptional: [name, ingredient.direction, ...notes].some(
+      (item) => item && /\b(?:optional|garnish)/i.test(item),
+    ),
+  };
 }
 
 // `Array.isArray` alone does not know a read-only array.
@@ -366,7 +387,7 @@ function listOthers(line: Line, named: readonly Line[]): string[] {
   ];
 }
 
-function toLines(
+export function toLines(
   node: ShoppingIngredient,
   labels: readonly string[] = [],
 ): Line[] {
@@ -391,14 +412,18 @@ function toLines(
     : ingredients;
   const lines = toLines(alternatives, labels);
   const named = lines.filter((line) => line.name);
+  const choice = lines.map((line) => line.name);
+  const isOptional = lines.some((line) => line.isOptional);
   return lines.map((line) => ({
     ...line,
+    choice,
+    isOptional,
     notes: [...line.notes, ...listOthers(line, named)],
   }));
 }
 
 // The size in one unit of its kind, because 1 lb and 16 oz are the same size.
-function sizeKey(size: Quantity['size']): string {
+export function sizeKey(size: Quantity['size']): string {
   if (!size) return '';
   const base = kindOf(size.unit) === 'mass' ? 'g' : 'ml';
   const amount = convertQuantity(size.amount, size.unit, base) ?? size.amount;
@@ -409,7 +434,7 @@ function sizeKey(size: Quantity['size']): string {
 
 // Add to the first amount that converts, in place. A sum that is too large for a number
 // stays apart, with a note.
-function addQuantity(item: Draft, added: Quantity, name: string): void {
+export function addQuantity(item: Sums, added: Quantity, name: string): void {
   const key = sizeKey(added.size);
   const sameSize = item.bySize.get(key) ?? [];
   item.bySize.set(key, sameSize);
@@ -452,6 +477,21 @@ function positionalId(
   return unique;
 }
 
+/** Get the id of each recipe, or else its title or its position. */
+export function identify(
+  recipes: readonly (ShoppingRecipe | readonly ShoppingIngredient[])[],
+): { source: string; ingredients: ShoppingIngredient }[] {
+  const given = recipes.map((recipe) =>
+    isList(recipe) ? { ingredients: recipe } : recipe,
+  );
+  const ids = given.map(({ id, title }: ShoppingRecipe) => id || title);
+  const usedIds = new Set(ids);
+  return given.map(({ ingredients }, index) => ({
+    source: ids[index] || positionalId(index + 1, usedIds),
+    ingredients,
+  }));
+}
+
 /**
  * Make one shopping list for some recipes, by aisle of the store.
  *
@@ -487,21 +527,11 @@ export function buildShoppingList(
   );
   const items = new Map<string, Draft>();
 
-  const given = recipes.map((recipe) =>
-    isList(recipe) ? { ingredients: recipe } : recipe,
+  const sorted = identify(recipes).sort(
+    (a, b) =>
+      compare(a.source, b.source) ||
+      compare(JSON.stringify(a.ingredients), JSON.stringify(b.ingredients)),
   );
-  const ids = given.map(({ id, title }: ShoppingRecipe) => id || title);
-  const usedIds = new Set(ids);
-  const sorted = given
-    .map(({ ingredients }, index) => ({
-      source: ids[index] || positionalId(index + 1, usedIds),
-      ingredients,
-    }))
-    .sort(
-      (a, b) =>
-        compare(a.source, b.source) ||
-        compare(JSON.stringify(a.ingredients), JSON.stringify(b.ingredients)),
-    );
 
   const lines = sorted
     .flatMap(({ source, ingredients }) =>
