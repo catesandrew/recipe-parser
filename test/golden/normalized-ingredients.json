@@ -1,0 +1,2398 @@
+[
+  {
+    "parser": "ci",
+    "input": "2 lb beef",
+    "result": {
+      "quantity": "2",
+      "description": "lb beef",
+      "normalized": {
+        "amount": 2,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "2 lb"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 lbs. beef",
+    "result": {
+      "quantity": "2",
+      "description": "lbs. beef",
+      "normalized": {
+        "amount": 2,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "2 lbs."
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 oz cheese",
+    "result": {
+      "quantity": "2",
+      "description": "oz cheese",
+      "normalized": {
+        "amount": 2,
+        "unit": "oz",
+        "kind": "mass",
+        "text": "2 oz"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 g saffron",
+    "result": {
+      "quantity": "2",
+      "description": "g saffron",
+      "normalized": {
+        "amount": 2,
+        "unit": "g",
+        "kind": "mass",
+        "text": "2 g"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 kg potatoes",
+    "result": {
+      "quantity": "2",
+      "description": "kg potatoes",
+      "normalized": {
+        "amount": 2,
+        "unit": "kg",
+        "kind": "mass",
+        "text": "2 kg"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 ml vanilla",
+    "result": {
+      "quantity": "2",
+      "description": "ml vanilla",
+      "normalized": {
+        "amount": 2,
+        "unit": "ml",
+        "kind": "volume",
+        "text": "2 ml"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 l stock",
+    "result": {
+      "quantity": "2",
+      "description": "l stock",
+      "normalized": {
+        "amount": 2,
+        "unit": "l",
+        "kind": "volume",
+        "text": "2 l"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 tsp salt",
+    "result": {
+      "quantity": "2",
+      "description": "tsp salt",
+      "normalized": {
+        "amount": 2,
+        "unit": "tsp",
+        "kind": "volume",
+        "text": "2 tsp"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 tbsp butter",
+    "result": {
+      "quantity": "2",
+      "description": "tbsp butter",
+      "normalized": {
+        "amount": 2,
+        "unit": "tbsp",
+        "kind": "volume",
+        "text": "2 tbsp"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 Tbsp. butter",
+    "result": {
+      "quantity": "2",
+      "description": "Tbsp. butter",
+      "normalized": {
+        "amount": 2,
+        "unit": "tbsp",
+        "kind": "volume",
+        "text": "2 Tbsp."
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 T butter",
+    "result": {
+      "quantity": "2",
+      "description": "T butter",
+      "normalized": {
+        "amount": 2,
+        "unit": "tbsp",
+        "kind": "volume",
+        "text": "2 T"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 t salt",
+    "result": {
+      "quantity": "2",
+      "description": "t salt",
+      "normalized": {
+        "amount": 2,
+        "unit": "tsp",
+        "kind": "volume",
+        "text": "2 t"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 c flour",
+    "result": {
+      "quantity": "2",
+      "description": "c flour",
+      "normalized": {
+        "amount": 2,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "2 c"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 c. sugar",
+    "result": {
+      "quantity": "2",
+      "description": "c. sugar",
+      "normalized": {
+        "amount": 2,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "2 c."
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 fl oz rum",
+    "result": {
+      "quantity": "2",
+      "description": "fl oz rum",
+      "normalized": {
+        "amount": 2,
+        "unit": "fl oz",
+        "kind": "volume",
+        "text": "2 fl oz"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 fl. oz. rum",
+    "result": {
+      "quantity": "2",
+      "description": "fl. oz. rum",
+      "normalized": {
+        "amount": 2,
+        "unit": "fl oz",
+        "kind": "volume",
+        "text": "2 fl. oz."
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 pt cream",
+    "result": {
+      "quantity": "2",
+      "description": "pt cream",
+      "normalized": {
+        "amount": 2,
+        "unit": "pint",
+        "kind": "volume",
+        "text": "2 pt"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 qt stock",
+    "result": {
+      "quantity": "2",
+      "description": "qt stock",
+      "normalized": {
+        "amount": 2,
+        "unit": "quart",
+        "kind": "volume",
+        "text": "2 qt"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 pkg yeast",
+    "result": {
+      "quantity": "2",
+      "description": "pkg yeast",
+      "normalized": {
+        "amount": 2,
+        "unit": "package",
+        "kind": "count",
+        "text": "2 pkg"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 doz eggs",
+    "result": {
+      "quantity": "2",
+      "description": "doz eggs",
+      "normalized": {
+        "amount": 2,
+        "unit": "dozen",
+        "kind": "count",
+        "text": "2 doz"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "250g flour",
+    "result": {
+      "quantity": "250",
+      "description": "g flour",
+      "normalized": {
+        "amount": 250,
+        "unit": "g",
+        "kind": "mass",
+        "text": "250 g"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "250ml milk",
+    "result": {
+      "quantity": "250",
+      "description": "ml milk",
+      "normalized": {
+        "amount": 250,
+        "unit": "ml",
+        "kind": "volume",
+        "text": "250 ml"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 cups flour",
+    "result": {
+      "quantity": "2",
+      "measurement": "cups",
+      "description": "flour",
+      "normalized": {
+        "amount": 2,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "2 cups"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1/2 teaspoon salt",
+    "result": {
+      "quantity": "1/2",
+      "measurement": "teaspoon",
+      "description": "kosher salt",
+      "normalized": {
+        "amount": 0.5,
+        "unit": "tsp",
+        "kind": "volume",
+        "text": "1/2 teaspoon"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 1/2 pounds beef",
+    "result": {
+      "quantity": "1 1/2",
+      "measurement": "pounds",
+      "description": "beef",
+      "normalized": {
+        "amount": 1.5,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 1/2 pounds"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "8 ounces milk",
+    "result": {
+      "quantity": "8",
+      "measurement": "ounces",
+      "description": "milk",
+      "normalized": {
+        "amount": 8,
+        "unit": "oz",
+        "kind": "mass",
+        "text": "8 ounces"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 fluid ounces rum",
+    "result": {
+      "quantity": "2",
+      "description": "fluid ounces rum",
+      "normalized": {
+        "amount": 2,
+        "unit": "fl oz",
+        "kind": "volume",
+        "text": "2 fluid ounces"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 pinch salt",
+    "result": {
+      "quantity": "1",
+      "measurement": "pinch",
+      "description": "kosher salt",
+      "normalized": {
+        "amount": 1,
+        "unit": "pinch",
+        "kind": "count",
+        "text": "1 pinch"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 dozen eggs",
+    "result": {
+      "quantity": "2",
+      "measurement": "dozen",
+      "description": "eggs",
+      "normalized": {
+        "amount": 2,
+        "unit": "dozen",
+        "kind": "count",
+        "text": "2 dozen"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 head lettuce",
+    "result": {
+      "quantity": "1",
+      "measurement": "head",
+      "description": "lettuce",
+      "normalized": {
+        "amount": 1,
+        "unit": "head",
+        "kind": "count",
+        "text": "1 head"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "4 cloves garlic, minced",
+    "result": {
+      "quantity": "4",
+      "description": "garlic cloves",
+      "direction": "minced",
+      "normalized": {
+        "amount": 4,
+        "text": "4",
+        "unit": "each",
+        "kind": "count"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 limes, cut into wedges",
+    "result": {
+      "quantity": "2",
+      "description": "limes",
+      "direction": "cut into wedges",
+      "normalized": {
+        "amount": 2,
+        "text": "2",
+        "unit": "each",
+        "kind": "count"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 large eggs",
+    "result": {
+      "quantity": "2",
+      "measurement": "large",
+      "description": "eggs",
+      "normalized": {
+        "amount": 2,
+        "unit": "each",
+        "kind": "count",
+        "note": "large",
+        "text": "2 large"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 T-bone steaks",
+    "result": {
+      "quantity": "2",
+      "description": "T-bone steaks",
+      "normalized": {
+        "amount": 2,
+        "text": "2",
+        "unit": "each",
+        "kind": "count"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "kosher salt, to taste",
+    "result": {
+      "description": "kosher salt",
+      "direction": "to taste",
+      "normalized": {
+        "note": "to taste",
+        "text": "to taste"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "Cooking spray",
+    "result": {
+      "description": "Cooking spray"
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "salt and pepper",
+    "result": [
+      {
+        "description": "kosher salt"
+      },
+      {
+        "description": "pepper"
+      }
+    ]
+  },
+  {
+    "parser": "ci",
+    "input": "1½ cups milk",
+    "result": {
+      "quantity": "1",
+      "measurement": "cups",
+      "description": "½ milk",
+      "normalized": {
+        "amount": 1.5,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "1 ½ cups"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1½ lb beef",
+    "result": {
+      "quantity": "1",
+      "description": "½ lb beef",
+      "normalized": {
+        "amount": 1.5,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 ½ lb"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "½ lime",
+    "result": {
+      "description": "½ lime",
+      "normalized": {
+        "amount": 0.5,
+        "text": "½",
+        "unit": "each",
+        "kind": "count"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "½ tsp salt",
+    "result": {
+      "description": "½ tsp salt",
+      "normalized": {
+        "amount": 0.5,
+        "unit": "tsp",
+        "kind": "volume",
+        "text": "½ tsp"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1-2 lb beef",
+    "result": {
+      "quantity": "1 to 2",
+      "description": "lb beef",
+      "normalized": {
+        "amount": {
+          "min": 1,
+          "max": 2
+        },
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 to 2 lb"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 to 2 cups milk",
+    "result": {
+      "quantity": "1 to 2",
+      "measurement": "cups",
+      "description": "milk",
+      "normalized": {
+        "amount": {
+          "min": 1,
+          "max": 2
+        },
+        "unit": "cup",
+        "kind": "volume",
+        "text": "1 to 2 cups"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "100 to 150 g flour",
+    "result": {
+      "quantity": "100 to 150",
+      "description": "g flour",
+      "normalized": {
+        "amount": {
+          "min": 100,
+          "max": 150
+        },
+        "unit": "g",
+        "kind": "mass",
+        "text": "100 to 150 g"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1½-2 cups milk",
+    "result": {
+      "quantity": "1",
+      "description": "½-2 cups milk",
+      "normalized": {
+        "note": "1 1/2-2 cups milk",
+        "uncertain": true,
+        "text": "1 ½-2 cups milk"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "¼ to ½ tsp salt",
+    "result": {
+      "description": "¼ to ½ tsp salt",
+      "normalized": {
+        "note": "1/4 to 1/2",
+        "uncertain": true,
+        "text": "¼ to ½"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "3 pounds ½-inch-thick steaks",
+    "result": {
+      "quantity": "3",
+      "measurement": "pounds",
+      "description": "½-inch-thick steaks",
+      "normalized": {
+        "note": "3 pounds 1/2-inch-thick steaks",
+        "uncertain": true,
+        "text": "3 pounds ½-inch-thick steaks"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 ½-inch pieces ginger",
+    "result": {
+      "quantity": "2",
+      "description": "½-inch pieces ginger",
+      "normalized": {
+        "note": "2 1/2-inch pieces ginger",
+        "uncertain": true,
+        "text": "2 ½-inch pieces ginger"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 2-inch piece ginger",
+    "result": {
+      "quantity": "1 to 2",
+      "description": "-inch piece ginger",
+      "normalized": {
+        "note": "1 to 2 -inch piece ginger",
+        "uncertain": true,
+        "text": "1 to 2 -inch piece ginger"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 lb 4 oz beef",
+    "result": {
+      "quantity": "1",
+      "description": "lb 4 oz beef",
+      "normalized": {
+        "amount": 1.25,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 lb 4 oz"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 lb, 4 oz beef",
+    "result": {
+      "quantity": "1",
+      "description": "lb",
+      "alt": "4 oz beef",
+      "normalized": {
+        "amount": 1.25,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 lb 4 oz"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 pound 4 ounces beef",
+    "result": {
+      "quantity": "1",
+      "measurement": "pound",
+      "description": "4 ounces beef",
+      "normalized": {
+        "amount": 1.25,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 pound 4 ounces"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 cups, 3 tbsp milk",
+    "result": {
+      "quantity": "2",
+      "measurement": "cups",
+      "description": "3 tbsp milk",
+      "normalized": {
+        "amount": 2.1875,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "2 cups 3 tbsp"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 cups plus 3 tbsp milk",
+    "result": {
+      "quantity": "2",
+      "measurement": "cups",
+      "description": "plus 3 tbsp milk",
+      "normalized": {
+        "amount": 2.1875,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "2 cups plus 3 tbsp"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 cup and 2 tablespoons milk",
+    "result": [
+      {
+        "quantity": "1",
+        "measurement": "cup",
+        "normalized": {
+          "amount": 1,
+          "unit": "cup",
+          "kind": "volume",
+          "text": "1 cup"
+        }
+      },
+      {
+        "quantity": "2",
+        "measurement": "tablespoons",
+        "description": "milk",
+        "normalized": {
+          "amount": 2,
+          "unit": "tbsp",
+          "kind": "volume",
+          "text": "2 tablespoons"
+        }
+      }
+    ]
+  },
+  {
+    "parser": "ci",
+    "input": "1 cup minus 1 tbsp flour",
+    "result": {
+      "quantity": "1",
+      "measurement": "cup",
+      "description": "minus 1 tbsp flour",
+      "normalized": {
+        "note": "1 cup minus 1 tbsp",
+        "uncertain": true,
+        "text": "1 cup minus 1 tbsp"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 cup to 2 cups milk",
+    "result": {
+      "quantity": "1",
+      "measurement": "cup",
+      "description": "to 2 cups milk",
+      "normalized": {
+        "note": "1 cup to 2 cups",
+        "uncertain": true,
+        "text": "1 cup to 2 cups"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 cup/240 ml milk",
+    "result": {
+      "quantity": "1",
+      "measurement": "cup",
+      "description": "240 ml milk",
+      "normalized": {
+        "note": "1 cup 240 ml",
+        "uncertain": true,
+        "text": "1 cup 240 ml"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 lb/900 g beef",
+    "result": {
+      "quantity": "2",
+      "description": "lb/900 g beef",
+      "normalized": {
+        "note": "2 lb /900 g beef",
+        "uncertain": true,
+        "text": "2 lb /900 g beef"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 lb (450 g) beef",
+    "result": {
+      "quantity": "1",
+      "description": "lb beef",
+      "alt": "450 g",
+      "normalized": {
+        "amount": 1,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 lb"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 (14 oz) cans tomatoes",
+    "result": {
+      "quantity": "2 (14 oz)",
+      "measurement": "cans",
+      "description": "tomatoes",
+      "normalized": {
+        "amount": 2,
+        "unit": "can",
+        "kind": "count",
+        "note": "14 oz",
+        "text": "2 (14 oz) cans"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 14 oz cans tomatoes",
+    "result": {
+      "quantity": "2 to 14",
+      "description": "oz cans tomatoes",
+      "normalized": {
+        "note": "2 to 14 oz cans",
+        "uncertain": true,
+        "text": "2 to 14 oz cans"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 14-oz can tomatoes",
+    "result": {
+      "quantity": "1 to 14",
+      "description": "-oz can tomatoes",
+      "normalized": {
+        "note": "1 to 14 -oz can tomatoes",
+        "uncertain": true,
+        "text": "1 to 14 -oz can tomatoes"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "10 ounce bag tortilla chips",
+    "result": {
+      "quantity": "10",
+      "measurement": "ounce bag",
+      "description": "tortilla chips",
+      "normalized": {
+        "amount": 10,
+        "unit": "oz",
+        "kind": "mass",
+        "note": "bag",
+        "text": "10 ounce bag"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 package 10 ounces spinach",
+    "result": {
+      "quantity": "1",
+      "measurement": "package",
+      "description": "10 ounces spinach",
+      "normalized": {
+        "amount": 1,
+        "unit": "package",
+        "kind": "count",
+        "note": "10 ounces",
+        "text": "1 package 10 ounces"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 x 400g tins tomatoes",
+    "result": {
+      "quantity": "2",
+      "description": "x 400g tins tomatoes",
+      "normalized": {
+        "amount": 2,
+        "unit": "tin",
+        "kind": "count",
+        "note": "400g",
+        "text": "2 x 400g tins"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2x400g tins tomatoes",
+    "result": {
+      "quantity": "2",
+      "description": "x400g tins tomatoes",
+      "normalized": {
+        "amount": 2,
+        "unit": "tin",
+        "kind": "count",
+        "note": "400g",
+        "text": "2 x 400g tins"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 x 400g",
+    "result": {
+      "quantity": "2",
+      "description": "x 400g",
+      "normalized": {
+        "amount": 2,
+        "unit": "each",
+        "kind": "count",
+        "note": "400g",
+        "text": "2 x 400g"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2x400g",
+    "result": {
+      "quantity": "2",
+      "description": "x400g",
+      "normalized": {
+        "amount": 2,
+        "unit": "each",
+        "kind": "count",
+        "note": "400g",
+        "text": "2 x 400g"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 quarter cup milk",
+    "result": {
+      "quantity": "1",
+      "description": "quarter cup milk",
+      "normalized": {
+        "note": "1 quarter cup milk",
+        "uncertain": true,
+        "text": "1 quarter cup milk"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "a quarter cup milk",
+    "result": {
+      "description": "a quarter cup milk"
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "two thirds cup milk",
+    "result": {
+      "description": "two thirds cup milk"
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1e3 g flour",
+    "result": {
+      "quantity": "1",
+      "description": "e3 g flour",
+      "normalized": {
+        "note": "1 e3 g flour",
+        "uncertain": true,
+        "text": "1 e3 g flour"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 000 g flour",
+    "result": {
+      "quantity": "1 to 000",
+      "description": "g flour",
+      "normalized": {
+        "note": "1 to 000 g",
+        "uncertain": true,
+        "text": "1 to 000 g"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1,000 g flour",
+    "result": {
+      "quantity": "1",
+      "alt": "000 g flour",
+      "normalized": {
+        "note": "1 000 g flour",
+        "uncertain": true,
+        "text": "1 000 g flour"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 1/2 1/2 cups milk",
+    "result": {
+      "quantity": "1 1/2 to 1/2",
+      "measurement": "cups",
+      "description": "milk",
+      "normalized": {
+        "note": "1 1/2 to 1/2 cups",
+        "uncertain": true,
+        "text": "1 1/2 to 1/2 cups"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 1/0 cups milk",
+    "result": {
+      "quantity": "1 1/0",
+      "measurement": "cups",
+      "description": "milk",
+      "normalized": {
+        "note": "1 1/0 cups",
+        "uncertain": true,
+        "text": "1 1/0 cups"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2% milk",
+    "result": {
+      "quantity": "2",
+      "description": "% milk",
+      "normalized": {
+        "note": "2 % milk",
+        "uncertain": true,
+        "text": "2 % milk"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 T bone steaks",
+    "result": {
+      "quantity": "2",
+      "description": "T bone steaks",
+      "normalized": {
+        "note": "2 T",
+        "uncertain": true,
+        "text": "2 T"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 T",
+    "result": {
+      "quantity": "2",
+      "description": "T",
+      "normalized": {
+        "note": "2 T",
+        "uncertain": true,
+        "text": "2 T"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 c",
+    "result": {
+      "quantity": "2",
+      "description": "c",
+      "normalized": {
+        "note": "2 c",
+        "uncertain": true,
+        "text": "2 c"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 lb beef and pork",
+    "result": [
+      {
+        "quantity": "2",
+        "description": "lb beef",
+        "normalized": {
+          "amount": 2,
+          "unit": "lb",
+          "kind": "mass",
+          "text": "2 lb"
+        }
+      },
+      {
+        "quantity": "2",
+        "description": "pork",
+        "normalized": {
+          "note": "2",
+          "uncertain": true,
+          "text": "2"
+        }
+      }
+    ]
+  },
+  {
+    "parser": "ci",
+    "input": "2 cups butter or margarine",
+    "result": {
+      "description": "Or",
+      "isDivider": true,
+      "ingredients": [
+        {
+          "quantity": "2",
+          "measurement": "cups",
+          "description": "butter",
+          "normalized": {
+            "amount": 2,
+            "unit": "cup",
+            "kind": "volume",
+            "text": "2 cups"
+          }
+        },
+        {
+          "quantity": "2",
+          "measurement": "cups",
+          "description": "margarine",
+          "normalized": {
+            "amount": 2,
+            "unit": "cup",
+            "kind": "volume",
+            "text": "2 cups"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 lb beef",
+    "result": {
+      "quantity": "2",
+      "description": "lb beef",
+      "normalized": {
+        "amount": 2,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "2 lb"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 lbs. beef",
+    "result": {
+      "quantity": "2",
+      "description": "lbs. beef",
+      "normalized": {
+        "amount": 2,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "2 lbs."
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 oz cheese",
+    "result": {
+      "quantity": "2",
+      "description": "oz cheese",
+      "normalized": {
+        "amount": 2,
+        "unit": "oz",
+        "kind": "mass",
+        "text": "2 oz"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 g saffron",
+    "result": {
+      "quantity": "2",
+      "description": "g saffron",
+      "normalized": {
+        "amount": 2,
+        "unit": "g",
+        "kind": "mass",
+        "text": "2 g"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 kg potatoes",
+    "result": {
+      "quantity": "2",
+      "description": "kg potatoes",
+      "normalized": {
+        "amount": 2,
+        "unit": "kg",
+        "kind": "mass",
+        "text": "2 kg"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 ml vanilla",
+    "result": {
+      "quantity": "2",
+      "description": "ml vanilla",
+      "normalized": {
+        "amount": 2,
+        "unit": "ml",
+        "kind": "volume",
+        "text": "2 ml"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 l stock",
+    "result": {
+      "quantity": "2",
+      "description": "l stock",
+      "normalized": {
+        "amount": 2,
+        "unit": "l",
+        "kind": "volume",
+        "text": "2 l"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 tsp salt",
+    "result": {
+      "quantity": "2",
+      "description": "tsp salt",
+      "normalized": {
+        "amount": 2,
+        "unit": "tsp",
+        "kind": "volume",
+        "text": "2 tsp"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 tbsp butter",
+    "result": {
+      "quantity": "2",
+      "description": "tbsp butter",
+      "normalized": {
+        "amount": 2,
+        "unit": "tbsp",
+        "kind": "volume",
+        "text": "2 tbsp"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 Tbsp. butter",
+    "result": {
+      "quantity": "2",
+      "description": "Tbsp. butter",
+      "normalized": {
+        "amount": 2,
+        "unit": "tbsp",
+        "kind": "volume",
+        "text": "2 Tbsp."
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 T butter",
+    "result": {
+      "quantity": "2",
+      "description": "T butter",
+      "normalized": {
+        "amount": 2,
+        "unit": "tbsp",
+        "kind": "volume",
+        "text": "2 T"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 t salt",
+    "result": {
+      "quantity": "2",
+      "description": "t salt",
+      "normalized": {
+        "amount": 2,
+        "unit": "tsp",
+        "kind": "volume",
+        "text": "2 t"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 c flour",
+    "result": {
+      "quantity": "2",
+      "description": "c flour",
+      "normalized": {
+        "amount": 2,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "2 c"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 c. sugar",
+    "result": {
+      "quantity": "2",
+      "description": "c. sugar",
+      "normalized": {
+        "amount": 2,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "2 c."
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 fl oz rum",
+    "result": {
+      "quantity": "2",
+      "description": "fl oz rum",
+      "normalized": {
+        "amount": 2,
+        "unit": "fl oz",
+        "kind": "volume",
+        "text": "2 fl oz"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 fl. oz. rum",
+    "result": {
+      "quantity": "2",
+      "description": "fl. oz. rum",
+      "normalized": {
+        "amount": 2,
+        "unit": "fl oz",
+        "kind": "volume",
+        "text": "2 fl. oz."
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 pt cream",
+    "result": {
+      "quantity": "2",
+      "description": "pt cream",
+      "normalized": {
+        "amount": 2,
+        "unit": "pint",
+        "kind": "volume",
+        "text": "2 pt"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 qt stock",
+    "result": {
+      "quantity": "2",
+      "description": "qt stock",
+      "normalized": {
+        "amount": 2,
+        "unit": "quart",
+        "kind": "volume",
+        "text": "2 qt"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 pkg yeast",
+    "result": {
+      "quantity": "2",
+      "description": "pkg yeast",
+      "normalized": {
+        "amount": 2,
+        "unit": "package",
+        "kind": "count",
+        "text": "2 pkg"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 doz eggs",
+    "result": {
+      "quantity": "2",
+      "description": "doz eggs",
+      "normalized": {
+        "amount": 2,
+        "unit": "dozen",
+        "kind": "count",
+        "text": "2 doz"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "250g flour",
+    "result": {
+      "quantity": "250",
+      "description": "g flour",
+      "normalized": {
+        "amount": 250,
+        "unit": "g",
+        "kind": "mass",
+        "text": "250 g"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "250ml milk",
+    "result": {
+      "quantity": "250",
+      "description": "ml milk",
+      "normalized": {
+        "amount": 250,
+        "unit": "ml",
+        "kind": "volume",
+        "text": "250 ml"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 cups flour",
+    "result": {
+      "quantity": "2",
+      "measurement": "cups",
+      "description": "all-purpose flour",
+      "normalized": {
+        "amount": 2,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "2 cups"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1/2 teaspoon salt",
+    "result": {
+      "quantity": "1/2",
+      "measurement": "teaspoon",
+      "description": "kosher salt",
+      "normalized": {
+        "amount": 0.5,
+        "unit": "tsp",
+        "kind": "volume",
+        "text": "1/2 teaspoon"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 1/2 pounds beef",
+    "result": {
+      "quantity": "1 1/2",
+      "measurement": "pounds",
+      "description": "beef",
+      "normalized": {
+        "amount": 1.5,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 1/2 pounds"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "8 ounces milk",
+    "result": {
+      "quantity": "8",
+      "measurement": "ounces",
+      "description": "milk",
+      "normalized": {
+        "amount": 8,
+        "unit": "oz",
+        "kind": "mass",
+        "text": "8 ounces"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 fluid ounces rum",
+    "result": {
+      "quantity": "2",
+      "description": "fluid ounces rum",
+      "normalized": {
+        "amount": 2,
+        "unit": "fl oz",
+        "kind": "volume",
+        "text": "2 fluid ounces"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 pinch salt",
+    "result": {
+      "quantity": "1",
+      "measurement": "pinch",
+      "description": "kosher salt",
+      "normalized": {
+        "amount": 1,
+        "unit": "pinch",
+        "kind": "count",
+        "text": "1 pinch"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 dozen eggs",
+    "result": {
+      "quantity": "2",
+      "measurement": "dozen",
+      "description": "eggs",
+      "normalized": {
+        "amount": 2,
+        "unit": "dozen",
+        "kind": "count",
+        "text": "2 dozen"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 head lettuce",
+    "result": {
+      "quantity": "1",
+      "measurement": "head",
+      "description": "lettuce",
+      "normalized": {
+        "amount": 1,
+        "unit": "head",
+        "kind": "count",
+        "text": "1 head"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "4 cloves garlic, minced",
+    "result": {
+      "quantity": "4",
+      "description": "garlic cloves",
+      "direction": "minced",
+      "normalized": {
+        "amount": 4,
+        "text": "4",
+        "unit": "each",
+        "kind": "count"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 limes, cut into wedges",
+    "result": {
+      "quantity": "2",
+      "description": "limes",
+      "direction": "cut into wedges",
+      "normalized": {
+        "amount": 2,
+        "text": "2",
+        "unit": "each",
+        "kind": "count"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 large eggs",
+    "result": {
+      "quantity": "2",
+      "measurement": "large",
+      "description": "eggs",
+      "normalized": {
+        "amount": 2,
+        "unit": "each",
+        "kind": "count",
+        "note": "large",
+        "text": "2 large"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 T-bone steaks",
+    "result": {
+      "quantity": "2",
+      "description": "T-bone steaks",
+      "normalized": {
+        "amount": 2,
+        "text": "2",
+        "unit": "each",
+        "kind": "count"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "kosher salt, to taste",
+    "result": {
+      "description": "kosher salt",
+      "direction": "to taste",
+      "normalized": {
+        "note": "to taste",
+        "text": "to taste"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "Cooking spray",
+    "result": {
+      "description": "Cooking spray"
+    }
+  },
+  {
+    "parser": "se",
+    "input": "salt and pepper",
+    "result": [
+      {
+        "description": "kosher salt"
+      },
+      {
+        "description": "pepper"
+      }
+    ]
+  },
+  {
+    "parser": "se",
+    "input": "1½ cups milk",
+    "result": {
+      "quantity": "1",
+      "measurement": "cups",
+      "description": "½ milk",
+      "normalized": {
+        "amount": 1.5,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "1 ½ cups"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1½ lb beef",
+    "result": {
+      "quantity": "1",
+      "description": "½ lb beef",
+      "normalized": {
+        "amount": 1.5,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 ½ lb"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "½ lime",
+    "result": {
+      "description": "½ lime",
+      "normalized": {
+        "amount": 0.5,
+        "text": "½",
+        "unit": "each",
+        "kind": "count"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "½ tsp salt",
+    "result": {
+      "description": "½ tsp salt",
+      "normalized": {
+        "amount": 0.5,
+        "unit": "tsp",
+        "kind": "volume",
+        "text": "½ tsp"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1-2 lb beef",
+    "result": {
+      "quantity": "1 to 2",
+      "description": "lb beef",
+      "normalized": {
+        "amount": {
+          "min": 1,
+          "max": 2
+        },
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 to 2 lb"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 to 2 cups milk",
+    "result": {
+      "quantity": "1 to 2",
+      "measurement": "cups",
+      "description": "milk",
+      "normalized": {
+        "amount": {
+          "min": 1,
+          "max": 2
+        },
+        "unit": "cup",
+        "kind": "volume",
+        "text": "1 to 2 cups"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "100 to 150 g flour",
+    "result": {
+      "quantity": "100 to 150",
+      "description": "g flour",
+      "normalized": {
+        "amount": {
+          "min": 100,
+          "max": 150
+        },
+        "unit": "g",
+        "kind": "mass",
+        "text": "100 to 150 g"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1½-2 cups milk",
+    "result": {
+      "quantity": "1",
+      "description": "½-2 cups milk",
+      "normalized": {
+        "note": "1 1/2-2 cups milk",
+        "uncertain": true,
+        "text": "1 ½-2 cups milk"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "¼ to ½ tsp salt",
+    "result": {
+      "description": "¼ to ½ tsp salt",
+      "normalized": {
+        "note": "1/4 to 1/2",
+        "uncertain": true,
+        "text": "¼ to ½"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "3 pounds ½-inch-thick steaks",
+    "result": {
+      "quantity": "3",
+      "measurement": "pounds",
+      "description": "½-inch-thick steaks",
+      "normalized": {
+        "note": "3 pounds 1/2-inch-thick steaks",
+        "uncertain": true,
+        "text": "3 pounds ½-inch-thick steaks"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 ½-inch pieces ginger",
+    "result": {
+      "quantity": "2",
+      "description": "½-inch pieces ginger",
+      "normalized": {
+        "note": "2 1/2-inch pieces ginger",
+        "uncertain": true,
+        "text": "2 ½-inch pieces ginger"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 2-inch piece ginger",
+    "result": {
+      "quantity": "1 to 2",
+      "description": "-inch piece ginger",
+      "normalized": {
+        "note": "1 to 2 -inch piece ginger",
+        "uncertain": true,
+        "text": "1 to 2 -inch piece ginger"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 lb 4 oz beef",
+    "result": {
+      "quantity": "1",
+      "description": "lb 4 oz beef",
+      "normalized": {
+        "amount": 1.25,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 lb 4 oz"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 lb, 4 oz beef",
+    "result": {
+      "quantity": "1",
+      "description": "lb",
+      "alt": "4 oz beef",
+      "normalized": {
+        "amount": 1.25,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 lb 4 oz"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 pound 4 ounces beef",
+    "result": {
+      "quantity": "1",
+      "measurement": "pound",
+      "description": "4 ounces beef",
+      "normalized": {
+        "amount": 1.25,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 pound 4 ounces"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 cups, 3 tbsp milk",
+    "result": {
+      "quantity": "2",
+      "measurement": "cups",
+      "description": "3 tbsp milk",
+      "normalized": {
+        "amount": 2.1875,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "2 cups 3 tbsp"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 cups plus 3 tbsp milk",
+    "result": {
+      "quantity": "2",
+      "measurement": "cups",
+      "description": "plus 3 tbsp milk",
+      "normalized": {
+        "amount": 2.1875,
+        "unit": "cup",
+        "kind": "volume",
+        "text": "2 cups plus 3 tbsp"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 cup and 2 tablespoons milk",
+    "result": [
+      {
+        "quantity": "1",
+        "measurement": "cup",
+        "normalized": {
+          "amount": 1,
+          "unit": "cup",
+          "kind": "volume",
+          "text": "1 cup"
+        }
+      },
+      {
+        "quantity": "2",
+        "measurement": "tablespoons",
+        "description": "milk",
+        "normalized": {
+          "amount": 2,
+          "unit": "tbsp",
+          "kind": "volume",
+          "text": "2 tablespoons"
+        }
+      }
+    ]
+  },
+  {
+    "parser": "se",
+    "input": "1 cup minus 1 tbsp flour",
+    "result": {
+      "quantity": "1",
+      "measurement": "cup",
+      "description": "minus 1 tbsp flour",
+      "normalized": {
+        "note": "1 cup minus 1 tbsp",
+        "uncertain": true,
+        "text": "1 cup minus 1 tbsp"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 cup to 2 cups milk",
+    "result": {
+      "quantity": "1",
+      "measurement": "cup",
+      "description": "to 2 cups milk",
+      "normalized": {
+        "note": "1 cup to 2 cups",
+        "uncertain": true,
+        "text": "1 cup to 2 cups"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 cup/240 ml milk",
+    "result": {
+      "quantity": "1",
+      "measurement": "cup",
+      "description": "240 ml milk",
+      "normalized": {
+        "note": "1 cup 240 ml",
+        "uncertain": true,
+        "text": "1 cup 240 ml"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 lb/900 g beef",
+    "result": {
+      "quantity": "2",
+      "description": "lb/900 g beef",
+      "normalized": {
+        "note": "2 lb /900 g beef",
+        "uncertain": true,
+        "text": "2 lb /900 g beef"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 lb (450 g) beef",
+    "result": {
+      "quantity": "1",
+      "description": "lb beef",
+      "alt": "450 g",
+      "normalized": {
+        "amount": 1,
+        "unit": "lb",
+        "kind": "mass",
+        "text": "1 lb"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 (14 oz) cans tomatoes",
+    "result": {
+      "quantity": "2 (14 oz)",
+      "measurement": "cans",
+      "description": "tomatoes",
+      "normalized": {
+        "amount": 2,
+        "unit": "can",
+        "kind": "count",
+        "note": "14 oz",
+        "text": "2 (14 oz) cans"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 14 oz cans tomatoes",
+    "result": {
+      "quantity": "2 to 14",
+      "description": "oz cans tomatoes",
+      "normalized": {
+        "note": "2 to 14 oz cans",
+        "uncertain": true,
+        "text": "2 to 14 oz cans"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 14-oz can tomatoes",
+    "result": {
+      "quantity": "1 to 14",
+      "description": "-oz can tomatoes",
+      "normalized": {
+        "note": "1 to 14 -oz can tomatoes",
+        "uncertain": true,
+        "text": "1 to 14 -oz can tomatoes"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "10 ounce bag tortilla chips",
+    "result": {
+      "quantity": "1 (10 ounce)",
+      "measurement": "bag",
+      "description": "tortilla chips",
+      "normalized": {
+        "amount": 1,
+        "unit": "bag",
+        "kind": "count",
+        "note": "10 ounce",
+        "text": "1 (10 ounce) bag"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 package 10 ounces spinach",
+    "result": {
+      "quantity": "1",
+      "measurement": "package",
+      "description": "10 ounces spinach",
+      "normalized": {
+        "amount": 1,
+        "unit": "package",
+        "kind": "count",
+        "note": "10 ounces",
+        "text": "1 package 10 ounces"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 x 400g tins tomatoes",
+    "result": {
+      "quantity": "2",
+      "description": "x 400g tins tomatoes",
+      "normalized": {
+        "amount": 2,
+        "unit": "tin",
+        "kind": "count",
+        "note": "400g",
+        "text": "2 x 400g tins"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2x400g tins tomatoes",
+    "result": {
+      "quantity": "2",
+      "description": "x400g tins tomatoes",
+      "normalized": {
+        "amount": 2,
+        "unit": "tin",
+        "kind": "count",
+        "note": "400g",
+        "text": "2 x 400g tins"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 x 400g",
+    "result": {
+      "quantity": "2",
+      "description": "x 400g",
+      "normalized": {
+        "amount": 2,
+        "unit": "each",
+        "kind": "count",
+        "note": "400g",
+        "text": "2 x 400g"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2x400g",
+    "result": {
+      "quantity": "2",
+      "description": "x400g",
+      "normalized": {
+        "amount": 2,
+        "unit": "each",
+        "kind": "count",
+        "note": "400g",
+        "text": "2 x 400g"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 quarter cup milk",
+    "result": {
+      "quantity": "1",
+      "description": "quarter cup milk",
+      "normalized": {
+        "note": "1 quarter cup milk",
+        "uncertain": true,
+        "text": "1 quarter cup milk"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "a quarter cup milk",
+    "result": {
+      "description": "a quarter cup milk"
+    }
+  },
+  {
+    "parser": "se",
+    "input": "two thirds cup milk",
+    "result": {
+      "description": "two thirds cup milk"
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1e3 g flour",
+    "result": {
+      "quantity": "1",
+      "description": "e3 g flour",
+      "normalized": {
+        "note": "1 e3 g flour",
+        "uncertain": true,
+        "text": "1 e3 g flour"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 000 g flour",
+    "result": {
+      "quantity": "1 to 000",
+      "description": "g flour",
+      "normalized": {
+        "note": "1 to 000 g",
+        "uncertain": true,
+        "text": "1 to 000 g"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1,000 g flour",
+    "result": {
+      "quantity": "1",
+      "alt": "000 g flour",
+      "normalized": {
+        "note": "1 000 g flour",
+        "uncertain": true,
+        "text": "1 000 g flour"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 1/2 1/2 cups milk",
+    "result": {
+      "quantity": "1 1/2 to 1/2",
+      "measurement": "cups",
+      "description": "milk",
+      "normalized": {
+        "note": "1 1/2 to 1/2 cups",
+        "uncertain": true,
+        "text": "1 1/2 to 1/2 cups"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 1/0 cups milk",
+    "result": {
+      "quantity": "1 1/0",
+      "measurement": "cups",
+      "description": "milk",
+      "normalized": {
+        "note": "1 1/0 cups",
+        "uncertain": true,
+        "text": "1 1/0 cups"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2% milk",
+    "result": {
+      "quantity": "2",
+      "description": "% milk",
+      "normalized": {
+        "note": "2 % milk",
+        "uncertain": true,
+        "text": "2 % milk"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 T bone steaks",
+    "result": {
+      "quantity": "2",
+      "description": "T bone steaks",
+      "normalized": {
+        "note": "2 T",
+        "uncertain": true,
+        "text": "2 T"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 T",
+    "result": {
+      "quantity": "2",
+      "description": "T",
+      "normalized": {
+        "note": "2 T",
+        "uncertain": true,
+        "text": "2 T"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 c",
+    "result": {
+      "quantity": "2",
+      "description": "c",
+      "normalized": {
+        "note": "2 c",
+        "uncertain": true,
+        "text": "2 c"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 lb beef and pork",
+    "result": [
+      {
+        "quantity": "2",
+        "description": "lb beef",
+        "normalized": {
+          "amount": 2,
+          "unit": "lb",
+          "kind": "mass",
+          "text": "2 lb"
+        }
+      },
+      {
+        "quantity": "2",
+        "description": "pork",
+        "normalized": {
+          "note": "2",
+          "uncertain": true,
+          "text": "2"
+        }
+      }
+    ]
+  },
+  {
+    "parser": "se",
+    "input": "2 cups butter or margarine",
+    "result": {
+      "description": "Or",
+      "isDivider": true,
+      "ingredients": [
+        {
+          "quantity": "2",
+          "measurement": "cups",
+          "description": "unsalted butter",
+          "normalized": {
+            "amount": 2,
+            "unit": "cup",
+            "kind": "volume",
+            "text": "2 cups"
+          }
+        },
+        {
+          "quantity": "2",
+          "measurement": "cups",
+          "description": "margarine",
+          "normalized": {
+            "amount": 2,
+            "unit": "cup",
+            "kind": "volume",
+            "text": "2 cups"
+          }
+        }
+      ]
+    }
+  }
+]

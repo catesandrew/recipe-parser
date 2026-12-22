@@ -431,6 +431,15 @@ describe('normalizeIngredient', function() {
   });
 });
 
+describe('golden file of the normalization', function() {
+  it('should match normalized-ingredients.json', function() {
+    var capture = require('./golden/capture-normalized');
+
+    expect(capture.inputs.length).toBeGreaterThanOrEqual(60);
+    expect(capture.capture()).toStrictEqual(require('./golden/normalized-ingredients.json'));
+  });
+});
+
 describe('normalization of the corpus', function() {
   var flatten = function(parsed) {
     if (Array.isArray(parsed)) { return parsed.flatMap(flatten); }
