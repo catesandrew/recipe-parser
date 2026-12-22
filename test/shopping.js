@@ -90,6 +90,26 @@ describe('merging', function() {
     });
   });
 
+  // The parsers leave a part of these amounts in the description.
+  [
+    ['200 g flour', 'flour', { amount: 200, unit: 'g' }],
+    ['250ml milk', 'milk', { amount: 250, unit: 'ml' }],
+    ['1/2 lb. ground beef', 'ground beef', { amount: 0.5, unit: 'lb' }],
+    ['1 lb 4 oz beef', 'beef', { amount: 1.25, unit: 'lb' }],
+    ['1 lb, 4 oz beef', 'beef', { amount: 1.25, unit: 'lb' }],
+    ['1 cup plus 2 tablespoons flour', 'flour', { amount: 1.125, unit: 'cup' }],
+    ['1\u00bd cups milk', 'milk', { amount: 1.5, unit: 'cup' }],
+    ['\u00bd cup milk', 'milk', { amount: 0.5, unit: 'cup' }],
+    ['2 pkg yeast', 'yeast', { amount: 2, unit: 'package' }],
+    ['2 x 14-ounce cans tomatoes', 'tomatoes', { amount: 2, unit: 'can', size: { amount: 14, unit: 'oz' } }],
+    ['2 cloves', 'cloves', { amount: 2, unit: 'clove' }]
+  ].forEach(function(row) {
+    it('should split the amount and the name of ' + row[0], function() {
+      expect(itemsFor([row[0]]).map(function(item) { return [item.name, item.amounts, item.notes]; }))
+        .toStrictEqual([[row[1], [row[2]], []]]);
+    });
+  });
+
   it('should ignore case, plurals, accents and modifiers, and keep the first name', function() {
     [
       ['Large Onions', 'onion', 'finely chopped onions'],
@@ -150,10 +170,29 @@ describe('notes', function() {
   it('should keep the text of an amount that is not understood', function() {
     expect(notesFor([
       { quantity: '2', measurement: 'blobs', description: 'jam' },
-      { quantity: '1 cup plus 2', measurement: 'tablespoons', description: 'jam' },
+      { quantity: '1 cup minus 2', measurement: 'tablespoons', description: 'jam' },
+      { quantity: '1 cup 240', measurement: 'ml', description: 'jam' },
       { measurement: 'pinch', description: 'jam' },
       { description: 'jam', direction: 'to taste' }
-    ])).toStrictEqual([['jam', [], ['2 blobs', '1 cup plus 2 tablespoons', 'pinch', 'to taste']]]);
+    ])).toStrictEqual([['jam', [], ['2 blobs', '1 cup minus 2 tablespoons', '1 cup 240 ml', 'pinch', 'to taste']]]);
+  });
+
+  it('should never add up an uncertain amount', function() {
+    var normalized = { amount: 5, unit: 'cup', kind: 'volume', uncertain: true, note: '5 or so', text: '5 or so cups' };
+
+    expect(notesFor([{ quantity: '1', measurement: 'cup', description: 'milk' }, { description: 'milk', normalized: normalized }]))
+      .toStrictEqual([['milk', [{ amount: 1, unit: 'cup' }], ['5 or so']]]);
+  });
+
+  [
+    ['2 T bone steaks', [['T bone steaks', [], ['2 T']]]],
+    ['1 cup minus 1 tbsp sugar', [['minus 1 tbsp sugar', [], ['1 cup minus 1 tbsp']]]],
+    ['1,000 g flour', [['000 g flour', [], ['1 000 g flour']]]],
+    ['2 lb beef and pork', [['beef', [{ amount: 2, unit: 'lb' }], []], ['pork', [], ['2']]]]
+  ].forEach(function(row) {
+    it('should not guess the amount of ' + row[0], function() {
+      expect(notesFor([recipeParser.parseIngredient('ci', row[0])])).toStrictEqual(row[1]);
+    });
   });
 
   it('should keep the headings of sections', function() {
