@@ -436,9 +436,10 @@ Only `http` and `https` URLs are fetched. A request may take 30 seconds and retu
 MiB. The options `timeoutMs` and `maxBytes` change these limits. A page is decoded with
 the charset that it declares, or else as UTF-8.
 
-The `se`, `fn` and `ci` scrapers read a page with more than 512 levels of nested elements
-as if it had no markup, so that it cannot take minutes. `se` and `fn` still read its
-JSON-LD. The limit is in `src/sites/limits.ts`.
+The `se`, `fn` and `ci` scrapers read a page as if it had no markup when it has more than
+512 levels of nested elements, more than 10,000 elements and comments, or too much text in
+nested elements, so that it cannot take minutes. `se` and `fn` still read its JSON-LD. The
+limits are in `src/sites/limits.ts`.
 
 ## Development
 

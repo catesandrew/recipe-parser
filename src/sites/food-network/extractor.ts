@@ -1,5 +1,4 @@
 import changeCase from 'change-case';
-import type { CheerioAPI } from 'cheerio';
 import { substituteFraction } from '../../parsing/fractions';
 import { trim } from '../../util/collections';
 import { fulltext, text } from '../../util/dom';
@@ -11,6 +10,7 @@ import {
   type IngredientLine,
   loadPage,
   ownText,
+  type PageQuery,
   removeEndingColon,
 } from '../page';
 
@@ -18,12 +18,12 @@ import {
 export type FoodNetworkPage = Partial<SitePage> &
   Pick<SitePage, 'image' | 'ingredients' | 'tags'>;
 
-function extractImage($: CheerioAPI): ExtractedImage {
+function extractImage($: PageQuery): ExtractedImage {
   const image = $('#photo img').first();
   return image.length ? { src: image.attr('src'), alt: image.attr('alt') } : {};
 }
 
-function extractIngredients($: CheerioAPI): IngredientLine[] {
+function extractIngredients($: PageQuery): IngredientLine[] {
   return $('.ingredients > ul li')
     .toArray()
     .map((item) =>
@@ -36,7 +36,7 @@ function extractIngredients($: CheerioAPI): IngredientLine[] {
 }
 
 // The markup of 2014.
-function fromMarkup($: CheerioAPI): FoodNetworkPage {
+function fromMarkup($: PageQuery): FoodNetworkPage {
   const servings = ownText($('dd[itemprop="recipeYield"]').first());
 
   return {

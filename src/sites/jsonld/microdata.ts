@@ -34,7 +34,9 @@ function walk(
 function readText(element: PageNode, budget: Budget): string {
   let text = '';
   walk(element, budget, ({ type, name = '', data = '' }) => {
-    if (type === 'text') text += data.replace(/\s+/g, ' ');
+    if (type === 'text') {
+      text += data.slice(0, MAX_TEXT_LENGTH).replace(/\s+/g, ' ');
+    }
     if (lineElements.includes(name)) text += '\n';
     return text.length < MAX_TEXT_LENGTH && !skippedElements.includes(name);
   });

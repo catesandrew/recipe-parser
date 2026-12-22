@@ -29,8 +29,10 @@ this project follows [Semantic Versioning](https://semver.org/).
 - The scrapers and the image download only fetch `http` and `https` URLs. They give up
   after 30 seconds, and after 10 MiB for a page or 20 MiB for an image.
 - The `se`, `fn` and `ci` scrapers do not read the markup of a page with more than 512
-  levels of nested elements, because the time grows with the square of the nesting. They
-  still read its JSON-LD, except `ci`, which reads none.
+  levels of nested elements, more than 10,000 elements and comments, or too much text in
+  nested elements, because such a page could take minutes. They still read its JSON-LD,
+  except `ci`, which reads none. `se` reads at most 1000 directions and paragraphs in them,
+  and `ci` at most 1000 notes.
 - The library no longer writes to stdout. The command line still does.
 - A serializer in this package replaces the `plist` git dependency, so an install no
   longer needs GitHub.
