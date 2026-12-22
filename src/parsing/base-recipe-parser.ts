@@ -60,13 +60,13 @@ import { altMeasurementTerms } from './units';
 //Assert position at the end of the string (or before the line break at the end of the string, if any) «$»
 //
 //*(-|to)?                                     divider
-//\d++(?:\.\d{1,2})?   match decimal
+//\d++(?:\.\d+)?   match decimal
 //
-//(\d++(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|to)? *(\d++(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)?.*$/;
+//(\d++(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|to)? *(\d++(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)?.*$/;
 //
 // `to` needs a number after it: `1 tomato` and `1 to-go box` are not ranges.
 const quantityRe =
-  /(?:about\s+)?(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|–|[Tt][Oo](?= *\d))? *(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)?(.*)$/;
+  /(?:about\s+)?(\d+(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|–|[Tt][Oo](?= *\d))? *(\d+(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)?(.*)$/;
 const punctStr = '[-!"#$%&\'()\\*+,\\.\\/:;<=>?@\\^_`{|}~]';
 const parenthesesRe = /\(([^)]*)\)/;
 const frontParenthesesRe = /^\(([^)]*)\)(.*)$/;

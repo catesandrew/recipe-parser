@@ -81,6 +81,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   when it has no ingredients and no directions.
 - `325 degrees for 5 minutes` becomes `325°F for 5 minutes`, and not `325°For 5 minutes`.
 - A text with a very long number no longer takes seconds to convert.
+- A decimal with three or more digits is one number. `1.125 cups` used to parse as the
+  quantity `1.12 to 5`, and a time of `1.125 hours` was read as 125 hours.
 
 ### Removed
 
