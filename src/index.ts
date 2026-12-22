@@ -42,6 +42,12 @@ export {
   type Unit,
   type UnitKind,
 } from './parsing/units';
+export {
+  type MissingIngredient,
+  recommend,
+  type Recommendation,
+  type RecommendOptions,
+} from './recommend/recommend';
 export type { Aisle } from './shopping/aisles';
 export {
   buildShoppingList,
