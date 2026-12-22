@@ -300,6 +300,22 @@ function normalizeRecipe(
   return all;
 }
 
+// Without a limit, the notes of a very long group would take quadratic time and space.
+const maxAlternatives = 20;
+
+// 'or margarine' for each of the other alternatives.
+function listOthers(line: Line, named: readonly Line[]): string[] {
+  const others = named
+    .slice(0, maxAlternatives + 1)
+    .filter((other) => other !== line)
+    .slice(0, maxAlternatives);
+  const more = named.length - others.length - (line.name ? 1 : 0);
+  return [
+    ...others.map((other) => `or ${other.name}`),
+    ...(more > 0 ? [`or ${more} more`] : []),
+  ];
+}
+
 function toLines(
   node: ShoppingIngredient,
   labels: readonly string[] = [],
@@ -324,14 +340,10 @@ function toLines(
       }).ingredients
     : ingredients;
   const lines = toLines(alternatives, labels);
+  const named = lines.filter((line) => line.name);
   return lines.map((line) => ({
     ...line,
-    notes: [
-      ...line.notes,
-      ...lines
-        .filter((other) => other !== line && other.name)
-        .map((other) => `or ${other.name}`),
-    ],
+    notes: [...line.notes, ...listOthers(line, named)],
   }));
 }
 

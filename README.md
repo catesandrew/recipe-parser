@@ -195,7 +195,7 @@ wedges`, is in `notes`.
   carrots. A recipe of only such a list is read as one line.
 - `notes` also holds what else `amounts` does not say, such as `to taste` or the heading
   of a section. `butter or margarine` lists both, with the notes `or margarine` and
-  `or butter`.
+  `or butter`. Of more than 21 alternatives, a note names 20 and counts the rest.
 - The aisles are, in this order: Produce, Bakery, Meat, Seafood, Dairy, Frozen, Pantry
   and Baking, Canned, Condiments, Spices, Beverages and Other. A table of keywords finds
   the aisle, from the words before `in` or `with`. The category classifier guesses the aisle of what is not in the table, and
