@@ -73,3 +73,23 @@ describe('serious eats zest and juice', function() {
     ]);
   });
 });
+
+describe('words that start with the letters `to`', function() {
+  ['fn', 'ci', 'se'].forEach(function(site) {
+    it('should be kept whole for ' + site, function() {
+      expect(parseIngredient(site, '1 tomato')).toStrictEqual({ quantity: '1', description: 'tomato' });
+      expect(parseIngredient(site, 'tofu')).toStrictEqual({ description: 'tofu' });
+      expect(parseIngredient(site, '1/2 cup tomatoes')).toStrictEqual({
+        quantity: '1/2', measurement: 'cup', description: 'tomatoes'
+      });
+    });
+
+    it('should still read `to` in a range for ' + site, function() {
+      ['1 to 2 cups milk', '1to2 cups milk', '1 to2 cups milk'].forEach(function(line) {
+        expect(parseIngredient(site, line)).toStrictEqual({
+          quantity: '1 to 2', measurement: 'cups', description: 'milk'
+        });
+      });
+    });
+  });
+});

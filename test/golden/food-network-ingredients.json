@@ -960,7 +960,7 @@
     "parseIngredient": {
       "value": {
         "quantity": "1",
-        "description": "mato",
+        "description": "tomato",
         "direction": "cut into a medium dice, peeling and seeding optional"
       }
     },
@@ -969,14 +969,14 @@
     },
     "measurement": {
       "value": {
-        "pruned": "mato cut into a medium dice (peeling and seeding optional)"
+        "pruned": "tomato cut into a medium dice (peeling and seeding optional)"
       }
     },
     "descriptions": {
       "value": {
         "isOrSplit": false,
         "descriptions": [
-          "mato cut into a medium dice"
+          "tomato cut into a medium dice"
         ],
         "matchedDescriptions": [
           null
