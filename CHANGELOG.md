@@ -24,6 +24,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - **Breaking:** Node.js 24 or later is required.
 - **Breaking:** only the package itself and its `package.json` can be imported, not
   the files inside it.
+- **Breaking:** the command line does not replace an existing file, unless you use
+  `--force`. It exits with 1 when it cannot write the file.
 - The library no longer writes to stdout. The command line still does.
 - A serializer in this package replaces the `plist` git dependency, so an install no
   longer needs GitHub. The MacGourmet file is unchanged.
@@ -31,6 +33,7 @@ this project follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - `parseIngredient(site, text)`.
+- The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.
 
 ### Removed

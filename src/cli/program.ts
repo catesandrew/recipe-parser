@@ -29,6 +29,8 @@ interface Options {
   url?: string;
   parser: string;
   exporter: string;
+  output?: string;
+  force?: boolean;
   save?: boolean;
   ingredients?: boolean;
   loop?: boolean;
@@ -40,7 +42,7 @@ interface Options {
 export interface Effects {
   fetch: Fetch;
   createConfirm: () => Confirm;
-  savePlist: (recipe: unknown) => void;
+  savePlist: typeof savePlistToFile;
   checkFixture: typeof checkFixture;
   saveIngredients: typeof saveIngredients;
   saveJustIngredients: (
@@ -93,6 +95,11 @@ function createProgram(): Command {
     .option('-u, --url <url>', 'url of recipe to scrub from.')
     .option('-P, --parser <name>', 'specify the parser to use', 'se')
     .option('-E, --exporter <name>', 'specify the exporter to use', 'mgd')
+    .option(
+      '--output <path>',
+      'file to write (default: ~/Desktop/recipe.mgourmet4)',
+    )
+    .option('--force', 'replace the output file if it exists')
     .option('-s, --save', 'save scrubbed ingredients? (used for regression)')
     .option('-i, --ingredients', 'just parse the ingredients interactively.')
     .option('-v, --verbose', 'verbose messages')
@@ -168,6 +175,8 @@ export async function run(
   // Throws before anything is fetched if the fixture cannot be updated. If there is
   // no fixture, the recipe is still exported.
   const canSave = options.save && effects.checkFixture(dataFile);
+  // Only a file that this run wrote is replaced without --force.
+  let overwrite = options.force ?? false;
   let confirm: Confirm | undefined;
   const ask = (question: string, defaultAnswer: boolean) =>
     (confirm ??= effects.createConfirm())(question, defaultAnswer);
@@ -194,12 +203,25 @@ export async function run(
     }
   };
 
+  const savePlist = async (recipe: unknown) => {
+    try {
+      await effects.savePlist(recipe, options.output, overwrite);
+    } catch (err) {
+      const { code, path } = err as NodeJS.ErrnoException;
+      if (code !== 'EEXIST') throw err;
+      throw new Error(`${path} already exists. Use --force to replace it.`, {
+        cause: err,
+      });
+    }
+    overwrite = true;
+  };
+
   const scrapeAndExport = async (url: string) => {
     const recipes = await scraper.scrape(url, parser, effects);
     await downloadAllImages(collateAllImages(recipes), effects);
 
     for (const recipe of recipes) {
-      effects.savePlist(exporter.exportRecipe(recipe, parsers[site].name));
+      await savePlist(exporter.exportRecipe(recipe, parsers[site].name));
       log.ok('Recipe Title:' + recipe.title);
       if (options.ingredients) await checkIngredients(recipe);
     }

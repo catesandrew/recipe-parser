@@ -1,8 +1,6 @@
 import fs from 'node:fs';
 import { stringify } from '../export/plist';
 
-type WriteCallback = (err: Error | null, message?: string) => void;
-
 function exportToPlist(obj: unknown): string {
   const headers = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -13,17 +11,18 @@ function exportToPlist(obj: unknown): string {
   return headers.join('\n') + stringify(obj) + '\n</plist>';
 }
 
-// FROZEN BUG: after a failed write, `callback` runs a second time with success.
-export function writePlist(
-  callback: WriteCallback,
+// Rejects when the file cannot be written, or exists and `overwrite` is false.
+export async function writePlist(
   obj: unknown,
   output: string,
-): void {
-  fs.writeFile(output, exportToPlist(obj), (err) => {
-    if (err) {
-      callback(err);
-    }
-    callback(null, 'successfully saved file to ' + output);
+  overwrite = true,
+): Promise<void> {
+  const xml = exportToPlist(obj);
+  await new Promise<void>((resolve, reject) => {
+    fs.writeFile(output, xml, { flag: overwrite ? 'w' : 'wx' }, (err) => {
+      if (err) reject(err);
+      else resolve();
+    });
   });
 }
 
@@ -36,14 +35,7 @@ export function expandHomeDir(dir?: string): string {
 export function savePlistToFile(
   obj: unknown,
   file = '~/Desktop/recipe.mgourmet4',
-): void {
-  writePlist(
-    (err) => {
-      if (err) {
-        console.error(err);
-      }
-    },
-    [obj],
-    expandHomeDir(file),
-  );
+  overwrite = true,
+): Promise<void> {
+  return writePlist([obj], expandHomeDir(file), overwrite);
 }

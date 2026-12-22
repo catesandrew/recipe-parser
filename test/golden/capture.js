@@ -283,7 +283,7 @@ exports.captureSavedPlist = function(name) {
       home = process.env.HOME,
       writes = [];
 
-  fs.writeFile = function(file, data, callback) {
+  fs.writeFile = function(file, data, options, callback) {
     writes.push({ file: file, data: data });
     callback(null);
   };

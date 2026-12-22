@@ -24,7 +24,7 @@ var fixture = function(name) {
 // Run the CLI with every effect replaced, so nothing is fetched or written.
 // `answers` are the replies to its questions.
 var runWith = async function(args, options) {
-  var calls = { fetched: [], plists: [], saved: [], justSaved: [], opened: [], questions: [], closed: 0 },
+  var calls = { fetched: [], plists: [], outputs: [], saved: [], justSaved: [], opened: [], questions: [], closed: 0 },
       answers = (options.answers || []).slice();
 
   await run(args, {
@@ -38,7 +38,10 @@ var runWith = async function(args, options) {
         return answers.shift();
       }, { close: function() { calls.closed++; } });
     },
-    savePlist: function(recipe) { calls.plists.push(recipe); },
+    savePlist: async function(recipe, file, overwrite) {
+      calls.plists.push(recipe);
+      calls.outputs.push([file, overwrite]);
+    },
     checkFixture: options.checkFixture || function() { return true; },
     saveIngredients: function(items, file) { calls.saved.push([items, file]); },
     saveJustIngredients: async function(items, file) { calls.justSaved.push([items, file]); },
@@ -185,6 +188,8 @@ describe('scrub-recipe program', function() {
       'http://mako.dev/cooksillustrated/recipes/recipe-114.html'
     ]);
     expect(calls.plists).toHaveLength(2);
+    // The second page replaces the file of the first.
+    expect(calls.outputs).toStrictEqual([[undefined, false], [undefined, true]]);
     expect(calls.opened).toHaveLength(4);
     expect(calls.opened[1]).toBe('http://mako.dev/cooksillustrated/recipes/recipe-113.html');
     expect(calls.closed).toBe(1);

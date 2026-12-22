@@ -104,11 +104,12 @@ line writes the file itself.
 ## Command line
 
 ```sh
-scrub-recipe --url <url> --parser se
+scrub-recipe --url <url> --parser se --output chili.mgourmet4
 ```
 
-This scrapes the page and writes `~/Desktop/recipe.mgourmet4`, replacing a file that
-is already there. `--help` lists every option. In a checkout, run `bin/scrub-recipe`.
+This scrapes the page and writes `chili.mgourmet4`. Without `--output`, the file is
+`~/Desktop/recipe.mgourmet4`. A file that already exists is replaced only with
+`--force`. If the file cannot be written, the exit code is 1. `--help` lists every option. In a checkout, run `bin/scrub-recipe`.
 
 `--save`, and answering yes under `--ingredients`, add the scraped ingredients to the
 regression data in `test/data/`. The package does not contain that data, and there is

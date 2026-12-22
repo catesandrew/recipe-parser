@@ -23,7 +23,6 @@ version could shift them by one.
 - `1 tomato ...` parses as `mato`. The quantity pattern reads the leading `to` as
   a range separator.
 - The plist export writes missing values as the bare text `undefined`.
-- `writePlist` in `src/util/plist.ts` calls back a second time, with success, after a failed write.
 - The category classifier returns nothing for fewer than two usable ingredients.
 
 ## Line coverage

@@ -29,23 +29,18 @@ describe('mac gourmet exporter golden', function() {
     });
   });
 
-  // Suspected bug frozen here: a failed write also reports success.
-  it('should call back twice when the write fails', function() {
+  it('should reject when the write fails', async function() {
     var writeFile = fs.writeFile,
         failure = new Error('disk full'),
-        calls = [];
+        saved;
 
-    fs.writeFile = function(file, data, callback) { callback(failure); };
+    fs.writeFile = function(file, data, options, callback) { callback(failure); };
     try {
-      util.writePlist(function(err, message) {
-        calls.push([err, message]);
-      }, [], 'out.plist');
+      saved = util.writePlist([], 'out.plist');
     } finally {
       fs.writeFile = writeFile;
     }
 
-    expect(calls).toHaveLength(2);
-    expect(calls[0][0]).toBe(failure);
-    expect(calls[1]).toStrictEqual([null, 'successfully saved file to out.plist']);
+    await expect(saved).rejects.toBe(failure);
   });
 });
