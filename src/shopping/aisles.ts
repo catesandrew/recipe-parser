@@ -30,10 +30,10 @@ const keywords: Record<Exclude<Aisle, 'Other'>, string> = {
     beet, bell pepper, berry, blackberry, blueberry, bok choy, broccoli, brussels
     sprout, cabbage, cantaloupe, carrot, cauliflower, celery, chard, cherry, chile,
     chile pepper, chili, chili pepper, chilies, clementine, collard, coriander leaf,
-    corn, cranberry, cremini, cucumber, eggplant, endive, fennel, fig, garlic, garlic
+    corn, cranberry, cremini, cucumber, curry leaf, eggplant, endive, fennel, fig, garlic, garlic
     clove, ginger, grape, grapefruit, green bean, green pepper, habanero, habanero
     pepper, hot pepper, jalapeno, jalapeno pepper, kale, kiwi, leek, lemon, lemon juice, lemongrass,
-    lettuce, lime, lime juice, mango, melon, mushroom, nectarine, okra, onion, orange, orange pepper,
+    lettuce, lime, lime juice, mango, melon, mushroom, mustard green, nectarine, okra, onion, orange, orange pepper,
     parsnip, pea, peach, pear, pimiento, pimiento pepper, pineapple, plum, poblano, poblano pepper, pomegranate,
     potato, pumpkin, radicchio, radish, raspberry, red pepper, rhubarb, roasted pepper, rutabaga,
     scallion, serrano, serrano pepper, shallot, shiitake, spinach, sprout, squash,
@@ -66,13 +66,13 @@ const keywords: Record<Exclude<Aisle, 'Other'>, string> = {
     pineapple, crushed tomato, diced green chile, diced tomato, evaporated milk, peeled
     tomato, pumpkin puree, soup, stock, tomato paste, tomato puree, tomato sauce, water
     chestnut`,
-  Condiments: `almond butter, apple butter, apple cider vinegar, caper, cooking spray, dressing,
+  Condiments: `almond butter, apple butter, apple cider vinegar, caper, cooking spray, curry paste, dressing,
     horseradish, jam, jelly, ketchup, marmalade, mayonnaise, mirin, miso, mustard, oil,
     olive, peanut butter, pickle, relish, salsa, sauce, sriracha, tahini, vinegar`,
   Spices: `${herbs.replace(/\w+/g, 'dried $&')}, allspice, allspice berry, anise, bay
     leaf, caraway, cardamom, cayenne, celery seed, chile flake, chile powder, chili
-    powder, cinnamon, clove, coriander, cumin, curry powder, dry mustard, fennel seed,
-    garlic powder, garlic salt, ginger powder, ground ginger, ground mustard, ground red pepper, juniper
+    powder, cinnamon, clove, coriander, cumin, curry, curry powder, dry mustard, fennel seed,
+    garlic powder, garlic salt, ginger powder, ground chili, ground ginger, ground mustard, ground red pepper, juniper
     berry, mustard powder, mustard seed, nutmeg, onion flake, onion powder, oregano,
     paprika, pepper, pepper flake, peppercorn, pie spice, poppy seed, crushed red pepper, saffron, salt, seasoning, spice,
     star anise, turmeric`,

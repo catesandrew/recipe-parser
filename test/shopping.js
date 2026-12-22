@@ -598,7 +598,38 @@ describe('names with two meanings', function() {
         ['Produce | peppers | 1 cup | chopped', 'Spices | pepper | no amount | to taste']],
       [['1 pepper', '2 large peppers', '1 pepper, diced'], ['Produce | pepper | 4 each | large; diced']],
       [['1 teaspoon red pepper', '2 red peppers', '1 teaspoon ground red pepper'],
-        ['Produce | red peppers | 2 each | no notes', 'Spices | red pepper | 2 tsp | no notes']]
+        ['Produce | red peppers | 2 each | no notes', 'Spices | red pepper | 2 tsp | no notes']],
+      [['1 teaspoon chili', '2 chili', '1 can chili', '1 teaspoon ground chili', '1 teaspoon chili powder'], [
+        'Produce | chili | 2 each | no notes', 'Canned | chili | 1 can | no notes', 'Spices | chili | 2 tsp | no notes',
+        'Spices | chili powder | 1 tsp | no notes'
+      ]],
+      [['1 teaspoon chile, for tacos'], ['Spices | chile | 1 tsp | for tacos']],
+      [['1 teaspoon chile', '1 tablespoon chile, minced', '1 tablespoon fresh chile', '2 tablespoons chiles'],
+        ['Produce | chile | 4 tbsp | minced; fresh', 'Spices | chile | 1 tsp | no notes']],
+      [['1 teaspoon cinnamon', '1 stick cinnamon', '1 stick cinnamon'],
+        ['Spices | cinnamon | 1 tsp | no notes', 'Spices | cinnamon | 2 stick | no notes']],
+      [['1 teaspoon cinnamon', '2 cinnamon sticks'],
+        ['Spices | cinnamon | 1 tsp | no notes', 'Spices | cinnamon sticks | 2 each | no notes']],
+      [['1 teaspoon mustard', '1 teaspoon mustard, dry', '1 teaspoon dry mustard', '1 teaspoon mustard seeds', '1 teaspoon mustard powder', '1 bunch mustard greens'], [
+        'Produce | mustard greens | 1 bunch | no notes', 'Condiments | mustard | 1 tsp | no notes', 'Spices | dry mustard | 2 tsp | no notes',
+        'Spices | mustard powder | 1 tsp | no notes', 'Spices | mustard seeds | 1 tsp | no notes'
+      ]],
+      [['1 teaspoon curry', '1 teaspoon curry powder', '1 tablespoon curry paste', '5 curry leaves'], [
+        'Produce | curry leaves | 5 each | no notes', 'Condiments | curry paste | 1 tbsp | no notes', 'Spices | curry | 1 tsp | no notes',
+        'Spices | curry powder | 1 tsp | no notes'
+      ]],
+      // These were right already.
+      [['1 cup cream', '1 teaspoon cream of tartar', '4 ounces cream cheese', '1 cup ice cream'], [
+        'Dairy | cream | 1 cup | no notes', 'Dairy | cream cheese | 4 oz | no notes', 'Frozen | ice cream | 1 cup | no notes',
+        'Pantry and Baking | cream of tartar | 1 tsp | no notes'
+      ]],
+      [['1 tablespoon grated ginger', '1 teaspoon ground ginger', '1 cup ginger ale'], [
+        'Produce | ginger | 1 tbsp | grated', 'Spices | ground ginger | 1 tsp | no notes', 'Beverages | ginger ale | 1 cup | no notes'
+      ]],
+      [['1 teaspoon ground cumin', '1 teaspoon cumin seeds'],
+        ['Spices | cumin seeds | 1 tsp | no notes', 'Spices | ground cumin | 1 tsp | no notes']],
+      [['1 head garlic', '1 teaspoon garlic powder'],
+        ['Produce | garlic | 1 head | no notes', 'Spices | garlic powder | 1 tsp | no notes']]
     ].forEach(function(row) {
       it('should list ' + row[0].join(' and ') + ' with the parser ' + site, function() {
         expect(itemsBySite(site, row[0])).toStrictEqual(row[1]);

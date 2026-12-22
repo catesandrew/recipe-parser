@@ -209,6 +209,10 @@ wedges`, is in `notes`.
   such as `chopped` or `large`, it is a vegetable: `2 peppers` and `1 cup chopped peppers` are
   in Produce, and are not merged with `1 teaspoon pepper`. `red pepper` in spoons is the
   ground spice.
+- Other names with two meanings: `chili` or `chile` in spoons is ground, unless it is fresh or
+  chopped, and `1 can chili` is the dish. Otherwise it is the vegetable. `1 stick cinnamon` is
+  a cinnamon stick, and `mustard, dry` is `dry mustard`. `ginger` is always the root, also in
+  `1 teaspoon ginger`, and only `ground ginger` is the spice.
 - `to taste`, `as needed` and `for serving` after a name are notes: `salt to taste` is `salt`.
 - `salt` and `kosher salt` are one item, because the parsers write `kosher salt` for `salt`.
   `sea salt` and `table salt` are items of their own.

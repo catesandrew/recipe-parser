@@ -214,6 +214,7 @@ const variants: ReadonlySet<string> = new Set([
   'dark',
   'decaf',
   'dried',
+  'dry',
   'fat-free',
   'frozen',
   'full-fat',
@@ -390,6 +391,16 @@ function isVegetable({ name, quantity, notes }: Described): boolean {
   );
 }
 
+// '1 teaspoon chile', but not '1 teaspoon chiles' or '1 teaspoon fresh chile'
+function isGroundChili(line: Described): boolean {
+  return (
+    line.quantity !== undefined &&
+    !isVegetable(line) &&
+    !/s$/i.test(line.name) &&
+    ![line.name, ...line.notes].some((text) => /\bfresh\b/i.test(text))
+  );
+}
+
 /**
  * The name of what to buy. It differs from the name in the recipe when that has two
  * meanings: `pepper` is a spice in `1 teaspoon pepper`, and a vegetable in `2 peppers`.
@@ -402,6 +413,18 @@ export function findProduct(line: Described): string {
       return line.quantity && !isVegetable(line)
         ? 'ground red pepper'
         : line.name;
+    case 'chile':
+    case 'chili':
+      if (isGroundChili(line)) return 'ground chili';
+      // The dish. Chile peppers in cans are `chiles`.
+      return /chili$/i.test(line.name) &&
+        (line.quantity?.unit === 'can' || line.quantity?.unit === 'tin')
+        ? 'canned chili'
+        : line.name;
+    case 'cinnamon':
+      return line.quantity?.unit === 'stick' ? 'cinnamon stick' : line.name;
+    case 'ground chile':
+      return 'ground chili';
     // The parsers write this for `salt`, so nobody knows which one the recipe has.
     case 'kosher salt':
       return 'salt';
