@@ -281,7 +281,8 @@ garnish`, or under a heading that is just `Garnish`, `Topping` or `Optional`. A 
   for 1/3 cup.
 - If an amount does not convert to the unit of the recipe, or is not clear, the
   ingredient counts as there. `notes` then has a text such as
-  `garlic: amount not compared`.
+  `garlic: amount not compared`. If you also have an amount that does convert, only that one
+  counts: `3 garlic cloves` and `1 head garlic` are 3 of `4 garlic cloves`, with the same note.
 - Names match as in a shopping list, so `flour` is not `all-purpose flour`. The Serious
   Eats parser writes `all-purpose flour` for `flour`. A table of about 45 synonyms adds
   pairs such as `scallion` and `green onion`.
