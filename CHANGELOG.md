@@ -49,6 +49,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - The Food Network rules recognize `limes` in `2 tablespoons juice from 2 limes`.
 - A parenthetical that starts with the letters `or`, but not with the word, no longer
   throws a `TypeError`. `1 cup sugar (organic)` gets the direction `organic`.
+- `(Or honey)` and `( or honey)` give an alternative, like `(or honey)`. `(or )` no
+  longer gives an empty one.
 - With the Serious Eats rules, `zest and juice of 1 lemon` no longer throws a
   `TypeError`. It parses like `zest and juice from 1 lemon`.
 - With the Serious Eats rules, `lemon zest and juice of 1 lime` no longer becomes

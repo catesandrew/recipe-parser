@@ -46,6 +46,20 @@ describe('parentheses that start with the letters `or`', function() {
         { quantity: '1', measurement: 'cup', description: 'pecans' }
       ]);
     });
+
+    it('should split on the word in any case, and after a space, for ' + site, function() {
+      var expected = parseIngredient(site, '1 cup sugar (or honey)');
+
+      expect(expected.ingredients).toHaveLength(2);
+      expect(parseIngredient(site, '1 cup sugar (Or honey)')).toStrictEqual(expected);
+      expect(parseIngredient(site, '1 cup sugar ( or honey)')).toStrictEqual(expected);
+    });
+
+    it('should not make an empty alternative for ' + site, function() {
+      expect(parseIngredient(site, '1 cup sugar (or )')).toStrictEqual({
+        quantity: '1', measurement: 'cup', description: 'sugar', direction: 'or'
+      });
+    });
   });
 });
 
