@@ -309,3 +309,32 @@ describe('a long number', function() {
     ]);
   });
 });
+
+describe('a fraction with a numerator of several digits', function() {
+  ['fn', 'ci', 'se'].forEach(function(site) {
+    [
+      ['16/3 tablespoons milk', '16/3'],
+      ['144/7 tablespoons milk', '144/7'],
+      ['16⁄3 tablespoons milk', '16/3'],
+      ['1 to 16/3 tablespoons milk', '1 to 16/3'],
+      ['1 11/16 tablespoons milk', '1 11/16'],
+      ['1 1/2 tablespoons milk', '1 1/2'],
+      ['1-1/2 tablespoons milk', '1 to 1/2'],
+      ['2 1/4 tablespoons milk', '2 1/4'],
+      ['1/2 tablespoons milk', '1/2']
+    ].forEach(function([line, quantity]) {
+      it('should read `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual({
+          quantity, measurement: 'tablespoons', description: 'milk'
+        });
+      });
+    });
+  });
+
+  it('should be read in the times of a page', function() {
+    expect(mapTimes({ prepTime: '15/2 hours', totalTime: '1 1/2 hours' })).toStrictEqual([
+      { kind: 9, hours: 7, minutes: 30 },
+      { kind: 30, hours: 1, minutes: 30 }
+    ]);
+  });
+});
