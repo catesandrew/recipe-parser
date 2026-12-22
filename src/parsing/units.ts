@@ -253,6 +253,15 @@ const densities = new Map(
 /** A number, or a range such as `1 to 2`. */
 export type Amount = number | { min: number; max: number };
 
+/** Whether a value that a caller passes is an amount: finite, and not negative. */
+export function isAmount(value: unknown): value is Amount {
+  const isNumber = (number: unknown) =>
+    typeof number === 'number' && Number.isFinite(number) && number >= 0;
+  if (typeof value !== 'object' || value === null) return isNumber(value);
+  const { min, max } = value as { min?: unknown; max?: unknown };
+  return isNumber(min) && isNumber(max) && Number(min) <= Number(max);
+}
+
 function conversionFactor(
   from: Unit,
   to: Unit,

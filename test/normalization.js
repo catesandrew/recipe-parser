@@ -353,6 +353,39 @@ describe('normalizeIngredient', function() {
     });
   });
 
+  it('should keep a valid amount that the caller passes', function() {
+    [
+      { amount: 2, unit: 'cup', kind: 'volume', text: '2 cups' },
+      { amount: range(1, 2), unit: 'each', kind: 'count', note: 'large', text: '' }
+    ].forEach(function(normalized) {
+      var milk = { description: 'milk', normalized: normalized };
+      expect(quantity.normalizeIngredient(milk)).toStrictEqual(milk);
+    });
+  });
+
+  [
+    { amount: NaN }, { amount: Infinity }, { amount: -Infinity }, { amount: -1 }, { amount: '2' }, { amount: null },
+    { amount: [] }, { amount: {} }, { amount: range(1, NaN) }, { amount: range('1', 2) }, { amount: range(2, 1) },
+    { amount: 1, unit: 'blob' }, { amount: 1, unit: 2 }, { amount: 1, unit: 'cups' }
+  ].forEach(function(given) {
+    it('should reject the normalized amount ' + util.inspect(given), function() {
+      var milk = { description: 'milk', normalized: Object.assign({ text: '2 cups' }, given) };
+
+      expect(quantity.normalizeIngredient(milk).normalized)
+        .toStrictEqual({ note: '2 cups', uncertain: true, text: '2 cups' });
+      expect(quantity.normalizeIngredient([milk])[0].normalized.uncertain).toBe(true);
+      expect(quantity.normalizeIngredient(Object.assign({ quantity: '1' }, milk)).normalized)
+        .toStrictEqual({ amount: 1, unit: 'each', kind: 'count', text: '1' });
+    });
+  });
+
+  it('should reject a normalized that is not an object', function() {
+    [null, 2, 'x'].forEach(function(normalized) {
+      expect(quantity.normalizeIngredient({ description: 'milk', normalized: normalized }).normalized.amount)
+        .toBeUndefined();
+    });
+  });
+
   it('should normalize a list and a group', function() {
     var lime = { quantity: '1', description: 'lime' },
         normalized = quantity.normalizeIngredient(lime),
@@ -473,7 +506,8 @@ describe('normalizeIngredient', function() {
       ['2 big cans tomatoes', '2 big cans tomatoes'],
       // The parsers make a range of these.
       ['2 14 oz cans tomatoes', '2 to 14 oz cans'], ['2 14 ounce cans tomatoes', '2 to 14 ounce cans'],
-      ['1 14-oz can tomatoes', '1 to 14 -oz can tomatoes']
+      ['1 14-oz can tomatoes', '1 to 14 -oz can tomatoes'],
+      ['1 14-ounce can black beans', '1 to 14 -ounce can black']
     ].forEach(function(row) {
       it('should be uncertain about ' + JSON.stringify(row[0]), function() {
         expect(normalize(row[0]))

@@ -4,6 +4,7 @@ import {
   type Amount,
   findLeadingUnit,
   findUnit,
+  isAmount,
   kindOf,
   type Unit,
   type UnitKind,
@@ -418,6 +419,32 @@ function build(
   };
 }
 
+/**
+ * Check a `normalized` that a caller passes, who can write anything in JavaScript. What
+ * is not a valid amount and unit becomes `uncertain`.
+ */
+export function checkNormalized(value: unknown): NormalizedQuantity {
+  const given = (value ?? {}) as Record<keyof NormalizedQuantity, unknown>;
+  const { amount, unit, note } = given;
+  const text = typeof given.text === 'string' ? given.text : '';
+  const known = typeof unit === 'string' ? findUnit(unit) : undefined;
+  if (
+    given.uncertain ||
+    (amount !== undefined && !isAmount(amount)) ||
+    (unit !== undefined && known !== unit)
+  ) {
+    return typeof note === 'string' && note
+      ? { note, uncertain: true, text }
+      : { ...(text && { note: cleanText(text) }), uncertain: true, text };
+  }
+  return build(
+    text,
+    typeof amount === 'object' ? { min: amount.min, max: amount.max } : amount,
+    known,
+    typeof note === 'string' ? [note] : [],
+  );
+}
+
 // What cannot follow a number that stands alone: a size, a cut number or a joiner, as in
 // '-inch pieces', '000 g', 'quarter cup' and '-2 cups'.
 const continuesNumber =
@@ -614,9 +641,11 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
   const note = /\b(?:to taste|as needed)\b/i.exec(
     `${description} ${direction}`,
   )?.[0];
-  return note
-    ? { ...ingredient, normalized: { note, text: note } }
-    : { ...ingredient };
+  if (note) return { ...ingredient, normalized: { note, text: note } };
+  // The caller can have an amount from elsewhere.
+  return ingredient.normalized === undefined
+    ? { ...ingredient }
+    : { ...ingredient, normalized: checkNormalized(ingredient.normalized) };
 }
 
 const wholeNumber = new RegExp(`^${number}$`, 'i');
@@ -747,7 +776,9 @@ function normalizeAll(
  * `1 and 1/2 cups milk` into two ingredients, `1` and `1/2 cups milk`. They are joined to
  * one with the quantity `1 and 1/2`, or both are `uncertain`.
  *
- * An ingredient without a quantity, such as `Cooking spray`, gets no `normalized`.
+ * An ingredient without a quantity, such as `Cooking spray`, gets no `normalized`. If it
+ * already has one, that stays, but an amount that is not a finite number, or a unit that
+ * does not exist, becomes `uncertain`.
  *
  * The parsers do not know numbers in words either: `two cups milk` is all description.
  * Such a number counts things only before a plural, as in `two limes`.
