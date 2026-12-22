@@ -1,0 +1,295 @@
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
+var fs = require('fs'),
+    path = require('path'),
+    util = require('util'),
+    recipeParser = require('../'),
+    shopping = require('../dist/shopping/aisles'),
+    inputs = require('./golden/shopping/recipes'),
+    listGolden = require('./golden/shopping/shopping-list.json'),
+    aislesGolden = require('./golden/shopping/aisles.json');
+
+var build = recipeParser.buildShoppingList;
+
+// A recipe with the lines parsed by the rules of Cook's Illustrated.
+function recipe(id, lines) {
+  return { id: id, ingredients: lines.map(function(line) { return recipeParser.parseIngredient('ci', line); }) };
+}
+
+function itemsOf(list) {
+  return list.aisles.flatMap(function(aisle) { return aisle.items; });
+}
+
+// The items for lines that each are a recipe of their own: `a`, `b` and so on.
+function itemsFor(lines) {
+  return itemsOf(build(lines.map(function(line, i) { return recipe(String.fromCharCode(97 + i), [line]); })));
+}
+
+function deepFreeze(value) {
+  if (value && typeof value === 'object') {
+    Object.values(value).forEach(deepFreeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+describe('shopping list golden', function() {
+  it('should match for five recipes', function() {
+    expect(inputs.recipes()).toHaveLength(5);
+    expect(build(inputs.recipes())).toStrictEqual(listGolden);
+  });
+
+  it('should not depend on the order of the recipes', function() {
+    var recipes = inputs.recipes();
+
+    recipes.forEach(function(_recipe, i) {
+      var rotated = recipes.slice(i).concat(recipes.slice(0, i));
+
+      expect(build(rotated)).toStrictEqual(listGolden);
+      expect(build(rotated.reverse())).toStrictEqual(listGolden);
+    });
+  });
+
+  it('should not change its input', function() {
+    var recipes = inputs.recipes(),
+        options = { pantry: ['flour'] };
+
+    expect(build(deepFreeze(recipes), deepFreeze(options)).aisles).not.toHaveLength(0);
+    expect(recipes).toStrictEqual(inputs.recipes());
+  });
+});
+
+describe('merging', function() {
+  [
+    ['units of one kind', ['1 cup flour', '8 tablespoons flour'], [{ amount: 1.5, unit: 'cup' }]],
+    ['mass and volume by density', ['200 g flour', '1 cup flour'], [{ amount: 325, unit: 'g' }]],
+    ['volume and mass by density', ['1 cup flour', '125 grams flour'], [{ amount: 2, unit: 'cup' }]],
+    ['counts', ['1 onion', '2 onions'], [{ amount: 3, unit: 'each' }]],
+    ['a dozen', ['2 eggs', '1 dozen eggs'], [{ amount: 14, unit: 'each' }]],
+    ['ranges', ['1 to 2 limes', '3 limes'], [{ amount: { min: 4, max: 5 }, unit: 'each' }]],
+    ['a number and a range', ['3 limes', '1 to 2 limes'], [{ amount: { min: 4, max: 5 }, unit: 'each' }]],
+    ['numbers without noise', ['0.1 pound butter', '0.2 pound butter'], [{ amount: 0.3, unit: 'lb' }]],
+    ['no units that do not convert', ['1 cup basil', '2 sprigs basil', '1 cup basil'],
+      [{ amount: 2, unit: 'cup' }, { amount: 2, unit: 'sprig' }]],
+    ['no mass and volume without a density', ['1 cup walnuts', '100 grams walnuts'],
+      [{ amount: 1, unit: 'cup' }, { amount: 100, unit: 'g' }]],
+    ['cans of one size', ['1 (14-ounce) can black beans', '2 (14 oz) cans black beans'],
+      [{ amount: 3, unit: 'can', size: { amount: 14, unit: 'oz' } }]],
+    ['no cans of different sizes', ['1 (14-ounce) can black beans', '1 (28-ounce) can black beans'],
+      [{ amount: 1, unit: 'can', size: { amount: 14, unit: 'oz' } },
+        { amount: 1, unit: 'can', size: { amount: 28, unit: 'oz' } }]]
+  ].forEach(function(row) {
+    it('should add up ' + row[0], function() {
+      var items = itemsFor(row[1]);
+
+      expect(items).toHaveLength(1);
+      expect(items[0].amounts).toStrictEqual(row[2]);
+    });
+  });
+
+  it('should ignore case, plurals, accents and modifiers, and keep the first name', function() {
+    [
+      ['Large Onions', 'onion', 'finely chopped onions'],
+      ['jalape\u00f1os', 'Jalapeno'],
+      ['extra-virgin olive oil', 'extra virgin olive oil'],
+      ['boneless, skinless chicken thighs', 'Boneless skinless chicken thigh'],
+      ['fresh bay leaves', 'bay leaf (Turkish)']
+    ].forEach(function(names) {
+      var items = itemsOf(build([names.map(function(name) { return { description: name }; })]));
+
+      expect(items.map(function(item) { return item.name; })).toStrictEqual([names[0]]);
+    });
+  });
+
+  it('should keep different products apart', function() {
+    [
+      ['garlic', 'garlic powder'],
+      ['tomatoes', 'diced tomatoes'],
+      ['basil', 'dried basil'],
+      ['flour', 'bread flour'],
+      ['fresh', 'large']
+    ].forEach(function(names) {
+      expect(itemsOf(build([names.map(function(name) { return { description: name }; })]))).toHaveLength(2);
+    });
+    expect(itemsFor(['2 cloves garlic', '1 teaspoon garlic powder']).map(function(item) {
+      return [item.name, item.amounts];
+    })).toStrictEqual([
+      ['garlic cloves', [{ amount: 2, unit: 'each' }]],
+      ['garlic powder', [{ amount: 1, unit: 'tsp' }]]
+    ]);
+  });
+
+  it('should put back a word that the Serious Eats parser moved', function() {
+    var ingredients = ['1 pound ground beef', '1 pound beef', '1 cup frozen peas'].map(function(line) {
+      return recipeParser.parseIngredient('se', line);
+    });
+
+    expect(itemsOf(build([ingredients])).map(function(item) { return item.name; }))
+      .toStrictEqual(['beef', 'ground beef', 'frozen peas']);
+  });
+});
+
+describe('notes', function() {
+  var notesFor = function(ingredients) {
+    return itemsOf(build([{ id: 'a', ingredients: ingredients }])).map(function(item) {
+      return [item.name, item.amounts, item.notes];
+    });
+  };
+
+  it('should keep remarks once', function() {
+    expect(notesFor([
+      { quantity: '2', measurement: 'large', description: 'eggs' },
+      { quantity: '1', measurement: 'large', description: 'egg' },
+      { quantity: 'about 3', description: 'eggs', alt: 'or 1 cup' }
+    ])).toStrictEqual([['eggs', [{ amount: 6, unit: 'each' }], ['large', 'about', 'or 1 cup']]]);
+  });
+
+  it('should keep the text of an amount that is not understood', function() {
+    expect(notesFor([
+      { quantity: '2', measurement: 'blobs', description: 'jam' },
+      { quantity: '1 cup plus 2', measurement: 'tablespoons', description: 'jam' },
+      { measurement: 'pinch', description: 'jam' },
+      { description: 'jam', direction: 'to taste' }
+    ])).toStrictEqual([['jam', [], ['2 blobs', '1 cup plus 2 tablespoons', 'pinch', 'to taste']]]);
+  });
+
+  it('should keep the headings of sections', function() {
+    expect(notesFor([
+      { description: 'For the sauce', isDivider: true, ingredients: [
+        [{ description: 'cream' }],
+        { description: 'Garnish', isDivider: true, ingredients: [{ description: 'cream' }] }
+      ] }
+    ])).toStrictEqual([['cream', [], ['For the sauce', 'Garnish']]]);
+  });
+
+  it('should list each alternative', function() {
+    expect(notesFor(recipeParser.parseIngredient('ci', 'butter or margarine')))
+      .toStrictEqual([['butter', [], ['or margarine']], ['margarine', [], ['or butter']]]);
+  });
+
+  it('should use an amount that is already normalized', function() {
+    expect(notesFor(recipeParser.normalizeIngredient([{ quantity: '2', measurement: 'cups', description: 'milk' }])))
+      .toStrictEqual([['milk', [{ amount: 2, unit: 'cup' }], []]]);
+  });
+});
+
+describe('aisles', function() {
+  inputs.names.forEach(function(name) {
+    it('should match golden for ' + name, function() {
+      expect(shopping.findAisle(name)).toBe(aislesGolden[name]);
+    });
+  });
+
+  it('should cover every aisle in the golden', function() {
+    expect(Object.keys(aislesGolden)).toStrictEqual(inputs.names);
+    expect(new Set(Object.values(aislesGolden))).toStrictEqual(new Set(shopping.aisles));
+  });
+
+  // Neither name has a word of the table.
+  it('should ask the classifier about an unknown ingredient, or else say Other', function() {
+    expect(shopping.findAisle('batter')).toBe('Seafood');
+    expect(shopping.findAisle('batter')).toBe('Seafood');
+    expect(shopping.findAisle('xyzzy')).toBe('Other');
+    expect(shopping.findAisle('')).toBe('Other');
+  });
+
+  it('should find canned food in its own aisle', function() {
+    var aisleFor = function(line) { return build([recipe('a', [line])]).aisles[0].aisle; };
+
+    expect(aisleFor('1 can tomatoes')).toBe('Canned');
+    expect(aisleFor('3 ripe tomatoes')).toBe('Produce');
+    expect(aisleFor('1 can beer')).toBe('Beverages');
+    expect(aisleFor('1 can xyzzy')).toBe('Canned');
+  });
+
+  it('should have a fixed order, with the items by name', function() {
+    var list = build([['xyzzy', 'water', 'salt', 'milk', 'Leeks', 'apples', 'kale'].map(function(name) {
+      return { description: name };
+    })]);
+
+    expect(list.aisles.map(function(aisle) {
+      return [aisle.aisle].concat(aisle.items.map(function(item) { return item.name; }));
+    })).toStrictEqual([
+      ['Produce', 'apples', 'kale', 'Leeks'], ['Dairy', 'milk'], ['Spices', 'salt'], ['Beverages', 'water'],
+      ['Other', 'xyzzy']
+    ]);
+  });
+});
+
+describe('pantry', function() {
+  var staples = function(names, options) {
+    return itemsOf(build([names.map(function(name) { return { description: name }; })], options))
+      .filter(function(item) { return item.pantry; })
+      .map(function(item) { return item.name; });
+  };
+  var names = ['Kosher salt', 'freshly ground black pepper', 'cold water', 'Cooking spray', 'flour', 'bell pepper'];
+
+  it('should mark the default staples, and keep them on the list', function() {
+    expect(staples(names)).toStrictEqual(['Cooking spray', 'freshly ground black pepper', 'Kosher salt', 'cold water']);
+    expect(itemsOf(build([names.map(function(name) { return { description: name }; })]))).toHaveLength(6);
+  });
+
+  it('should take other staples', function() {
+    expect(staples(names, { pantry: ['Flours'] })).toStrictEqual(['flour']);
+    expect(staples(names, { pantry: [] })).toStrictEqual([]);
+  });
+});
+
+describe('recipes', function() {
+  it('should make an empty list of nothing', function() {
+    expect(build([])).toStrictEqual({ aisles: [] });
+    expect(build([[]])).toStrictEqual({ aisles: [] });
+    expect(build([{ id: 'a', ingredients: [{}, { quantity: '2' }] }])).toStrictEqual({ aisles: [] });
+  });
+
+  it('should list a single recipe', function() {
+    expect(build([recipe('a', ['2 limes, juiced'])])).toStrictEqual({
+      aisles: [{ aisle: 'Produce', items: [
+        { name: 'limes', amounts: [{ amount: 2, unit: 'each' }], notes: [], sources: ['a'], pantry: false }
+      ] }]
+    });
+  });
+
+  it('should count a recipe that is there twice, but name it once', function() {
+    var items = itemsOf(build([recipe('a', ['1 lime']), recipe('a', ['1 lime'])]));
+
+    expect(items[0].amounts).toStrictEqual([{ amount: 2, unit: 'each' }]);
+    expect(items[0].sources).toStrictEqual(['a']);
+  });
+
+  it('should not depend on the order of different recipes with one id', function() {
+    var recipes = [recipe('a', ['1 cup flour']), recipe('a', ['8 tablespoons Flour'])];
+
+    expect(build(recipes)).toStrictEqual(build(recipes.slice().reverse()));
+  });
+
+  it('should fall back to the title and then the position', function() {
+    var ingredients = [{ description: 'lime' }];
+
+    expect(itemsOf(build([
+      ingredients,
+      { title: 'Limeade', ingredients: ingredients },
+      { id: 'a', title: 'Pie', ingredients: ingredients },
+      { ingredients: ingredients[0] }
+    ]))[0].sources).toStrictEqual(['Limeade', 'a', 'recipe 1', 'recipe 4']);
+  });
+});
+
+describe('README example of the shopping list', function() {
+  it('should print what its comments say', function() {
+    var readme = fs.readFileSync(path.join(import.meta.dirname, '..', 'README.md'), 'utf8'),
+        section = readme.split('## Make a shopping list')[1],
+        code = /```ts\n([^]*?)```/.exec(section)[1],
+        expected = code.match(/^\/\/ .*/gm).map(function(line) { return line.slice(3); }),
+        script = code.replace(/^import (\{[^}]*\}) from 'recipe-parser';/, 'const $1 = api;'),
+        printed = [];
+
+    new Function('api', 'console', script)(recipeParser, {
+      log: function() { printed.push(util.formatWithOptions.apply(null, [{ breakLength: Infinity }].concat(Array.from(arguments)))); }
+    });
+    expect(printed).toStrictEqual(expected);
+  });
+});

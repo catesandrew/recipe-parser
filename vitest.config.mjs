@@ -28,6 +28,12 @@ export default defineConfig({
           functions: 100,
           lines: 95,
         },
+        'src/shopping/**': {
+          statements: 95,
+          branches: 90,
+          functions: 100,
+          lines: 95,
+        },
         'src/sites/**/parser.ts': {
           statements: 96,
           branches: 87,
