@@ -1,7 +1,7 @@
 import CooksIllustratedParser from '../cooks-illustrated-parser';
 import type { IngredientParser } from '../model/ingredient';
 import { type Amount, convertQuantity } from '../parsing/units';
-import { baseName } from '../shopping/names';
+import { baseName, findProduct } from '../shopping/names';
 import {
   addQuantity,
   compare,
@@ -149,15 +149,16 @@ function toWhole(line: Line, parser: IngredientParser): Line {
 
   const [fruit, ...others] = parseHave(whole.replace(/^an? /i, '1 '), parser);
   if (others.length > 0 || fruit?.quantity?.unit !== 'each') return line;
-  const { name, quantity, notes } = fruit;
+  const { name, product, quantity, notes } = fruit;
   return part.toLowerCase() === 'juice'
     ? {
         ...line,
         name,
+        product,
         quantity,
         notes: ['juice only', ...notes, ...line.notes],
       }
-    : { ...line, name, notes: [line.name, ...line.notes] };
+    : { ...line, name, product, notes: [line.name, ...line.notes] };
 }
 
 function takeStock(
@@ -171,8 +172,8 @@ function takeStock(
     .sort(compare)
     .flatMap((text) => parseHave(text, parser));
 
-  for (const { name, quantity, notes } of lines) {
-    const key = findKey(name);
+  for (const { name, product, quantity, notes } of lines) {
+    const key = findKey(product);
     if (!key || quantity?.amount === 0) continue;
 
     const stock = stocks.get(key) ?? {
@@ -220,12 +221,12 @@ function findNeeds(lines: readonly Line[], names: NameFinder): Need[][] {
   const { findKey } = names;
   const groups = Map.groupBy(
     lines,
-    (line) => line.choice ?? findKey(line.name),
+    (line) => line.choice ?? findKey(line.product),
   );
   return [...groups].map(([group, members]) =>
     typeof group === 'string'
       ? [toNeed(group, members, names)]
-      : members.map((line) => toNeed(findKey(line.name), [line], names)),
+      : members.map((line) => toNeed(findKey(line.product), [line], names)),
   );
 }
 
@@ -343,12 +344,12 @@ function rate(
   const lines = all
     .slice(0, maxIngredients)
     .map((line) => toWhole(line, parser))
-    .filter((line) => findKey(line.name));
+    .filter((line) => findKey(line.product));
   const required = lines.filter((line) => !line.isOptional);
   // One staple is enough for a choice.
   const staples = new Set(
     required
-      .filter((line) => isStaple(line, pantry.get(findKey(line.name))))
+      .filter((line) => isStaple(line, pantry.get(findKey(line.product))))
       .map((line) => line.choice ?? line),
   );
   const needs = findNeeds(
@@ -389,8 +390,8 @@ function rate(
  * Rank recipes by how many of their ingredients are there.
  *
  * `have` holds names, such as `flour`, or amounts and names, such as `2 eggs`. Names match
- * as in `buildShoppingList`, and a table adds synonyms, such as `scallion` and
- * `green onion`.
+ * as in `buildShoppingList`: `2 peppers` are not `1 teaspoon pepper`. A table adds synonyms,
+ * such as `scallion` and `green onion`.
  *
  * Each ingredient has the weight 1. Staples and ingredients that are optional or a garnish
  * have the weight 0. Recipes with the highest `coverage` come first, then those with the
@@ -438,7 +439,7 @@ export function recommend(
   };
   const pantry = new Map(
     (options.pantry ?? defaultPantry).map((name) => [
-      names.findKey(name),
+      names.findKey(findProduct({ name, notes: [] })),
       name,
     ]),
   );
