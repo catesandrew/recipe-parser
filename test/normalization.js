@@ -644,23 +644,30 @@ describe('normalizeIngredient', function() {
       });
     });
 
-    // The parsers split a decimal after two digits, and write ` to ` between the parts.
-    it('should not make a range of a decimal with more than two digits', function() {
+    it('should read a decimal with more than two digits as one number', function() {
       [
-        ['2.125 cups milk', '2.12 to 5 cups'], ['1.375 cups milk', '1.37 to 5 cups'],
-        ['1.666 cups milk', '1.66 to 6 cups'], ['1.333 cups milk', '1.33 to 3 cups'],
-        ['1.125 cups milk', '1.12 to 5 cups'], ['0.333 cups milk', '0.33 to 3 cups'],
-        ['10.0625 oz beef', '10.06 to 25 oz'], ['2.125 onions', '2.12 to 5']
+        ['2.125 cups milk', 2.125], ['1.375 cups milk', 1.375], ['1.666 cups milk', 1.666],
+        ['1.333 cups milk', 1.333], ['1.125 cups milk', 1.125], ['0.333 cups milk', 0.333],
+        ['1.252 cups milk', 1.252], ['3.14159 pounds beef', 3.14159], ['10.0625 oz beef', 10.0625],
+        ['2.125 onions', 2.125], ['1.12 cups milk', 1.12]
       ].forEach(function(row) {
-        expect(normalize(row[0])).toStrictEqual([{ note: row[1], uncertain: true, text: row[1] }]);
+        var normalized = normalize(row[0])[0];
+        expect(normalized.amount, row[0]).toBe(row[1]);
+        expect(normalized.uncertain, row[0]).toBeUndefined();
       });
+    });
+
+    it('should keep a range that starts at a decimal', function() {
       [
+        ['0.33 to 1 cups milk', range(0.33, 1)], ['0.33-1 cups milk', range(0.33, 1)],
+        ['2.12 to 5 cups milk', range(2.12, 5)], ['1.125 to 2 cups milk', range(1.125, 2)],
         ['1.25 to 2 cups milk', range(1.25, 2)], ['1.25-2 cups milk', range(1.25, 2)],
         ['1.75 to 3 cups milk', range(1.75, 3)], ['1.5-2 cups milk', range(1.5, 2)],
-        ['0.5 to 1 cup milk', range(0.5, 1)], ['1.33 to 1.66 cups milk', range(1.33, 1.66)],
-        ['1.12 cups milk', 1.12]
+        ['0.5 to 1 cup milk', range(0.5, 1)], ['1.33 to 1.66 cups milk', range(1.33, 1.66)]
       ].forEach(function(row) {
-        expect(normalize(row[0])[0].amount, row[0]).toStrictEqual(row[1]);
+        var normalized = normalize(row[0])[0];
+        expect(normalized.amount, row[0]).toStrictEqual(row[1]);
+        expect(normalized.uncertain, row[0]).toBeUndefined();
       });
     });
 

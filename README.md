@@ -133,10 +133,6 @@ limes`. `five spice powder` and `twenty five-ounce steaks` are `uncertain`.
 - A smaller range before any other word is a known limit: `4 6 oz steaks` is read as 4 to 6
   oz, and `2 3 lb chickens` as 2 to 3 lb. The parsers return the same for `4-6 oz steaks`, so
   the two cannot be told apart. Write `4 (6 oz) steaks`.
-- The parsers split a decimal with more than two digits, and make `2.12 to 5 cups` of
-  `2.125 cups`. Until that is fixed, a range from a number with two decimals to a whole
-  number is `uncertain`. So is a written `0.33 to 1 cup`. Ranges that start at `.25`, `.50`
-  or `.75`, such as `1.25 to 2 cups`, stay, so `1.252 cups` is still read as 1.25 to 2 cups.
 - Cups, spoons and ounces are US units. `oz` is always a mass, so `8 ounces milk` is
   read as a mass too, although the cook may mean fluid ounces.
 - Volume converts to mass only for about 15 pantry items, such as butter, sugar and
