@@ -1,0 +1,157 @@
+{
+  "AFFILIATE_ID": -1,
+  "CATEGORIES": [
+    {
+      "CATEGORY_ID": 12,
+      "ITEM_TYPE_ID": 102,
+      "NAME": "Beans",
+      "USER_ADDED": false
+    },
+    {
+      "CATEGORY_ID": 34,
+      "ITEM_TYPE_ID": 102,
+      "NAME": "Stews",
+      "USER_ADDED": false
+    }
+  ],
+  "COURSE_ID": 5,
+  "COURSE_NAME": "Side Dish",
+  "CUISINE_ID": -1,
+  "DIFFICULTY": 0,
+  "DIRECTIONS_LIST": [
+    {
+      "VARIATION_ID": -1,
+      "LABEL_TEXT": "Prep",
+      "IS_HIGHLIGHTED": false,
+      "DIRECTION_TEXT": "Soak beans overnight.",
+      "IMAGE": "UFJPQw=="
+    },
+    {
+      "VARIATION_ID": -1,
+      "LABEL_TEXT": "",
+      "IS_HIGHLIGHTED": false,
+      "DIRECTION_TEXT": "Simmer until tender."
+    }
+  ],
+  "EXPORT_TYPE": "BINARY",
+  "IMAGE": "TUFJTg==",
+  "INGREDIENTS_TREE": [
+    {
+      "DESCRIPTION": "dried beans",
+      "DIRECTION": "soaked at 160°F (¾ pound)",
+      "INCLUDED_RECIPE_ID": -1,
+      "IS_DIVIDER": false,
+      "IS_MAIN": false,
+      "MEASUREMENT": "cups",
+      "QUANTITY": "1 1/2"
+    },
+    {
+      "DESCRIPTION": "kosher salt",
+      "DIRECTION": "",
+      "INCLUDED_RECIPE_ID": -1,
+      "IS_DIVIDER": false,
+      "IS_MAIN": false,
+      "MEASUREMENT": "",
+      "QUANTITY": ""
+    },
+    {
+      "DESCRIPTION": "tomatoes",
+      "DIRECTION": "(14½ ounces)",
+      "INCLUDED_RECIPE_ID": -1,
+      "IS_DIVIDER": false,
+      "IS_MAIN": false,
+      "MEASUREMENT": "can",
+      "QUANTITY": "1"
+    },
+    {
+      "DESCRIPTION": "butter or olive oil",
+      "DIRECTION": "melted",
+      "INCLUDED_RECIPE_ID": -1,
+      "IS_DIVIDER": false,
+      "IS_MAIN": false,
+      "MEASUREMENT": "tablespoons",
+      "QUANTITY": "2"
+    },
+    {
+      "DIVIDER_INGREDIENT": {
+        "DESCRIPTION": "Garnish",
+        "DIRECTION": "",
+        "INCLUDED_RECIPE_ID": -1,
+        "IS_DIVIDER": true,
+        "IS_MAIN": false,
+        "MEASUREMENT": "",
+        "QUANTITY": "2"
+      },
+      "INGREDIENTS": [
+        {
+          "DESCRIPTION": "cilantro",
+          "DIRECTION": "",
+          "INCLUDED_RECIPE_ID": -1,
+          "IS_DIVIDER": false,
+          "IS_MAIN": false,
+          "MEASUREMENT": "cup",
+          "QUANTITY": "1/4"
+        },
+        {
+          "DESCRIPTION": "lime",
+          "DIRECTION": "",
+          "INCLUDED_RECIPE_ID": -1,
+          "IS_DIVIDER": false,
+          "IS_MAIN": false,
+          "MEASUREMENT": "",
+          "QUANTITY": ""
+        },
+        {
+          "DESCRIPTION": "sour cream",
+          "DIRECTION": "",
+          "INCLUDED_RECIPE_ID": -1,
+          "IS_DIVIDER": false,
+          "IS_MAIN": false,
+          "MEASUREMENT": "",
+          "QUANTITY": ""
+        }
+      ]
+    }
+  ],
+  "KEYWORDS": "chili, winter",
+  "MEASUREMENT_SYSTEM": 0,
+  "NAME": "Chili & \"Beans\" <Best>",
+  "NOTE": "",
+  "NOTES_LIST": [
+    {
+      "NOTE_TEXT": "Keeps three days.",
+      "SORT_ORDER": 0,
+      "TYPE_ID": 10
+    },
+    {
+      "NOTE_TEXT": "Freezes well.",
+      "IMAGE": "Tk9URQ==",
+      "SORT_ORDER": 7,
+      "TYPE_ID": 3
+    }
+  ],
+  "NUTRITION": "",
+  "PREP_TIMES": [
+    {
+      "TIME_TYPE_ID": 1,
+      "AMOUNT": 2,
+      "AMOUNT_2": 30,
+      "TIME_UNIT_ID": 1,
+      "TIME_UNIT_2_ID": 2
+    },
+    {
+      "TIME_TYPE_ID": 2,
+      "AMOUNT": 45,
+      "AMOUNT_2": 0,
+      "TIME_UNIT_ID": 2,
+      "TIME_UNIT_2_ID": 1
+    }
+  ],
+  "PUBLICATION_PAGE": "http://example.com/print",
+  "SERVINGS": 1,
+  "SOURCE": "Serious Eats",
+  "SUMMARY": "<p>First.</p>\n<p>Second.</p>",
+  "TYPE": 102,
+  "URL": "http://example.com/chili?x=1",
+  "YIELD": "Serves 4"
+}
