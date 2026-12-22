@@ -38,6 +38,7 @@ this project follows [Semantic Versioning](https://semver.org/).
 - The `timeoutMs` and `maxBytes` options of `scrape`.
 - The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.
+- The Food Network scraper returns the summary, the directions and the times.
 
 ### Fixed
 
@@ -75,6 +76,11 @@ this project follows [Semantic Versioning](https://semver.org/).
 - The Serious Eats test fixture for `10 ounce bag tortilla chips` expected an
   `altMeasurement` in its final form. No other final form has one, so the fixture was
   wrong and the parser right. The fixture is corrected; the parser is unchanged.
+- The Serious Eats and Food Network scrapers work on a current page. They read its
+  schema.org `Recipe` in JSON-LD, and use the selectors of 2014 only without one, or
+  when it has no ingredients and no directions.
+- `325 degrees for 5 minutes` becomes `325°F for 5 minutes`, and not `325°For 5 minutes`.
+- A text with a very long number no longer takes seconds to convert.
 
 ### Removed
 
@@ -88,6 +94,10 @@ this project follows [Semantic Versioning](https://semver.org/).
 These bugs are older than 1.0.0. The tests freeze most of them, so that each can be
 fixed in a change of its own.
 
+- The Serious Eats and Food Network scrapers were checked on one page each. The Cook's
+  Illustrated scraper is unverified, because the site is paywalled. See
+  [docs/scraper-status.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/scraper-status.md).
+- The scrapers that read JSON-LD lose the headings of ingredient groups.
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`

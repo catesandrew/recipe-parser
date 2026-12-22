@@ -1,0 +1,95 @@
+{
+  "title": "Test Bread",
+  "datePublished": "2026-01-02",
+  "servings": "4",
+  "image": {
+    "src": "https://example.com/bread.jpg"
+  },
+  "summaries": [
+    "Invented bread & butter, baked at 350°F."
+  ],
+  "ingredients": [
+    {
+      "text": "5 small plums, halved and pitted (about 2 cups)"
+    },
+    {
+      "text": "Poppy seeds, for sprinkling"
+    },
+    {
+      "text": "3 cups (12 ounces; 340 g) rye flour"
+    },
+    {
+      "text": "1/3 cup (80 ml) buttermilk"
+    },
+    {
+      "text": "2 teaspoons ground ginger"
+    },
+    {
+      "text": "1 medium (7-ounce; 200 g) pear, diced"
+    },
+    {
+      "text": "4 tablespoons (60 ml) maple syrup"
+    },
+    {
+      "text": "1 teaspoon baking powder"
+    },
+    {
+      "text": "1/2 teaspoon fine salt"
+    },
+    {
+      "text": "3 large eggs (150 g), beaten"
+    },
+    {
+      "text": "1/4 cup (55 g) brown sugar, packed"
+    },
+    {
+      "text": "2 tablespoons lemon juice, plus more"
+    },
+    {
+      "text": "1 teaspoon ground cloves"
+    },
+    {
+      "text": "6 tablespoons (85 g) melted butter"
+    },
+    {
+      "text": "Whipped cream, for serving (optional)"
+    },
+    {
+      "text": "1 teaspoon vanilla extract"
+    }
+  ],
+  "procedures": [
+    {
+      "text": "Step one: mix ½ cup flour.",
+      "image": {}
+    },
+    {
+      "text": "Step two: add water.",
+      "image": {}
+    },
+    {
+      "text": "Step three: knead.",
+      "image": {}
+    },
+    {
+      "text": "Step four: rest.",
+      "image": {}
+    },
+    {
+      "text": "Step five: bake.",
+      "image": {}
+    },
+    {
+      "text": "Step six: cool.",
+      "image": {}
+    }
+  ],
+  "prepTime": "5 minutes",
+  "totalTime": "1 hour 5 minutes",
+  "tags": [
+    "Test Bread Recipe",
+    "Test Bread",
+    "Bread",
+    "Loaf"
+  ]
+}

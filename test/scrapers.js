@@ -9,9 +9,10 @@ var fs = require('fs'),
 
 // Offline only: every scrape gets a stub `fetch`. fixtures/<site>.html is
 // hand-made, and fixtures/<site>.json is what the extractor returns for it.
+// fixtures/<site>-json-ld.html has the shape of a current page and invented text.
 //
-// Suspected bugs in the shared text helpers, frozen in these files: `&frac12;`
-// decodes to œ, and '325 degrees for' becomes '325°For'.
+// Suspected bug in the shared text helpers, frozen in these files: `&frac12;`
+// decodes to œ.
 
 var sites = {
   'serious-eats': {
@@ -39,6 +40,15 @@ var normalize = function(value) {
   return JSON.parse(JSON.stringify(value));
 };
 
+var expectCounts = function(value, counts) {
+  Object.keys(counts).forEach(function(field) {
+    var items = field === 'headings' ?
+      value.ingredients.filter(function(line) { return 'heading' in line; }) :
+      value[field];
+    expect(items, field).toHaveLength(counts[field]);
+  });
+};
+
 var scrape = function(name, response, parser) {
   var id = sites[name].parser,
       urls = [];
@@ -63,15 +73,9 @@ Object.keys(sites).forEach(function(name) {
         extract = require('../dist/sites/' + name + '/extractor').extract;
 
     it('should extract the fixture', function() {
-      var page = normalize(extract(html)),
-          counts = sites[name].counts;
+      var page = normalize(extract(html));
 
-      Object.keys(counts).forEach(function(field) {
-        var items = field === 'headings' ?
-          page.ingredients.filter(function(line) { return 'heading' in line; }) :
-          page[field];
-        expect(items, field).toHaveLength(counts[field]);
-      });
+      expectCounts(page, sites[name].counts);
       expect(page).toStrictEqual(JSON.parse(read(name + '.json')));
     });
 
@@ -84,12 +88,9 @@ Object.keys(sites).forEach(function(name) {
     });
 
     it('should map the fixture to a recipe', async function() {
-      var recipe = await scrape(name, new Response(html)),
-          counts = sites[name].recipe;
+      var recipe = await scrape(name, new Response(html));
 
-      Object.keys(counts).forEach(function(field) {
-        expect(recipe[field], field).toHaveLength(counts[field]);
-      });
+      expectCounts(recipe, sites[name].recipe);
       expect(recipe.title).toBe(JSON.parse(read(name + '.json')).title);
       expect(recipeParser.getExporter('mgd').exportRecipe(recipe, '').URL)
         .toBe('http://example.com/recipe');
@@ -107,6 +108,105 @@ Object.keys(sites).forEach(function(name) {
     it('should reject on an error status', async function() {
       await expect(scrape(name, new Response('', { status: 404 })))
         .rejects.toThrow('returned status 404');
+    });
+  });
+});
+
+// Reduced from real pages: the counts are what those pages gave.
+var jsonLdSites = {
+  'serious-eats': {
+    counts: { summaries: 1, ingredients: 16, headings: 0, procedures: 6, tags: 4 },
+    recipe: { saveIngredients: 16, ingredients: 16, procedures: 6, times: 2, tags: 4 },
+    times: [{ kind: 9, hours: 0, minutes: 5 }, { kind: 30, hours: 1, minutes: 5 }]
+  },
+  'food-network': {
+    counts: { summaries: 1, ingredients: 7, headings: 0, procedures: 4, tags: 11 },
+    // The parser throws on the first ingredient.
+    recipe: { saveIngredients: 0, ingredients: 0, procedures: 4, times: 2, tags: 11 },
+    times: [{ kind: 9, hours: 0, minutes: 20 }, { kind: 30, hours: 1, minutes: 30 }]
+  }
+};
+
+Object.keys(jsonLdSites).forEach(function(name) {
+  describe(name + ' scraper with JSON-LD', function() {
+    var html = read(name + '-json-ld.html'),
+        expected = jsonLdSites[name],
+        extract = require('../dist/sites/' + name + '/extractor').extract;
+
+    it('should extract the fixture', function() {
+      var page = normalize(extract(html));
+
+      expectCounts(page, expected.counts);
+      expect(page).toStrictEqual(JSON.parse(read(name + '-json-ld.json')));
+    });
+
+    it('should map the fixture to a recipe', async function() {
+      var recipe = await scrape(name, new Response(html));
+
+      expectCounts(recipe, expected.recipe);
+      expect(recipe.times).toStrictEqual(expected.times);
+    });
+
+    it('should use the selectors when no JSON-LD block has a recipe', function() {
+      var blocks = ['{ not JSON', '[{"@type":"WebPage"}, null]'].map(function(json) {
+        return '<script type="application/ld+json">' + json + '</script>';
+      });
+
+      expect(extract(blocks.join('') + read(name + '.html')))
+        .toStrictEqual(extract(read(name + '.html')));
+    });
+
+    it('should use the selectors when the JSON-LD recipe is empty', function() {
+      var recipes = ['{"@type":"Recipe","name":"Card"}',
+        '{"@type":"Recipe","name":"Card","recipeIngredient":[" "],"recipeInstructions":[{"text":""}]}'];
+
+      recipes.forEach(function(json) {
+        expect(extract('<script type="application/ld+json">' + json + '</script>' + read(name + '.html')))
+          .toStrictEqual(extract(read(name + '.html')));
+      });
+    });
+
+    it('should keep the title of an empty recipe when the selectors find nothing', function() {
+      expect(extract('<script type="application/ld+json">{"@type":"Recipe","name":"Card"}</script>').title)
+        .toBe('Card');
+    });
+
+    it('should prefer a recipe with ingredients or steps', function() {
+      ['"recipeIngredient":["1 egg"]', '"recipeInstructions":[{"@type":"HowToStep","text":"Boil."}]'].forEach(function(field) {
+        var page = extract('<script type="application/ld+json">[{"@type":"Recipe","name":"Card"},' +
+          '{"@type":"Recipe","name":"Full",' + field + '}]</script>');
+
+        expect(page.title).toBe('Full');
+        expect(page.ingredients.length + page.procedures.length).toBe(1);
+      });
+    });
+
+    [
+      ['PT53M', '53 minutes'],
+      ['PT5400S', '1 hour 30 minutes'],
+      ['PT1.5H', '1 hour 30 minutes'],
+      ['P1W', '168 hours'],
+      ['P1DT1M', '24 hours 1 minute'],
+      ['PT0M', undefined],
+      ['P', undefined],
+      ['53 minutes', undefined],
+      ['PT' + '9'.repeat(400) + 'H', undefined]
+    ].forEach(function(test) {
+      it('should read the duration ' + test[0].slice(0, 20), function() {
+        var json = JSON.stringify({ '@type': 'Recipe', name: 'Timed', recipeIngredient: ['1 egg'], totalTime: test[0] });
+
+        expect(extract('<script type="application/ld+json">' + json + '</script>').totalTime).toBe(test[1]);
+      });
+    });
+
+    it('should extract a JSON-LD recipe without fields', function() {
+      var page = extract('<script type="application/ld+json">{"@type":"Recipe"}</script>');
+
+      expect(page.title).toBe(undefined);
+      expect(page.image).toStrictEqual({});
+      expect(page.ingredients).toStrictEqual([]);
+      expect(page.procedures).toStrictEqual([]);
+      expect(page.totalTime).toBe(undefined);
     });
   });
 });

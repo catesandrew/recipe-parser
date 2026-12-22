@@ -1,0 +1,106 @@
+# Scraper status
+
+On 2026-12-22 the Serious Eats and Food Network scrapers were checked on one real recipe
+page each. The user saved both pages from their own browser. The selectors of 2014
+matched nothing on either page, so both extractors now read the schema.org `Recipe` in
+the JSON-LD of the page. One page per site does not show that every page works.
+
+| Site                                                  | Scraper | Date checked | Source                               | URL pattern                                 | Decision                                                     |
+| ----------------------------------------------------- | ------- | ------------ | ------------------------------------ | ------------------------------------------- | ------------------------------------------------------------ |
+| Serious Eats                                          | `se`    | 2026-12-22   | Saved by the user from their browser | `www.seriouseats.com/<slug>`                | Fixed. Reads JSON-LD.                                        |
+| Food Network                                          | `fn`    | 2026-12-22   | Saved by the user from their browser | `www.foodnetwork.com/recipes/<chef>/<slug>` | Extractor fixed. Reads JSON-LD. The ingredient parser fails. |
+| Cook's Illustrated, America's Test Kitchen and others | `ci`    | Not checked  | None                                 | Not checked                                 | Paywalled, not checked. Kept, unverified and experimental.   |
+
+America's Test Kitchen is behind a paid membership. Its scraper still has the selectors
+of 2014.
+
+## Fields
+
+"Before" is the result of the selectors of 2014 on the same page.
+
+| Field             | Serious Eats before | Serious Eats now | Food Network before | Food Network now |
+| ----------------- | ------------------- | ---------------- | ------------------- | ---------------- |
+| Title             | No                  | Yes              | No                  | Yes              |
+| Summary           | No                  | Yes              | Not supported       | Yes              |
+| Date published    | No                  | Yes              | Not supported       | Not supported    |
+| Ingredient lines  | No                  | Yes, 16          | No                  | Yes, 7           |
+| Group headings    | No                  | None on the page | No                  | None on the page |
+| Directions        | No                  | Yes, 6           | Not supported       | Yes, 4           |
+| Prep, total times | No                  | Yes              | Not supported       | Yes              |
+| Yield             | No                  | Yes              | No                  | Yes              |
+| Main image        | No                  | Yes, no alt text | No                  | Yes, no alt text |
+| Tags              | No                  | Yes, 4           | No                  | Yes, 11          |
+
+What is still missing:
+
+- **Food Network ingredients.** The `fn` parser throws a `TypeError` on every line, so
+  the scraped recipe has no ingredients. The `se` parser reads all 7 lines:
+  `getScraper('fn').scrape(url, getParser('se'))`.
+- **Group headings.** `recipeIngredient` is a flat list. If a recipe has groups, its
+  lines are kept but the headings are lost. Neither page had groups, so their markup is
+  not known.
+- **Cook time, category and cuisine.** Both pages have all three. The extractors do not
+  read them.
+- **Some alternatives.** The `se` parser reads all 16 Serious Eats lines, but it keeps
+  only the second of two kinds of stock joined by "or", and drops a note in
+  parentheses at the end of a line that already has one. When "or" joins two cuts, as in
+  the invented line `4 lamb shank or neck bones`, the line becomes an `Or` group whose
+  first item is cut short: `lamb shank`, without the `bones`.
+
+## The JSON-LD blocks
+
+This is the shape only. Each page has one `<script type="application/ld+json">`, which
+holds an array. On Serious Eats the array has only the recipe. On Food Network the recipe
+is first, and a `BreadcrumbList` follows it. Neither page uses `@graph`.
+
+| Property                                 | Serious Eats                             | Food Network                              |
+| ---------------------------------------- | ---------------------------------------- | ----------------------------------------- |
+| `@type`                                  | Array: `Recipe`, `NewsArticle`           | String: `Recipe`                          |
+| `name`, `description`                    | String                                   | String                                    |
+| `image`                                  | One `ImageObject`                        | Array of 3 `ImageObject`s, one per shape  |
+| `author`                                 | Array of `Person`                        | Array of `Person`                         |
+| `datePublished`                          | ISO 8601 with offset                     | ISO 8601 with milliseconds and offset     |
+| `recipeIngredient`                       | Array of strings                         | Array of strings                          |
+| `recipeInstructions`                     | Array of `HowToStep`, with only `text`   | Array of `HowToStep`, with only `text`    |
+| `recipeYield`                            | String, a bare number                    | String, a number and a unit               |
+| `prepTime`, `cookTime`, `totalTime`      | Short: `PT53M`                           | Long: `P0Y0M0DT0H30M0.000S`               |
+| `keywords`                               | String, separated by a comma and a space | String, separated by commas               |
+| `recipeCategory`, `recipeCuisine`        | Array of strings                         | String                                    |
+| `nutrition`, `aggregateRating`, `review` | Absent                                   | Present. A `reviewBody` can contain HTML. |
+| `mainEntityOfPage`                       | `WebPage` object with a `breadcrumb`     | `true`                                    |
+
+A duration can also be in seconds, fractions or weeks: `PT5400S`, `PT1.5H`, `P1W`. A
+week counts as 7 days, and a day as 24 hours. Years and months have no fixed length, so a
+duration with one of them is left out, unless it is zero.
+
+`src/sites/json-ld.ts` reads these shapes. It does not read `@graph`, `HowToSection`,
+instructions or images that are plain strings, or a yield that is a number or an array.
+A generic JSON-LD scraper needs those too.
+
+## What the tests show
+
+The tests in `test/scrapers.js` never contact a site. They run on two kinds of page in
+`test/fixtures/`:
+
+- `<site>.html` is hand-made with the markup of 2014. An extractor falls back to those
+  selectors when a page has no JSON-LD recipe.
+- `<site>-json-ld.html` is reduced from the real page: the same nesting, classes and
+  JSON-LD shape, with invented text. The JSON-LD has as many ingredients, steps and tags
+  as the real page. The HTML lists are cut to one item.
+
+## Automated requests
+
+An earlier check on 2026-12-22 was run by a Claude agent, which requested only
+`robots.txt` from each site. Serious Eats and America's Test Kitchen disallow recipe
+pages for Claude agents, and Food Network answered 403. The comment in the `robots.txt`
+of Serious Eats also prohibits automated scraping without written permission. No recipe
+page was requested, so it is not known how the sites answer the `fetch` of a scraper.
+
+## To check a site again
+
+1. Save a recipe page that you may use from your own browser.
+2. Run `npm run build`, and pass the HTML to `extract` in
+   `dist/sites/<site>/extractor.js`.
+3. Update the tables above.
+4. If a field is missing, fix the extractor and commit a reduced fixture with invented
+   text. Never commit the page itself.
