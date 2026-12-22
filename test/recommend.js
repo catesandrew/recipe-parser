@@ -6,6 +6,7 @@ const require = createRequire(import.meta.url);
 var fs = require('fs'),
     path = require('path'),
     util = require('util'),
+    cpu = require('./helpers/cpu-budget'),
     { assertLinear, cpuTime } = require('./support/cpu-time'),
     recipeParser = require('../'),
     tables = require('../dist/recommend/aliases'),
@@ -670,7 +671,7 @@ describe('limits', function() {
     expect(results).toHaveLength(400);
     expect(results[0].coverage).toBe(0.5);
     // Reading what there is takes the most time.
-    expect(time - withoutRecipes).toBeLessThan(1000);
+    expect(time - withoutRecipes).toBeLessThan(cpu.budget(1000));
   }, 60000);
 
   it('should take linear time for recipes of 20 ingredients', function() {

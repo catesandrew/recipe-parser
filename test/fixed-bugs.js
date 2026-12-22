@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 
 var parseIngredient = require('../').parseIngredient,
-    mapTimes = require('../dist/sites/mapping').mapTimes;
+    mapTimes = require('../dist/sites/mapping').mapTimes,
+    cpu = require('./helpers/cpu-budget');
 
 // One block for each bug that 1.0.0 fixed.
 
@@ -240,12 +241,10 @@ describe('decimals with three or more digits', function() {
 
     it('should read 100,000 digits in less than 200 ms of CPU time for ' + site, function() {
       ['9'.repeat(100000), '1.' + '9'.repeat(100000)].forEach(function(number) {
-        var start = process.cpuUsage();
-        var parsed = parseIngredient(site, number + ' cups milk');
-        var used = process.cpuUsage(start);
+        var parsed = cpu.timed(function() { return parseIngredient(site, number + ' cups milk'); });
 
-        expect(parsed.quantity === number).toBe(true);
-        expect((used.user + used.system) / 1000).toBeLessThan(200);
+        expect(parsed.result.quantity === number).toBe(true);
+        expect(parsed.ms).toBeLessThan(cpu.budget(200));
       });
     });
   });
@@ -266,11 +265,7 @@ describe('a long number', function() {
     [1000, 10000, 100000].forEach(function(size) {
       ['9'.repeat(size), '1.' + '9'.repeat(size)].forEach(function(number) {
         ['', ' ', '\n', ' \n', '\nx'].forEach(function(end) {
-          var start = process.cpuUsage();
-          fn(number + end);
-          var used = process.cpuUsage(start);
-
-          expect((used.user + used.system) / 1000).toBeLessThan(200);
+          expect(cpu.timed(function() { fn(number + end); }).ms).toBeLessThan(cpu.budget(200));
         });
       });
     });
