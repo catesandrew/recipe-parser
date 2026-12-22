@@ -332,8 +332,8 @@ describe('names', function() {
   });
 
   it('should have at least 25 synonyms, each once', function() {
-    var synonyms = tables.aliases.concat(tables.cutNames).map(function(pair) { return keyOf(pair[1]); }),
-        names = tables.aliases.concat(tables.cutNames).map(function(pair) { return keyOf(pair[0]); });
+    var synonyms = tables.aliases.map(function(pair) { return keyOf(pair[1]); }),
+        names = tables.aliases.map(function(pair) { return keyOf(pair[0]); });
 
     expect(tables.aliases.length).toBeGreaterThanOrEqual(25);
     expect(new Set(synonyms).size).toBe(synonyms.length);
@@ -341,7 +341,7 @@ describe('names', function() {
     expect(names.filter(function(name) { return synonyms.includes(name); })).toStrictEqual([]);
   });
 
-  tables.aliases.concat(tables.cutNames).forEach(function([name, synonym]) {
+  tables.aliases.forEach(function([name, synonym]) {
     it('should match ' + name + ' and ' + synonym, function() {
       expect(keyOf(name)).not.toBe(keyOf(synonym));
       [[name, synonym], [synonym, name]].forEach(function([have, needed]) {

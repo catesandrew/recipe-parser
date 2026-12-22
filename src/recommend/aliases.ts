@@ -54,19 +54,8 @@ export const aliases: readonly (readonly [string, string])[] = [
   ['zucchini', 'courgette'],
 ];
 
-/**
- * What the parsers make of names that start with `to`, which they read as the `to` of a
- * range: `2 tomatoes` has the description `matoes`.
- */
-export const cutNames: readonly (readonly [string, string])[] = [
-  ['tofu', 'fu'],
-  ['tomatillo', 'matillo'],
-  ['tomato', 'mato'],
-  ['tortilla', 'rtilla'],
-];
-
 const canonicalKeys: ReadonlyMap<string, string> = new Map(
-  [...aliases, ...cutNames].map(([name, alias]) => [keyOf(alias), keyOf(name)]),
+  aliases.map(([name, alias]) => [keyOf(alias), keyOf(name)]),
 );
 
 /** The key of the shopping list, but the same one for all names of a product. */
