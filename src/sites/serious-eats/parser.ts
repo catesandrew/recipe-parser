@@ -275,7 +275,8 @@ class SeriousEatsParser extends BaseRecipeParser {
       }
       // "1 tablespoon zest and 2 tablespoons juice from 1 lemon"
       // [ 'zest', '2 tablespoons juice from 1 lemoon' ]
-      if (/zest/.test(first) && /juice/i.test(second)) {
+      // Not 'lemon zest' or 'finely grated zest', which would lose their words.
+      if (/^zest$/i.test(first) && /juice/i.test(second)) {
         // 'juice of 1 lemon' means the same as 'juice from 1 lemon'
         const fromX = second
           .replace(/\bof\b/, 'from')

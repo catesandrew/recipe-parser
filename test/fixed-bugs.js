@@ -72,6 +72,30 @@ describe('serious eats zest and juice', function() {
       { description: 'zest' }, { description: 'juice of 1 apple' }
     ]);
   });
+
+  it('should read `Zest` like `zest`', function() {
+    expect(parseIngredient('se', 'Zest and juice of 1 lemon'))
+      .toStrictEqual(parseIngredient('se', 'zest and juice of 1 lemon'));
+  });
+
+  it('should keep the words before `zest`', function() {
+    expect(parseIngredient('se', 'lemon zest and juice of 1 lime')).toStrictEqual([
+      { description: 'lemon zest' }, { description: 'juice of 1 lime' }
+    ]);
+    expect(parseIngredient('se', 'grated orange zest and juice of 1 lemon')).toStrictEqual([
+      { description: 'orange zest', direction: 'grated' }, { description: 'juice of 1 lemon' }
+    ]);
+    expect(parseIngredient('se', 'finely grated zest and juice of 1 lemon')).toStrictEqual([
+      { description: 'zest', direction: 'finely grated' }, { description: 'juice of 1 lemon' }
+    ]);
+  });
+
+  it('should not glue the alternatives of the juice together', function() {
+    expect(parseIngredient('se', '1 tablespoon zest and 2 tablespoons juice from 1 lemon or tofu')).toStrictEqual([
+      { quantity: '1', measurement: 'tablespoon', description: 'zest' },
+      { quantity: '2', measurement: 'tablespoons', description: 'juice from 1 lemon or tofu' }
+    ]);
+  });
 });
 
 describe('words that start with the letters `to`', function() {

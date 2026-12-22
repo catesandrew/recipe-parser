@@ -51,6 +51,11 @@ this project follows [Semantic Versioning](https://semver.org/).
   throws a `TypeError`. `1 cup sugar (organic)` gets the direction `organic`.
 - With the Serious Eats rules, `zest and juice of 1 lemon` no longer throws a
   `TypeError`. It parses like `zest and juice from 1 lemon`.
+- With the Serious Eats rules, `lemon zest and juice of 1 lime` no longer becomes
+  `lime zest`. Words before `zest`, such as `finely grated`, are kept, and a line that
+  starts with `Zest`, in upper case, parses like `zest`.
+- The alternatives of a second ingredient with its own quantity are no longer glued
+  together. `juice from 1 lemon or tofu` used to end in `lemontofu`.
 - A description that starts with the letters `to` keeps them. `1 tomato` used to parse
   as `mato`.
 - With the Serious Eats rules, the pieces of `boneless, skinless chicken breast` have no
@@ -77,8 +82,7 @@ These bugs are older than 1.0.0. The tests freeze most of them, so that each can
 fixed in a change of its own.
 
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and
-  `juice of 1 orange`. Only lemons and limes give both their name. A line that starts
-  with `Zest`, in upper case, always splits like that.
+  `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
 

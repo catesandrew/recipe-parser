@@ -380,7 +380,10 @@ abstract class BaseRecipeParser implements IngredientParser {
         quantities.push(this.getQuantity(desc));
         measurementObjs.push(this.getMeasurement(desc));
         directions.push(this.getDirectionsAndAlts(desc));
-        descriptions.push(this.getDescriptions(desc).descriptions.join(''));
+        const nested = this.getDescriptions(desc);
+        descriptions.push(
+          nested.descriptions.join(nested.isOrSplit ? ' or ' : ' and '),
+        );
       } else {
         quantities.push(quantity);
         measurementObjs.push(measurementObj);
