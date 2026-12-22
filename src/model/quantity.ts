@@ -1,5 +1,7 @@
 import {
+  addPart,
   type Amount,
+  findLeadingUnit,
   findUnit,
   kindOf,
   type Unit,
@@ -19,8 +21,16 @@ export interface NormalizedQuantity {
   unit?: Unit;
   /** What `unit` measures. */
   kind?: UnitKind;
-  /** The rest of the text: `14 oz` for `2 (14 oz) cans`, or `to taste`. */
+  /**
+   * The rest of the text: `14 oz` for `2 (14 oz) cans`, or `to taste`. When
+   * `uncertain` is set, the text that is not clear.
+   */
   note?: string;
+  /**
+   * Set when there is a number, but the amount or its unit is not clear, as in
+   * `1 cup minus 1 tbsp`. The missing field is then left out, not guessed.
+   */
+  uncertain?: true;
   /** The text that was normalized. */
   text: string;
 }
@@ -54,12 +64,12 @@ const wordPattern = [...words.keys()]
   .join('|');
 
 // '1 1/2', '1-1/2', '1 and 1/2', '1/2', '1,000', '1.5', '.5' or 'two'. A number does
-// not count when it is cut from a longer one, or when it is a size or percentage:
+// not count when it is cut from a longer one, such as '1e3', or when it is a size or percentage:
 // '14-ounce', '2 inch', '2%'.
 const number =
   '(?:' +
   '(?:\\d+(?: and | |-))?\\d+/0*[1-9]\\d*|\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?|\\.\\d+' +
-  ')(?![.,/]?\\d)(?! ?- ?[a-z"]| ?(?:inch|["%°]))' +
+  ')(?![.,/]?\\d|e\\d)(?! ?- ?[a-z"]| ?(?:inch|["%°]))' +
   `|(?:${wordPattern})(?![\\w-])(?! (?:few|little|couple)\\b)`;
 
 const rangePattern = new RegExp(
@@ -71,11 +81,21 @@ const numberPattern = new RegExp(`^(${number})`, 'i');
 // After one of these, the number is only a part of the amount.
 const continues = /^ ?(?:[-\u2013\u2014+/*×]|(?:and|or|to|by|x|plus)\b)/i;
 
-// The same after the unit: '1 cup plus 2 tablespoons', '1 cup to 2 cups'.
-const continuesAfterUnit = new RegExp(
-  `^(?:[-\u2013\u2014+]|(?:and|to|plus)\\b) ?(?:${number})`,
+// What can join the second part of an amount: '1 cup plus 2 tablespoons'. The others
+// do not add up: '1 cup minus 1 tablespoon', '1 cup to 2 cups', '1 cup/240 ml'.
+const joiner = /^(?:[,+]|(?:and|plus)\b) ?/i;
+const otherJoiner = new RegExp(
+  `^(?:[-\u2013\u2014+/*×]|(?:and|minus|less|or|plus|to)\\b) ?(?:${number})`,
   'i',
 );
+
+// '2 x 400g'
+const times = /^ ?[x×] ?(?=[\d.])/i;
+
+// A number that is left over, except in a size: '2-inch', '14-ounce', '2%'.
+const sizeWord = /^[\d./]+(?:-[a-z]|["%°])/i;
+const numberWord =
+  /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|(?:third|quarter|fourth|fifth|sixth|eighth)s?)(?![\w-])/i;
 
 const approximately = /^(?:about|approximately|approx\.?|around|roughly|~) ?/i;
 const sizes = /^(?:extra[- ]large|large|medium|small|mini|whole)(?![\w-])/i;
@@ -115,9 +135,41 @@ function parseAmount(
   const numbers = match.slice(1).map(parseNumber);
   if (continues.test(rest) || !numbers.every(Number.isFinite)) return undefined;
 
-  const min = Math.min(...numbers);
-  const max = Math.max(...numbers);
+  const [min = 0, max = min] = numbers;
+  // '1 1/2 to 1/2' is what the parsers make of '1 1/2 1/2'.
+  if (min > max) return undefined;
   return { amount: min === max ? min : { min, max }, rest: rest.trim() };
+}
+
+function hasNumber(text: string): boolean {
+  if (numberWord.test(text)) return true;
+  const tokens = text.split(' ');
+  return tokens.some(
+    (token, index) =>
+      /\d/.test(token) &&
+      !sizeWord.test(token) &&
+      !/^inch/i.test(tokens[index + 1] ?? ''),
+  );
+}
+
+// An amount of mass or volume at the start: '4 oz' in '4 oz beef'.
+function parseMeasure(
+  text: string,
+): { text: string; amount: Amount; unit: Unit; rest: string } | undefined {
+  const parsed = parseAmount(text);
+  const found = parsed && findLeadingUnit(parsed.rest);
+  if (!found || kindOf(found.unit) === 'count') return undefined;
+  return {
+    text: text.slice(0, text.length - found.rest.length).trim(),
+    amount: parsed.amount,
+    unit: found.unit,
+    rest: found.rest,
+  };
+}
+
+// The size after '2 x', which can have a hyphen: '400g tins', '14-ounce cans'.
+function parsePackage(text: string): ReturnType<typeof parseMeasure> {
+  return parseMeasure(text.replace(/^([\d.,/]+)-(?=[a-z])/i, '$1 '));
 }
 
 // A loop, because the regular expression /[,;:]+$/ takes quadratic time.
@@ -129,19 +181,13 @@ function trimPunctuation(text: string): string {
 
 // Find the unit at the start, as in 'ounces each', or at the end, as in '14-ounce can'.
 function parseUnit(text: string): { unit?: Unit; rest: string } {
+  const leading = findLeadingUnit(text);
+  if (leading) return leading;
+
   const tokens = text.split(' ');
-  for (const [start, end] of [
-    [0, 2],
-    [0, 1],
-    [-2, undefined],
-    [-1, undefined],
-  ] as const) {
-    const name = tokens.slice(start, end).join(' ');
-    const unit = findUnit(trimPunctuation(name));
-    if (unit) {
-      const others = start === 0 ? tokens.slice(end) : tokens.slice(0, start);
-      return { unit, rest: others.join(' ') };
-    }
+  for (const start of [-2, -1]) {
+    const unit = findUnit(trimPunctuation(tokens.slice(start).join(' ')));
+    if (unit) return { unit, rest: tokens.slice(0, start).join(' ') };
   }
   return { rest: text };
 }
@@ -150,7 +196,9 @@ function parseUnit(text: string): { unit?: Unit; rest: string } {
  * Parse an amount and its unit. The text is a quantity, optionally with a
  * measurement, but without the name of the ingredient.
  *
- * It never guesses: what it does not understand has no `amount` or no `unit`.
+ * It never guesses: what it does not understand has no `amount` or no `unit`. Two parts
+ * add up only if they have one system and the second is smaller than one unit of the
+ * first: `1 lb 4 oz` is 1.25 lb, but `1 cup 240 ml` is `uncertain`.
  *
  * @example
  * ```ts
@@ -160,6 +208,8 @@ function parseUnit(text: string): { unit?: Unit; rest: string } {
  * // { amount: 2, unit: 'can', kind: 'count', note: '14 oz', text: '2 (14 oz) cans' }
  * normalizeQuantity('1-2').amount;
  * // { min: 1, max: 2 }
+ * normalizeQuantity('2 x 400g tins');
+ * // { amount: 2, unit: 'tin', kind: 'count', note: '400g', text: '2 x 400g tins' }
  * ```
  */
 export function normalizeQuantity(text: string): NormalizedQuantity {
@@ -172,14 +222,26 @@ export function normalizeQuantity(text: string): NormalizedQuantity {
     rest = rest.slice(qualifier.length);
   }
 
+  const multiple = parseMultiple(rest);
+  if (multiple) {
+    notes.push(multiple.note, multiple.rest);
+    return hasNumber(multiple.rest)
+      ? unclear(text)
+      : build(text, multiple.amount, multiple.unit, notes);
+  }
+
   const parsed = parseAmount(rest);
   if (!parsed) {
     // 'pinch', or text such as 'to taste'
     const unit = findUnit(rest);
+    if (!unit && (/\d/.test(rest) || numberPattern.test(rest))) {
+      return unclear(text);
+    }
     if (!unit) notes.push(rest);
     return build(text, undefined, unit, notes);
   }
 
+  let { amount } = parsed;
   rest = parsed.rest
     .replace(/\(([^()]*)\)/g, (_match, inner: string) => {
       notes.push(inner.trim());
@@ -194,13 +256,62 @@ export function normalizeQuantity(text: string): NormalizedQuantity {
     rest = rest.slice(size.length).trim();
   }
 
-  const { unit, rest: others } = parseUnit(rest);
-  if (continuesAfterUnit.test(others)) {
-    return build(text, undefined, undefined, [cleanText(text)]);
+  const { unit, rest: afterUnit } = parseUnit(rest);
+  let others = afterUnit;
+  const part = unit && parseMeasure(others.replace(joiner, ''));
+  if (part && kindOf(unit) !== 'count') {
+    // '1 lb 4 oz'
+    const sum =
+      typeof amount === 'number' && typeof part.amount === 'number'
+        ? addPart(amount, unit, part.amount, part.unit)
+        : undefined;
+    if (sum === undefined) return unclear(text);
+    amount = sum;
+    others = part.rest;
+  } else if (part && !part.rest && /^[\d.]/.test(others)) {
+    // '2 14 oz cans', '1 package 10 ounces'
+    notes.push(others);
+    others = '';
+  }
+
+  // '2 to 14 oz cans' is what the parsers make of '2 14 oz cans'.
+  const container = findLeadingUnit(others)?.unit;
+  const isPackageSize =
+    typeof amount !== 'number' &&
+    unit !== undefined &&
+    kindOf(unit) !== 'count' &&
+    container !== undefined &&
+    container !== 'each';
+  if (isPackageSize || hasNumber(others) || otherJoiner.test(others)) {
+    return unclear(text);
   }
   notes.push(others.replace(/^[\s,;:]+/, ''));
   // '2 large' counts things.
-  return build(text, parsed.amount, unit ?? (size ? 'each' : undefined), notes);
+  return build(text, amount, unit ?? (size ? 'each' : undefined), notes);
+}
+
+// '2 x 400g tins' is 2 tins with the note '400g'.
+function parseMultiple(
+  text: string,
+): { amount: Amount; unit: Unit; note: string; rest: string } | undefined {
+  const count = numberPattern.exec(text)?.[0];
+  const sign = count && times.exec(text.slice(count.length))?.[0];
+  if (!sign) return undefined;
+
+  const amount = parseNumber(count);
+  const size = parsePackage(text.slice(count.length + sign.length));
+  if (!size || !Number.isFinite(amount)) return undefined;
+  const container = findLeadingUnit(size.rest);
+  return {
+    amount,
+    unit: container?.unit ?? 'each',
+    note: size.text,
+    rest: container ? container.rest : size.rest,
+  };
+}
+
+function unclear(text: string): NormalizedQuantity {
+  return { note: cleanText(text), uncertain: true, text };
 }
 
 function build(

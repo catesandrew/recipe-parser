@@ -149,7 +149,6 @@ describe('normalizeQuantity', function() {
     ['1 1/2 to 2 lbs', { amount: range(1.5, 2), unit: 'lb' }],
     ['1 1/2-2 1/2 lbs', { amount: range(1.5, 2.5), unit: 'lb' }],
     ['\u00bc-\u00bd tsp', { amount: range(0.25, 0.5), unit: 'tsp' }],
-    ['2-1', { amount: range(1, 2) }],
     ['2-2', { amount: 2 }],
     // Package sizes and other notes
     ['2 (14 oz) cans', { amount: 2, unit: 'can', note: '14 oz' }],
@@ -165,20 +164,24 @@ describe('normalizeQuantity', function() {
     ['2 medium', { amount: 2, unit: 'each', note: 'medium' }],
     ['2 blobs', { amount: 2, note: 'blobs' }],
     ['pinch', { unit: 'pinch' }],
-    // Not an amount, or one that is ambiguous
+    ['2 14 oz cans', { amount: 2, unit: 'can', note: '14 oz' }],
+    ['1 package 10 ounces', { amount: 1, unit: 'package', note: '10 ounces' }],
+    ['2 x 400g', { amount: 2, unit: 'each', note: '400g' }],
+    ['2x400g', { amount: 2, unit: 'each', note: '400g' }],
+    ['2 \u00d7 400 g tins', { amount: 2, unit: 'tin', note: '400 g' }],
+    ['2 x 14-ounce cans', { amount: 2, unit: 'can', note: '14 ounce' }],
+    // Compound amounts
+    ['1 lb 4 oz', { amount: 1.25, unit: 'lb' }],
+    ['1 pound, 4 ounces', { amount: 1.25, unit: 'lb' }],
+    ['2 cups, 3 tbsp', { amount: 2.1875, unit: 'cup' }],
+    ['1 cup plus 2 tablespoons', { amount: 1.125, unit: 'cup' }],
+    ['1 cup and two tablespoons', { amount: 1.125, unit: 'cup' }],
+    ['1 cup + 2 tbsp', { amount: 1.125, unit: 'cup' }],
+    ['1 kg 500 g', { amount: 1.5, unit: 'kg' }],
+    // Not an amount
     ['to taste', { note: 'to taste' }],
     ['', {}],
     ['a few sprigs', { note: 'a few sprigs' }],
-    ['one and a half cups', { note: 'one and a half cups' }],
-    ['1 cup plus 2 tablespoons', { note: '1 cup plus 2 tablespoons' }],
-    ['1 cup to 2 cups', { note: '1 cup to 2 cups' }],
-    ['14-ounce can', { note: '14-ounce can' }],
-    ['1/2 inch thick', { note: '1/2 inch thick' }],
-    ['2% milk', { note: '2% milk' }],
-    ['1/0 cup', { note: '1/0 cup' }],
-    ['1,5 l', { note: '1,5 l' }],
-    ['1.2.3', { note: '1.2.3' }],
-    ['-1 cup', { note: '-1 cup' }],
     ['constructor', { note: 'constructor' }]
   ].forEach(function(row) {
     it('should normalize ' + JSON.stringify(row[0]), function() {
@@ -187,6 +190,20 @@ describe('normalizeQuantity', function() {
 
       if (expected.unit) { expected.kind = units.kindOf(expected.unit); }
       expect(actual).toStrictEqual(expected);
+    });
+  });
+
+  // There is a number, but the amount is not clear.
+  [
+    '1 cup minus 1 tbsp', '1 cup less 1 tbsp', '1 quarter cup', 'a quarter cup', 'two thirds cup', '1 half cup',
+    '1e3 g', '1E3 g', '1 000 g', '1 1/2 1/2', '1 1/2 1/2 cups', '1 1/2 to 1/2 cups', '2-1', '1 1/0 cups', '1/0 cup',
+    '1 cup/240 ml', '1 cup 240 ml', '1 lb 16 oz', '1 lb 450 g', '1 lb 2 cups', '1 to 2 lb 4 oz', '1 lb 4 oz 2',
+    '1 cup and a half', '1 cup to 2 cups', '1 cup or 2', 'one and a half cups', '2 14', '2 14 oz',
+    '2 to 14 ounce cans', '2 x 400', '2 x 2 inch', '2 x 400g 3', '1/0 x 400g', '14-ounce can', '1/2 inch thick',
+    '2% milk', '1,5 l', '1.2.3', '-1 cup'
+  ].forEach(function(text) {
+    it('should be uncertain about ' + JSON.stringify(text), function() {
+      expect(quantity.normalizeQuantity(text)).toStrictEqual({ note: text, uncertain: true, text: text });
     });
   });
 
