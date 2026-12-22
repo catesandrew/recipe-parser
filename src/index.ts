@@ -81,7 +81,8 @@ export type { RecipeImage } from './util/images';
  * - `se`: Serious Eats
  * - `ci`, `atk`, `cc`: Cook's Illustrated, America's Test Kitchen and Cook's
  *   Country, which share one parser and one scraper
- * - `fn`: Food Network. Its parser currently throws on every ingredient.
+ * - `fn`: Food Network. Its parser handles some lines poorly. See the known issues in
+ *   CHANGELOG.md.
  * - `generic`: any other site. Its scraper reads the schema.org `Recipe` in the
  *   JSON-LD of a page, or else in its microdata.
  */
@@ -195,8 +196,7 @@ export function getExporter(name: ExporterId): Exporter {
  * ```
  *
  * @throws {@link UnknownIdError} if `site` is not a {@link SiteId}.
- * @throws TypeError on some lines, and on every line for `fn`. See the known
- * issues in CHANGELOG.md.
+ * @throws TypeError on some lines. See the known issues in CHANGELOG.md.
  */
 export function parseIngredient(site: SiteId, text: string): ParsedIngredient {
   return getParser(site).parseIngredient(text);
