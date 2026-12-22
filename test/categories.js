@@ -14,8 +14,6 @@ describe('category classifier golden', function() {
   });
 
   // Training has no random step, so results are stable without a seed.
-  // Suspected bug frozen here: a category needs votes from two ingredients, so
-  // any recipe with fewer than two usable ingredients gets no categories.
   golden.forEach(function(expected, i) {
     it('should match golden for [' + expected.input.join(', ') + ']', function() {
       expect(capture.captureCategories(capture.classifierInputs[i])).toStrictEqual(expected);

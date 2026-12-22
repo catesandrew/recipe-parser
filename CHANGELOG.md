@@ -58,6 +58,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - The MacGourmet file leaves out a missing value, such as the servings, together with its
   key. It used to contain the bare text `undefined`, which is not a valid plist. A plist
   has no null, and the exporter already left out the keys of missing images and times.
+- The category classifier returns the best categories of a single ingredient that it
+  knows. It used to need two. Without any, the result is still empty.
 
 ### Removed
 
@@ -80,8 +82,6 @@ fixed in a change of its own.
   `altMeasurement` on every such line, or the expectation is wrong.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
-- The category classifier returns nothing for fewer than two ingredients that it
-  knows.
 
 `npm audit` reports advisories for parse5 and css-what, which cheerio 1.x depends on.
 There is no fix that is not a breaking change: npm only offers cheerio 0.22.
