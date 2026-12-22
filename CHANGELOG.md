@@ -55,6 +55,9 @@ this project follows [Semantic Versioning](https://semver.org/).
   as `mato`.
 - With the Serious Eats rules, the pieces of `boneless, skinless chicken breast` have no
   direction, instead of an empty one. The parsed ingredient does not change.
+- The MacGourmet file leaves out a missing value, such as the servings, together with its
+  key. It used to contain the bare text `undefined`, which is not a valid plist. A plist
+  has no null, and the exporter already left out the keys of missing images and times.
 
 ### Removed
 
@@ -77,8 +80,6 @@ fixed in a change of its own.
   `altMeasurement` on every such line, or the expectation is wrong.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
-- The MacGourmet file contains the bare text `undefined` for a missing value, such as
-  a recipe without servings.
 - The category classifier returns nothing for fewer than two ingredients that it
   knows.
 

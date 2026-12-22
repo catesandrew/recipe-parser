@@ -44,8 +44,8 @@ function escapeXml(text: string): string {
 }
 
 // The output must stay byte-identical to the fork's, except that the fork kept illegal
-// characters, and wrote invalid output where this throws a TypeError. So the numbers in a date have
-// no leading zeros, and `</array>` does not start on a new line.
+// characters, and wrote invalid output for missing values and where this throws a
+// TypeError. So the numbers in a date have no leading zeros, and `</array>` does not start on a new line.
 export function stringify(value: unknown): string {
   // Unlike `typeof`, the tag also recognizes boxed primitives, as the fork does.
   switch (Object.prototype.toString.call(value)) {
@@ -81,10 +81,9 @@ export function stringify(value: unknown): string {
     return `\n<array>${items}</array>`;
   }
 
-  // FROZEN BUG: a missing value is written as the bare text `undefined`, which is
-  // not a valid plist.
+  // A plist has no null, so a missing value is left out.
   if (!value) {
-    return 'undefined';
+    return '';
   }
 
   if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
@@ -93,6 +92,9 @@ export function stringify(value: unknown): string {
 
   let entries = '';
   for (const [key, entry] of Object.entries(value)) {
+    if (entry === undefined || entry === null) {
+      continue;
+    }
     // IMAGE holds base64 text. It is written as it is, on the line of its key.
     entries +=
       key === 'IMAGE'

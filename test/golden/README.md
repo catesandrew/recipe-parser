@@ -10,7 +10,7 @@ them unchanged.
 - `plist-cases.js` holds the inputs of the plist serializer, and `plist-cases.json`
   what the node-plist fork wrote for them. The fork is no longer a dependency, so
   `regen.js` does not write this file. The serializer now differs from it on purpose:
-  it strips characters that XML forbids, and throws for NaN, infinity, invalid dates
+  it strips characters that XML forbids, leaves out missing values, and throws for NaN, infinity, invalid dates
   and binary data. `test/plist.js` allows for that.
 - `GOLDEN.sha256` holds the checksum of every golden file. CI runs
   `npm run check:goldens`, which fails when a file differs or is not listed.
@@ -21,7 +21,6 @@ version could shift them by one.
 
 ## Frozen suspected bugs
 
-- The plist export writes missing values as the bare text `undefined`.
 - The category classifier returns nothing for fewer than two usable ingredients.
 
 ## Line coverage
