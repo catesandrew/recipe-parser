@@ -4,6 +4,7 @@
 //
 // node test/helpers/scrape-page.js <page> [scaling]
 
+const { budget } = require('./cpu-budget');
 const recipeParser = require('../../dist/index.js');
 
 const MEBIBYTE = 1024 * 1024;
@@ -112,6 +113,7 @@ async function fastest(id, html) {
 async function main([page, scaling]) {
   const [size, create] = pages[page];
   const result = {};
+  const slowness = budget(1);
 
   for (const id of ['se', 'fn', 'ci', 'generic']) {
     const html = create(size, id);
@@ -125,6 +127,7 @@ async function main([page, scaling]) {
     const { recipe, ms } = await scrape(id, html);
     result[id] = {
       ms,
+      slowness,
       found: Boolean(recipe),
       title: recipe?.title,
       image: recipe?.image,

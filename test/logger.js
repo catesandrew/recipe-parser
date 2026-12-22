@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 
-var createLogger = require('../dist/util/logger').createLogger,
+var cpu = require('./helpers/cpu-budget'),
+    createLogger = require('../dist/util/logger').createLogger,
     log = require('../dist/log'),
     MAX_REPORT_LENGTH = require('../dist/sites/limits').MAX_REPORT_LENGTH,
     reportRecipe = require('../dist/sites/report').reportRecipe;
@@ -80,11 +81,9 @@ describe('wraptext', function() {
       ['x'.repeat(200000), Math.ceil(200000 / 77)],
       ['\x1B[31m'.repeat(40000) + 'x', 1],
     ].forEach(function(test) {
-      var start = process.cpuUsage(),
-          lines = wraptext(77, test[0]).split('\n').length,
-          used = process.cpuUsage(start);
-      expect(lines).toBe(test[1]);
-      expect((used.user + used.system) / 1000).toBeLessThan(1000);
+      var wrapped = cpu.timed(function() { return wraptext(77, test[0]); });
+      expect(wrapped.result.split('\n')).toHaveLength(test[1]);
+      expect(wrapped.ms).toBeLessThan(cpu.budget(200));
     });
   });
 });

@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 
 var fs = require('fs'),
     path = require('path'),
+    cpu = require('./helpers/cpu-budget'),
     extract = require('../dist/sites/jsonld/extractor').extract,
     limits = require('../dist/sites/jsonld/limits'),
     values = require('../dist/sites/jsonld/values');
@@ -228,13 +229,11 @@ describe('schema.org extractor', function() {
 describe('schema.org extractor with hostile input', { timeout: 60000 }, function() {
   // Only a guard against catastrophic work: each page takes well under a second, also on
   // a slow machine. It is CPU time in ms, which other processes hardly change. Where a limit bounds the work, the tests check what was read instead.
-  var guard = 10000,
+  var guard = cpu.budget(10000),
       timed = function(html) {
-        var start = process.cpuUsage(),
-            page = extract(html),
-            used = process.cpuUsage(start);
-        expect((used.user + used.system) / 1000).toBeLessThan(guard);
-        return page;
+        var page = cpu.timed(function() { return extract(html); });
+        expect(page.ms).toBeLessThan(guard);
+        return page.result;
       },
       anyValues = [null, true, false, 0, -1, 1e308, '', ' ', 'text', '<b>', '&#xFFFFFFF;', '\u0000', [], [[]], [[['x']]], [null],
         {}, { '@id': 'x' }, { '@list': 5 }, { '@value': {} }, { name: [] }, { name: { name: 'x' } }, { url: 5 },
