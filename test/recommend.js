@@ -167,6 +167,24 @@ describe('options', function() {
     });
   });
 
+  // What there is, a line of a recipe, and whether the one is the other.
+  [
+    ['2 bell peppers', '1 teaspoon black pepper', false], ['1 teaspoon black pepper', '2 bell peppers', false],
+    ['2 peppers', '1 teaspoon pepper', false], ['1 teaspoon pepper', '2 peppers', false],
+    ['pepper', '1 cup chopped peppers', false], ['peppers', 'pepper to taste', false],
+    ['3 peppers', '1 pepper', true], ['peppers', '1 cup chopped peppers', true], ['pepper', '1 teaspoon pepper', true],
+    ['2 chiles', '1 teaspoon chile', false], ['1 teaspoon cinnamon', '1 stick cinnamon', false],
+    ['cinnamon sticks', '1 stick cinnamon', true], ['salt', '1 teaspoon salt', true], ['salt', '1 teaspoon sea salt', false]
+  ].forEach(function(row) {
+    it('should ' + (row[2] ? '' : 'not ') + 'take ' + row[0] + ' for ' + row[1], function() {
+      ['ci', 'se'].forEach(function(site) {
+        var result = recipeParser.recommend([row[0]], [[recipeParser.parseIngredient(site, row[1])]], { pantry: [] })[0];
+
+        expect([result.have.length, result.missingCount]).toStrictEqual(row[2] ? [1, 0] : [0, 1]);
+      });
+    });
+  });
+
   it('should tell pepper the spice from peppers', function() {
     ['pepper to taste', '1 teaspoon pepper', 'freshly ground pepper', 'salt and pepper to taste'].forEach(function(line) {
       expect([line, check([], ['2 eggs', line]).missingCount]).toStrictEqual([line, 1]);
