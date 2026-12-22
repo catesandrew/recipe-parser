@@ -54,7 +54,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - `buildShoppingList(recipes, options)`, which merges the ingredients of some recipes,
   adds up their amounts and sorts them by aisle. It marks pantry staples. An amount that
   is flagged as `uncertain` is not added up, but kept as a note. Variants, such as `whole`
-  and `skim` milk, stay apart.
+  and `skim` milk, stay apart. The types accept read-only recipes, and `undefined` with
+  `exactOptionalPropertyTypes`.
 - The `timeoutMs` and `maxBytes` options of `scrape`.
 - The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.
