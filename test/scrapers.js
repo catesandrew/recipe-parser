@@ -27,7 +27,7 @@ var sites = {
   'food-network': {
     parser: 'fn',
     counts: { ingredients: 8, headings: 3, tags: 3 },
-    recipe: { saveIngredients: 5, ingredients: 3, categories: 10 }
+    recipe: { saveIngredients: 5, ingredients: 3, categories: 3 }
   }
 };
 
