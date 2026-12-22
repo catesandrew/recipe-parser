@@ -24,6 +24,14 @@ cd recipe-parser
 npm ci # also builds dist/
 ```
 
+The package has an ES module build, a CommonJS build and type declarations.
+
+> **Publishing is on hold.** `plist` is a git dependency on a
+> [fork](https://github.com/catesandrew/node-plist), because no `plist` release on
+> npm writes the same MacGourmet file: the fork writes `IMAGE` as `<data>`. If this
+> package were published now, every install would need git access to GitHub. Before
+> publishing, put the fork on npm, or change the exported file on purpose.
+
 ## Parse ingredients
 
 ```ts

@@ -1,7 +1,8 @@
 // Dependencies that ship no types. Each declaration covers only what src/ uses.
 
 declare module 'change-case' {
-  export function titleCase(str: string): string;
+  const changeCase: { titleCase(str: string): string };
+  export default changeCase;
 }
 
 declare module 'natural' {

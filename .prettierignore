@@ -3,5 +3,5 @@ coverage/
 dist/
 
 # Legacy style
-data/
+src/data/
 test/

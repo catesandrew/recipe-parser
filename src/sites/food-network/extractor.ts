@@ -1,4 +1,4 @@
-import { titleCase } from 'change-case';
+import changeCase from 'change-case';
 import type { CheerioAPI } from 'cheerio';
 import { substituteFraction } from '../../parsing/fractions';
 import { trim } from '../../util/collections';
@@ -30,7 +30,9 @@ function extractIngredients($: CheerioAPI): IngredientLine[] {
     .map((item) =>
       $(item).attr('itemprop') === 'ingredients'
         ? { text: trim(fulltext(item)) }
-        : { heading: titleCase(removeEndingColon(trim(text(item)))) },
+        : {
+            heading: changeCase.titleCase(removeEndingColon(trim(text(item)))),
+          },
     );
 }
 

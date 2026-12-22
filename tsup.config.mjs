@@ -1,15 +1,35 @@
 import { defineConfig } from 'tsup';
 import pkg from './package.json' with { type: 'json' };
 
-// Transpile each file on its own, so dist/ mirrors src/. Modules resolve
-// test/data/ and bin/ relative to their own directory.
-export default defineConfig({
-  entry: ['src/**/*.ts', '!src/**/*.d.ts'],
-  format: ['cjs'],
+const shared = {
   target: 'node24',
-  bundle: false,
   define: { __VERSION__: JSON.stringify(pkg.version) },
   sourcemap: true,
-  clean: true,
   silent: true,
-});
+};
+
+// `npm run build` empties dist/ first. The builds run at the same time, so none
+// of them may clean it.
+export default defineConfig([
+  {
+    // CommonJS, for `require` and the CLI. Each file is transpiled on its own, so
+    // dist/ mirrors src/ and the tests can load any module.
+    ...shared,
+    entry: ['src/**/*.{ts,js}', '!src/**/*.d.ts'],
+    format: ['cjs'],
+    bundle: false,
+  },
+  {
+    // One ES module, because node needs file extensions in ES imports.
+    ...shared,
+    entry: ['src/index.ts'],
+    format: ['esm'],
+  },
+  {
+    // index.d.ts for `require` and index.d.mts for `import`.
+    ...shared,
+    entry: ['src/index.ts'],
+    format: ['cjs', 'esm'],
+    dts: { only: true },
+  },
+]);

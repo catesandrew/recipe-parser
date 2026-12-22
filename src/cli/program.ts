@@ -235,3 +235,7 @@ export function main(): void {
     process.exitCode = 1;
   });
 }
+
+if (require.main === module) {
+  main();
+}

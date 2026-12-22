@@ -1,4 +1,4 @@
-import { titleCase } from 'change-case';
+import changeCase from 'change-case';
 import type { CheerioAPI } from 'cheerio';
 import { decode } from '../../parsing/entities';
 import { decodeFractions, substituteFraction } from '../../parsing/fractions';
@@ -73,7 +73,7 @@ function extractProcedures($: CheerioAPI): SeriousEatsPage['procedures'] {
       }
 
       if (header) {
-        header = removeEndingColon(titleCase(header));
+        header = removeEndingColon(changeCase.titleCase(header));
       }
       procedures.push({ header, text: steps, image: { src } });
     }

@@ -1,18 +1,61 @@
 {
   "name": "recipe-parser",
-  "version": "0.1.1",
+  "version": "1.0.0",
+  "description": "Parse the ingredient lines of cooking websites into structured data",
+  "keywords": [
+    "recipe",
+    "ingredient",
+    "parser",
+    "cooking",
+    "serious-eats",
+    "cooks-illustrated",
+    "macgourmet"
+  ],
+  "license": "MIT",
   "author": {
     "name": "Andrew Cates",
     "email": "catesandrew@gmail.com"
   },
-  "description": "simple recipe parsers",
+  "homepage": "https://github.com/catesandrew/recipe-parser#readme",
+  "bugs": {
+    "url": "https://github.com/catesandrew/recipe-parser/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/catesandrew/recipe-parser.git"
+  },
+  "type": "commonjs",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
   "bin": {
-    "scrub-recipe": "./bin/scrub-recipe",
-    "_scrub-recipe": "./bin/_scrub-recipe"
+    "scrub-recipe": "dist/cli/launch.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
   },
   "scripts": {
-    "build": "tsup",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsup",
     "prepare": "npm run build",
+    "prepack": "npm run build",
     "pretest": "npm run build",
     "test": "vitest run",
     "precoverage": "npm run build",
@@ -20,14 +63,6 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format:check": "prettier --check ."
-  },
-  "main": "./dist/index.js",
-  "engines": {
-    "node": ">=24"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/catesandrew/recipe-parser"
   },
   "dependencies": {
     "change-case": "~1.0.4",

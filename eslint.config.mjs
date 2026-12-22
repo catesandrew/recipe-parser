@@ -11,7 +11,7 @@ export default defineConfig([
     extends: [tseslint.configs.recommended],
   },
   {
-    files: ['bin/{_,}scrub-recipe', 'data/**/*.js', 'test/{data,golden}/*.js'],
+    files: ['bin/scrub-recipe', 'src/data/*.js', 'test/{data,golden}/*.js'],
     languageOptions: { sourceType: 'commonjs', globals: globals.node },
   },
   {

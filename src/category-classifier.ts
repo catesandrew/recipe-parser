@@ -1,5 +1,5 @@
 import natural from 'natural';
-import goodEats from '../data/good-eats';
+import goodEats from './data/good-eats';
 import { difference, sortBy } from './util/collections';
 
 interface CorpusRecipe {

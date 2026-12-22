@@ -1,4 +1,4 @@
-import { titleCase } from 'change-case';
+import changeCase from 'change-case';
 import type { CheerioAPI } from 'cheerio';
 import { substituteFraction } from '../../parsing/fractions';
 import { trim } from '../../util/collections';
@@ -70,7 +70,7 @@ function extractProcedures($: CheerioAPI): CooksIllustratedPage['procedures'] {
 
       return {
         header: header.endsWith(':')
-          ? titleCase(removeEndingColon(header))
+          ? changeCase.titleCase(removeEndingColon(header))
           : header,
         text: trim(step.replace(header, '')),
       };

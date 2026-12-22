@@ -5,11 +5,11 @@
     "module": "nodenext",
     "types": ["node"],
     "strict": true,
-    // data/good-eats.js is parsed for its type, but not checked.
+    // src/data/good-eats.js is parsed for its type, but not checked.
     "allowJs": true,
     "checkJs": false,
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "data"]
+  "include": ["src"]
 }

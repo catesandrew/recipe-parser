@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 
@@ -33,9 +34,9 @@ export function nodeArguments(args: readonly string[], script: string) {
   return [...forNode, script, ...forScript];
 }
 
-// Run bin/_scrub-recipe in a new node process, and exit the way it does.
+// Run the program in a new node process, and exit the way it does.
 export function launch(args = process.argv.slice(2)): void {
-  const script = resolve(__dirname, '../../bin/_scrub-recipe');
+  const script = resolve(__dirname, 'program.js');
   const child = spawn(process.execPath, nodeArguments(args, script), {
     stdio: 'inherit',
   });
@@ -47,4 +48,8 @@ export function launch(args = process.argv.slice(2)): void {
       process.exitCode = code ?? 1;
     }
   });
+}
+
+if (require.main === module) {
+  launch();
 }

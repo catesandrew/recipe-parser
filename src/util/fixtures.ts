@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 // regression fixture of a site under test/data/, which only a checkout has. They
 // rewrite that file in place, so they only run when the CLI user opts in with
 // `--save`, or answers yes to a prompt under `--ingredients`. Tests must never
-// call them against test/data/. The classifier corpus in data/ is never written.
+// call them against test/data/. The classifier corpus in src/data/ is never written.
 
 const load = createRequire(__filename);
 
