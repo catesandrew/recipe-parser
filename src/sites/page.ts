@@ -5,8 +5,15 @@ import { Parser } from 'htmlparser2';
 import { substituteFraction } from '../parsing/fractions';
 import { substituteDegree } from '../parsing/units';
 import { trim } from '../util/collections';
-import { text, type DomNode } from '../util/dom';
-import { MAX_ELEMENTS, MAX_NESTING, MAX_NESTED_TEXT } from './limits';
+import { fulltext, text, type DomNode } from '../util/dom';
+import {
+  MAX_ELEMENTS,
+  MAX_NESTED_TEXT,
+  MAX_NESTING,
+  MAX_NODE_LENGTH,
+  MAX_SUMMARIES,
+  MAX_SUMMARY_LENGTH,
+} from './limits';
 
 // A line of an ingredient list: an ingredient, or the heading of a group.
 export type IngredientLine = { text: string } | { heading: string };
@@ -38,16 +45,30 @@ function normalize(root: PageNode): void {
 
 const parserOptions = { xmlMode: false, decodeEntities: false };
 
-// Runs the parser that cheerio uses, without building a tree, and stops as soon as the
-// page is over a limit. Counting tags in the text would not do: the parser ignores a
-// stray `</b>`, and closes some elements by itself.
-function isOverLimit(html: string): boolean {
+// Runs the parser that cheerio uses, without building a tree. Returns the page without the
+// texts, comments and attributes that are too long, or '' for a page that is over another
+// limit, where it stops as soon as it can. Counting tags in the text would not do: the
+// parser ignores a stray `</b>`, and closes some elements by itself.
+function limitPage(html: string): string {
   let depth = 0;
   let nodes = 0;
   let nestedText = 0;
   let isCode = false;
   let overLimit = false;
 
+  // The parser reports one text in parts, and leaves out a stray `</b>` between them.
+  let textStart = 0;
+  let textEnd = 0;
+  let textLength = 0;
+
+  // What is kept, up to `keptEnd`.
+  let kept = '';
+  let keptEnd = 0;
+
+  const replace = (start: number, end: number, replacement = '') => {
+    kept += html.slice(keptEnd, start) + replacement;
+    keptEnd = end;
+  };
   const check = () => {
     if (
       depth > MAX_NESTING ||
@@ -58,34 +79,62 @@ function isOverLimit(html: string): boolean {
       parser.pause();
     }
   };
-  const countNode = () => {
+  const endText = () => {
+    if (textLength > MAX_NODE_LENGTH) {
+      replace(textStart, textEnd);
+    } else if (!isCode) {
+      nestedText += textLength * depth ** 2;
+      check();
+    }
+    textLength = 0;
+  };
+  const countComment = () => {
+    endText();
     nodes++;
     check();
+    const { startIndex, endIndex } = parser;
+    if (endIndex - startIndex >= MAX_NODE_LENGTH) {
+      // An empty comment, because `<` before it and `b>` after it must not become a tag.
+      replace(startIndex, endIndex + 1, '<!---->');
+    }
   };
   const parser = new Parser(
     {
       onopentagname(name) {
+        endText();
         depth++;
+        nodes++;
         isCode = name === 'script' || name === 'style';
-        countNode();
+        check();
+      },
+      onattribute() {
+        const { startIndex, endIndex } = parser;
+        if (endIndex - startIndex > MAX_NODE_LENGTH) {
+          replace(startIndex, endIndex);
+        }
       },
       onclosetag() {
+        endText();
         depth--;
         isCode = false;
       },
-      oncomment: countNode,
-      onprocessinginstruction: countNode,
+      oncomment: countComment,
+      onprocessinginstruction: countComment,
       ontext(data) {
-        if (!isCode) nestedText += data.length * depth ** 2;
-        check();
+        if (!textLength) textStart = parser.startIndex;
+        textEnd = parser.endIndex + 1;
+        textLength += data.length;
       },
     },
     parserOptions,
   );
   parser.write(html);
-  // Text at the end of the page is only reported here.
-  if (!overLimit) parser.end();
-  return overLimit;
+  if (!overLimit) {
+    parser.end();
+    // Text at the end of the page.
+    endText();
+  }
+  return overLimit ? '' : kept + html.slice(keptEnd);
 }
 
 type PageDocument = ReturnType<CheerioAPI['root']>[number];
@@ -104,7 +153,7 @@ export type PageQuery = (
 // text node is one space, attributes are decoded, and text is not. The helpers in
 // util/dom.ts decode text. A page that is over a limit gives an empty document.
 export function loadPage(html: string): PageQuery {
-  const $ = load(isOverLimit(html) ? '' : html, { xml: parserOptions });
+  const $ = load(limitPage(html), { xml: parserOptions });
   const [root] = $.root().toArray();
   normalize(root);
 
@@ -129,6 +178,20 @@ export function ownText(selection: Cheerio<DomNode>): string | undefined {
 // '1 1/2 hours at 350 degrees F' --> '1½ hours at 350°F'
 export function prettify(str: string): string {
   return substituteDegree(substituteFraction(str));
+}
+
+// The text of each paragraph, without its markup. Paragraphs can be nested in each other.
+export function readSummaries(paragraphs: readonly DomNode[]): string[] {
+  const summaries: string[] = [];
+  let left = MAX_SUMMARY_LENGTH;
+
+  for (const paragraph of paragraphs.slice(0, MAX_SUMMARIES)) {
+    if (left <= 0) break;
+    const summary = prettify(trim(fulltext(paragraph))).slice(0, left);
+    left -= summary.length;
+    summaries.push(summary);
+  }
+  return summaries;
 }
 
 interface PageContents {

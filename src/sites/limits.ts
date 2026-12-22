@@ -29,6 +29,18 @@ export const MAX_NESTED_TEXT = 60_000_000;
 export const MAX_STEPS = 1000;
 
 /**
+ * Characters in one text, comment or attribute. A longer one is left out, and the rest of
+ * the page is read. The longest in the two real pages are scripts.
+ */
+export const MAX_NODE_LENGTH = 1024 * 1024;
+
+/** Paragraphs of the summary that `se` and `ci` read. The rest is left out. */
+export const MAX_SUMMARIES = 20;
+
+/** Characters in all these paragraphs together. The rest is left out. */
+export const MAX_SUMMARY_LENGTH = 1_000_000;
+
+/**
  * Characters of each title, summary, ingredient, direction or other text in the report that
  * the command line prints. A longer text ends with `…` there. The recipe keeps all of it.
  */
