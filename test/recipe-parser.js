@@ -1,6 +1,9 @@
-/*global require, describe, it */
-var expect = require('chai').expect,
-    RecipeParser = require('../'),
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
+var RecipeParser = require('../'),
     CooksIllustratedParser = require('../lib/cooks-illustrated-parser'),
     SeriousEatsParser = require('../lib/serious-eats-parser'),
     FoodNetworkParser = require('../lib/food-network-parser'),
@@ -25,43 +28,43 @@ describe('RecipeParser factory', function() {
       var parser = recipeParser.getParser(alias[0]),
           scraper = recipeParser.getScraper(alias[0]);
 
-      expect(parser.constructor).to.equal(alias[1]);
-      expect(recipeParser.getParser(alias[0])).to.not.equal(parser);
-      expect(scraper).to.equal(alias[2]);
-      expect(scraper.scrape).to.be.a('function');
-      expect(recipeParser.getExporter(alias[0])).to.equal(undefined);
+      expect(parser.constructor).toBe(alias[1]);
+      expect(recipeParser.getParser(alias[0])).not.toBe(parser);
+      expect(scraper).toBe(alias[2]);
+      expect(scraper.scrape).toBeTypeOf('function');
+      expect(recipeParser.getExporter(alias[0])).toBe(undefined);
     });
   });
 
   it('should resolve only the exporter for mgd', function() {
     var exporter = recipeParser.getExporter('mgd');
 
-    expect(exporter.constructor).to.equal(MacGourmetExport);
-    expect(recipeParser.getExporter('mgd')).to.not.equal(exporter);
-    expect(recipeParser.getParser('mgd')).to.equal(undefined);
-    expect(recipeParser.getScraper('mgd')).to.equal(undefined);
+    expect(exporter.constructor).toBe(MacGourmetExport);
+    expect(recipeParser.getExporter('mgd')).not.toBe(exporter);
+    expect(recipeParser.getParser('mgd')).toBe(undefined);
+    expect(recipeParser.getScraper('mgd')).toBe(undefined);
   });
 
   it('should return undefined for unknown, miscased and missing names', function() {
     ['nope', 'SE', '', undefined].forEach(function(name) {
-      expect(recipeParser.getParser(name)).to.equal(undefined);
-      expect(recipeParser.getScraper(name)).to.equal(undefined);
-      expect(recipeParser.getExporter(name)).to.equal(undefined);
+      expect(recipeParser.getParser(name)).toBe(undefined);
+      expect(recipeParser.getScraper(name)).toBe(undefined);
+      expect(recipeParser.getExporter(name)).toBe(undefined);
     });
   });
 
   it('should keep the options it is given', function() {
     var options = { debug: true };
 
-    expect(new RecipeParser(options).options).to.equal(options);
-    expect(new RecipeParser().options).to.deep.equal({});
+    expect(new RecipeParser(options).options).toBe(options);
+    expect(new RecipeParser().options).toStrictEqual({});
   });
 
   it('should expose util, log, package and version', function() {
-    expect(Object.keys(RecipeParser)).to.deep.equal(['util', 'log', 'package', 'version']);
-    expect(RecipeParser.util).to.equal(require('../lib/util'));
-    expect(RecipeParser.log).to.equal(require('../lib/log'));
-    expect(RecipeParser.package).to.equal(pkg);
-    expect(RecipeParser.version).to.equal(pkg.version);
+    expect(Object.keys(RecipeParser)).toStrictEqual(['util', 'log', 'package', 'version']);
+    expect(RecipeParser.util).toBe(require('../lib/util'));
+    expect(RecipeParser.log).toBe(require('../lib/log'));
+    expect(RecipeParser.package).toBe(pkg);
+    expect(RecipeParser.version).toBe(pkg.version);
   });
 });

@@ -1,12 +1,15 @@
-/*global require, describe, it */
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
 var fs = require('fs'),
-    expect = require('chai').expect,
     capture = require('./golden/capture'),
     util = require('../lib/util');
 
 describe('mac gourmet exporter golden', function() {
   it('should cover both recipes', function() {
-    expect(Object.keys(capture.recipes)).to.deep.equal(['full', 'minimal']);
+    expect(Object.keys(capture.recipes)).toStrictEqual(['full', 'minimal']);
   });
 
   // Suspected bug frozen in the minimal plist: missing values are written as the
@@ -14,15 +17,15 @@ describe('mac gourmet exporter golden', function() {
   Object.keys(capture.recipes).forEach(function(name) {
     it('should export the ' + name + ' recipe object', function() {
       expect(capture.normalize(capture.exportObject(name)))
-        .to.deep.equal(capture.readJson('mac-gourmet-' + name + '.json'));
+        .toStrictEqual(capture.readJson('mac-gourmet-' + name + '.json'));
     });
 
     it('should save the ' + name + ' recipe as a plist on the desktop', function() {
       var writes = capture.captureSavedPlist(name);
 
-      expect(writes).to.have.length(1);
-      expect(writes[0].file).to.equal('/nonexistent-home/Desktop/recipe.mgourmet4');
-      expect(writes[0].data).to.equal(capture.read('mac-gourmet-' + name + '.plist'));
+      expect(writes).toHaveLength(1);
+      expect(writes[0].file).toBe('/nonexistent-home/Desktop/recipe.mgourmet4');
+      expect(writes[0].data).toBe(capture.read('mac-gourmet-' + name + '.plist'));
     });
   });
 
@@ -41,8 +44,8 @@ describe('mac gourmet exporter golden', function() {
       fs.writeFile = writeFile;
     }
 
-    expect(calls).to.have.length(2);
-    expect(calls[0][0]).to.equal(failure);
-    expect(calls[1]).to.deep.equal([null, 'successfully saved file to out.plist']);
+    expect(calls).toHaveLength(2);
+    expect(calls[0][0]).toBe(failure);
+    expect(calls[1]).toStrictEqual([null, 'successfully saved file to out.plist']);
   });
 });

@@ -1,37 +1,39 @@
-/*global require, describe, it */
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
 var execFile = require('child_process').execFile,
     path = require('path'),
-    expect = require('chai').expect,
     pkg = require('../package.json');
 
-var bin = path.join(__dirname, '..', 'bin', 'scrub-recipe');
+var bin = path.join(import.meta.dirname, '..', 'bin', 'scrub-recipe');
 
-describe('scrub-recipe cli', function() {
-  this.timeout(20000);
-
-  function run(flag, callback) {
-    // execFile passes an error for any non-zero exit code.
-    execFile(process.execPath, [bin, flag], callback);
+describe('scrub-recipe cli', { timeout: 20000 }, function() {
+  // Rejects on any non-zero exit code.
+  function run(flag) {
+    return new Promise(function(resolve, reject) {
+      execFile(process.execPath, [bin, flag], function(err, stdout) {
+        if (err) { return reject(err); }
+        resolve(stdout);
+      });
+    });
   }
 
-  it('should print help', function(done) {
-    run('--help', function(err, stdout) {
-      if (err) { return done(err); }
-      // The wrapper's child process name leaks into the usage line.
-      expect(stdout).to.contain('Usage: _scrub-recipe [options]');
-      ['--url <url>', '--parser <name>', '--exporter <name>', '--save', '--ingredients',
-        '--parsers', '--exporters'].forEach(function(option) {
-        expect(stdout).to.contain(option);
-      });
-      done();
+  it('should print help', async function() {
+    var stdout = await run('--help');
+
+    // The wrapper's child process name leaks into the usage line.
+    expect(stdout).toContain('Usage: _scrub-recipe [options]');
+    ['--url <url>', '--parser <name>', '--exporter <name>', '--save', '--ingredients',
+      '--parsers', '--exporters'].forEach(function(option) {
+      expect(stdout).toContain(option);
     });
   });
 
-  it('should print the version', function(done) {
-    run('--version', function(err, stdout) {
-      if (err) { return done(err); }
-      expect(stdout.trim()).to.equal(pkg.version);
-      done();
-    });
+  it('should print the version', async function() {
+    var stdout = await run('--version');
+
+    expect(stdout.trim()).toBe(pkg.version);
   });
 });

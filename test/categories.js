@@ -1,13 +1,16 @@
-/*global require, describe, it */
-var expect = require('chai').expect,
-    capture = require('./golden/capture');
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
+var capture = require('./golden/capture');
 
 describe('category classifier golden', function() {
   var golden = capture.readJson('categories.json');
 
   it('should cover every input', function() {
-    expect(golden.length).to.be.at.least(20);
-    expect(capture.classifierInputs).to.have.length(golden.length);
+    expect(golden.length).toBeGreaterThanOrEqual(20);
+    expect(capture.classifierInputs).toHaveLength(golden.length);
   });
 
   // Training has no random step, so results are stable without a seed.
@@ -15,7 +18,7 @@ describe('category classifier golden', function() {
   // any recipe with fewer than two usable ingredients gets no categories.
   golden.forEach(function(expected, i) {
     it('should match golden for [' + expected.input.join(', ') + ']', function() {
-      expect(capture.captureCategories(capture.classifierInputs[i])).to.deep.equal(expected);
+      expect(capture.captureCategories(capture.classifierInputs[i])).toStrictEqual(expected);
     });
   });
 
@@ -23,7 +26,7 @@ describe('category classifier golden', function() {
     var input = capture.classifierInputs[4],
         first = capture.captureCategories(input);
 
-    expect(first.categories).to.not.have.length(0);
-    expect(capture.captureCategories(input)).to.deep.equal(first);
+    expect(first.categories).not.toHaveLength(0);
+    expect(capture.captureCategories(input)).toStrictEqual(first);
   });
 });

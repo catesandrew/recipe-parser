@@ -1,6 +1,9 @@
-/*global require, describe, it */
-var expect = require('chai').expect,
-    capture = require('./golden/capture'),
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
+var capture = require('./golden/capture'),
     RecipeParser = require('../');
 
 var STRIP = 'description:strip-parentheses',
@@ -20,8 +23,8 @@ describe('parser hooks golden', function() {
         events[entry.parser + ' ' + call.event] = true;
       });
     });
-    expect(golden).to.have.length(capture.hookParsers.length * capture.hookInputs.length);
-    expect(Object.keys(events)).to.have.length(capture.hookParsers.length * 4);
+    expect(golden).toHaveLength(capture.hookParsers.length * capture.hookInputs.length);
+    expect(Object.keys(events)).toHaveLength(capture.hookParsers.length * 4);
   });
 
   // Event order, arguments and callback values. The adjust call of 'fn' has no
@@ -31,7 +34,7 @@ describe('parser hooks golden', function() {
       var expected = golden[index++];
 
       it('should match ' + parserName + ' trace for "' + input + '"', function() {
-        expect(capture.captureHooks(parserName, input)).to.deep.equal(expected);
+        expect(capture.captureHooks(parserName, input)).toStrictEqual(expected);
       });
     });
   });
@@ -52,8 +55,8 @@ capture.hookParsers.forEach(function(parserName) {
         callback(null, { parentheses: 'P', description: 'D' });
       }).getDescriptions('1 cup walnuts (toasted)');
 
-      expect(result.parentheses).to.equal('P');
-      expect(result.descriptions).to.deep.equal(['D']);
+      expect(result.parentheses).toBe('P');
+      expect(result.descriptions).toStrictEqual(['D']);
     });
 
     it('should ignore the strip-parentheses value on error', function() {
@@ -61,8 +64,8 @@ capture.hookParsers.forEach(function(parserName) {
         callback(new Error('no'), { parentheses: 'P', description: 'D' });
       }).getDescriptions('1 cup walnuts (toasted)');
 
-      expect(result.parentheses).to.equal('toasted');
-      expect(result.descriptions).to.deep.equal(['walnuts (toasted)']);
+      expect(result.parentheses).toBe('toasted');
+      expect(result.descriptions).toStrictEqual(['walnuts (toasted)']);
     });
 
     it('should use descriptions from split-on-and and then skip split-on-or', function() {
@@ -73,9 +76,9 @@ capture.hookParsers.forEach(function(parserName) {
       parser.on(OR, function() { orCalls++; });
 
       var result = parser.getDescriptions('1 cup walnuts');
-      expect(result.descriptions).to.deep.equal(['A', 'B']);
-      expect(result.isOrSplit).to.equal(false);
-      expect(orCalls).to.equal(0);
+      expect(result.descriptions).toStrictEqual(['A', 'B']);
+      expect(result.isOrSplit).toBe(false);
+      expect(orCalls).toBe(0);
     });
 
     it('should throw when split-on-and reports an error', function() {
@@ -83,7 +86,7 @@ capture.hookParsers.forEach(function(parserName) {
         callback(new Error('no'));
       });
 
-      expect(function() { parser.getDescriptions('1 cup walnuts'); }).to.throw(TypeError);
+      expect(function() { parser.getDescriptions('1 cup walnuts'); }).toThrow(TypeError);
     });
 
     it('should use descriptions but not parentheses from the first split-on-or', function() {
@@ -91,9 +94,9 @@ capture.hookParsers.forEach(function(parserName) {
         callback(null, { parentheses: 'P', descriptions: ['A', 'B'] });
       }).getDescriptions('1 cup walnuts');
 
-      expect(result.descriptions).to.deep.equal(['A', 'B']);
-      expect(result.parentheses).to.equal(undefined);
-      expect(result.isOrSplit).to.equal(true);
+      expect(result.descriptions).toStrictEqual(['A', 'B']);
+      expect(result.parentheses).toBe(undefined);
+      expect(result.isOrSplit).toBe(true);
     });
 
     it('should use both values from the split-on-or call for parentheses', function() {
@@ -105,10 +108,10 @@ capture.hookParsers.forEach(function(parserName) {
               { parentheses: 'P', descriptions: ['X', 'Y', 'Z'] });
           }).getDescriptions('1 cup walnuts (or pecans)');
 
-      expect(calls).to.deep.equal([null, 'or pecans']);
-      expect(result.descriptions).to.deep.equal(['X', 'Y', 'Z']);
-      expect(result.parentheses).to.equal('P');
-      expect(result.isOrSplit).to.equal(true);
+      expect(calls).toStrictEqual([null, 'or pecans']);
+      expect(result.descriptions).toStrictEqual(['X', 'Y', 'Z']);
+      expect(result.parentheses).toBe('P');
+      expect(result.isOrSplit).toBe(true);
     });
 
     it('should use quantities, descriptions and directions from adjust', function() {
@@ -122,7 +125,7 @@ capture.hookParsers.forEach(function(parserName) {
       }).parseIngredient('1 cup walnuts');
 
       // `measurement` is passed back by mutating the argument, not by return.
-      expect(result).to.deep.equal({
+      expect(result).toStrictEqual({
         quantity: 'Q', measurement: 'M', description: 'D', direction: 'R', alt: 'L'
       });
     });
@@ -132,7 +135,7 @@ capture.hookParsers.forEach(function(parserName) {
         callback(new Error('no'));
       }).parseIngredient('1 cup walnuts');
 
-      expect(result).to.deep.equal({ quantity: '1', measurement: 'cup', description: 'walnuts' });
+      expect(result).toStrictEqual({ quantity: '1', measurement: 'cup', description: 'walnuts' });
     });
   });
 });

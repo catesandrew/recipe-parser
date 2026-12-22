@@ -1,21 +1,22 @@
-/*global require, describe, it */
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
 var execFileSync = require('child_process').execFileSync,
     fs = require('fs'),
-    path = require('path'),
-    expect = require('chai').expect;
+    path = require('path');
 
-var libDir = path.join(__dirname, '..', 'lib');
+var libDir = path.join(import.meta.dirname, '..', 'lib');
 
 // Each file gets its own process, so no other module is loaded before it.
-describe('load order', function() {
-  this.timeout(20000);
-
+describe('load order', { timeout: 20000 }, function() {
   var files = fs.readdirSync(libDir).filter(function(file) {
     return path.extname(file) === '.js';
   });
 
   it('should find the lib files', function() {
-    expect(files).to.contain('base-recipe-parser.js');
+    expect(files).toContain('base-recipe-parser.js');
   });
 
   files.forEach(function(file) {
@@ -24,7 +25,7 @@ describe('load order', function() {
 
       // execFileSync throws, with the child's stderr, on a non-zero exit code.
       execFileSync(process.execPath,
-        ['-e', script, path.join(libDir, file), path.join(__dirname, '..')],
+        ['-e', script, path.join(libDir, file), path.join(import.meta.dirname, '..')],
         { stdio: 'pipe' });
     });
   });

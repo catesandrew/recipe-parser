@@ -11,8 +11,8 @@
     "_scrub-recipe": "./bin/_scrub-recipe"
   },
   "scripts": {
-    "test": "_mocha -R spec test/*.js",
-    "coverage": "c8 --all --src lib --include \"lib/**\" --reporter text _mocha -R dot test/*.js"
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
   },
   "main": "./index",
   "engines": {
@@ -23,24 +23,23 @@
     "url": "https://github.com/catesandrew/recipe-parser"
   },
   "dependencies": {
-    "plist": "git://github.com/catesandrew/node-plist.git",
-    "commander": "~2.1.0",
+    "async": "~0.2.9",
     "backbone": "~1.1.0",
+    "change-case": "~1.0.4",
+    "cheerio": "~0.13.1",
+    "colors": "~0.6.2",
+    "commander": "~2.1.0",
+    "natural": "~0.1.25",
+    "plist": "git://github.com/catesandrew/node-plist.git",
+    "pluralize": "0.0.6",
+    "progress": "~1.1.3",
+    "prompt": "~0.2.12",
     "request": "~2.31.0",
     "underscore": "~1.5.2",
-    "async": "~0.2.9",
-    "progress": "~1.1.3",
-    "pluralize": "0.0.6",
-    "natural": "~0.1.25",
-    "underscore.string": "~2.3.3",
-    "colors": "~0.6.2",
-    "cheerio": "~0.13.1",
-    "change-case": "~1.0.4",
-    "prompt": "~0.2.12"
+    "underscore.string": "~2.3.3"
   },
   "devDependencies": {
-    "c8": "~12.0.0",
-    "mocha": "~1.17.0",
-    "chai": "~1.8.1"
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
   }
 }

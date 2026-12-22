@@ -1,10 +1,12 @@
-/*global require, describe, it */
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
 var assert = require('assert'),
     nodeUtil = require('util'),
     natural = require('natural'),
     pluralize = require('pluralize'),
-    chai = require('chai'),
-    expect = chai.expect,
     RecipeParser = require('../'),
     util = require('../lib/util'),
     _ = util._;
@@ -154,7 +156,7 @@ describe('pluralize', function () {
 
   it('should pluralize words', function () {
     pluralizeTests.forEach(function (word) {
-      expect(word[1]).to.equal(pluralize.plural(word[0]));
+      expect(word[1]).toBe(pluralize.plural(word[0]));
     });
   });
 });
@@ -181,10 +183,10 @@ describe('recipe instructions parser', function() {
         _.each(expectedQuantity, function(expected) {
           if (_.isArray(expected)) {
             _.each(expected, function(expectedChild) {
-              expect(quantity).to.equal(expectedChild);
+              expect(quantity).toBe(expectedChild);
             });
           } else {
-            expect(quantity).to.equal(expected);
+            expect(quantity).toBe(expected);
           }
         });
       });
@@ -212,10 +214,10 @@ describe('recipe instructions parser', function() {
         _.each(expectedMeasurement, function(expected) {
           if (_.isArray(expected)) {
             _.each(expected, function(expectedChild) {
-              expect(measurement).to.equal(expectedChild);
+              expect(measurement).toBe(expectedChild);
             });
           } else {
-            expect(measurement).to.equal(expected);
+            expect(measurement).toBe(expected);
           }
         });
       });
@@ -243,10 +245,10 @@ describe('recipe instructions parser', function() {
         for (var i = 0, l = expectedDescriptions.length; i < l; i++) {
           if (_.isArray(expectedDescriptions[i])) {
             for (var j = 0, ll = expectedDescriptions[i].length; j < ll; j++) {
-              expect(descriptions[j]).to.equal(expectedDescriptions[i][j]);
+              expect(descriptions[j]).toBe(expectedDescriptions[i][j]);
             }
           } else {
-            expect(descriptions[i]).to.equal(expectedDescriptions[i]);
+            expect(descriptions[i]).toBe(expectedDescriptions[i]);
           }
         }
       });
@@ -276,12 +278,12 @@ describe('recipe instructions parser', function() {
         for (var i = 0, l = expectedDirections.length; i < l; i++) {
           if (_.isArray(expectedDirections[i])) {
             for (var j = 0, ll = expectedDirections[i].length; j < ll; j++) {
-              expect(directions[j].direction).to.equal(expectedDirections[i][j]);
-              expect(directions[j].alt).to.equal(expectedAlts[i][j]);
+              expect(directions[j].direction).toBe(expectedDirections[i][j]);
+              expect(directions[j].alt).toBe(expectedAlts[i][j]);
             }
           } else {
-            expect(directions[i].direction).to.equal(expectedDirections[i]);
-            expect(directions[i].alt).to.equal(expectedAlts[i]);
+            expect(directions[i].direction).toBe(expectedDirections[i]);
+            expect(directions[i].alt).toBe(expectedAlts[i]);
           }
         }
 
@@ -326,17 +328,17 @@ describe('recipe instructions parser', function() {
               measurement = array[4];
 
           if (obj.finale) {
-            expect(quantity).to.equal(obj.finale.quantity);
-            expect(measurement).to.equal(obj.finale.measurement);
-            expect(desc).to.equal(obj.finale.description);
-            expect(dir.direction).to.equal(obj.finale.direction);
-            expect(dir.alt).to.equal(obj.finale.alt);
+            expect(quantity).toBe(obj.finale.quantity);
+            expect(measurement).toBe(obj.finale.measurement);
+            expect(desc).toBe(obj.finale.description);
+            expect(dir.direction).toBe(obj.finale.direction);
+            expect(dir.alt).toBe(obj.finale.alt);
           } else {
-            expect(quantity).to.equal(obj.quantity);
-            expect(measurement).to.equal(obj.measurement);
-            expect(desc).to.equal(obj.description);
-            expect(dir.direction).to.equal(obj.direction);
-            expect(dir.alt).to.equal(obj.alt);
+            expect(quantity).toBe(obj.quantity);
+            expect(measurement).toBe(obj.measurement);
+            expect(desc).toBe(obj.description);
+            expect(dir.direction).toBe(obj.direction);
+            expect(dir.alt).toBe(obj.alt);
           }
         }
 
@@ -396,7 +398,7 @@ describe('recipe instructions parser', function() {
         if (_.has(knownQuirks, key)) {
           // Frozen current behavior; fixture disagrees. See knownQuirks.
           expect(JSON.parse(JSON.stringify(actuals)))
-            .to.deep.equal([knownQuirks[key].frozen]);
+            .toStrictEqual([knownQuirks[key].frozen]);
           return;
         }
 
@@ -404,7 +406,7 @@ describe('recipe instructions parser', function() {
           actual = tuple[0];
           expectedVal = tuple[1];
 
-          expect(actual).to.deep.equal(unwrapFinale(expectedVal));
+          expect(actual).toStrictEqual(unwrapFinale(expectedVal));
         });
 
       });
