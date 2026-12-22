@@ -46,6 +46,13 @@ export default defineConfig({
           functions: 100,
           lines: 96,
         },
+        // Measured: 99.7, 96.82, 100 and 99.65.
+        'src/sites/jsonld/**': {
+          statements: 99,
+          branches: 95,
+          functions: 100,
+          lines: 99,
+        },
       },
     },
   },
