@@ -47,7 +47,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   are read too.
   The parsers split `1 and 1/2 cups milk` and `1 pound and 4 ounces beef` in two.
   `normalizeIngredient` joins the parts.
-  Words such as `heaping`, `scant` and `US` before a unit become a note.
+  Words such as `heaping`, `scant`, `large`, `big` and `US` before a unit become a note, also
+  without a number, as in `large pinch thyme`. `drizzle` is a unit.
 - `convertQuantity(amount, from, to, ingredient)`, which converts within volume, mass or
   count. It converts between volume and mass only for about 15 pantry items.
 - The `timeoutMs` and `maxBytes` options of `scrape`.

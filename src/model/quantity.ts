@@ -133,7 +133,7 @@ const approximately =
 // The words before a unit that do not change what it measures. They become a note. Another
 // word can change it, as in `1 metric cup`, so then the amount is uncertain.
 const qualifiers =
-  /^(?:heaping|heaped|rounded|level|scant|generous|good|full|(?:(?:lightly|loosely|firmly|tightly) )?packed|us|u\.s\.)(?![\w-]) ?/i;
+  /^(?:heaping|heaped|rounded|level|scant|generous|good|healthy|hefty|full|(?:extra[- ])?large|medium|small|big|tiny|(?:(?:lightly|loosely|firmly|tightly) )?packed|us|u\.s\.)(?![\w-]) ?/i;
 const packages: ReadonlySet<Unit> = new Set<Unit>([
   'bag',
   'bottle',
@@ -251,7 +251,7 @@ function trimPunctuation(text: string): string {
   return text.slice(0, end);
 }
 
-// The qualifiers in front of a unit: 'heaping' in 'heaping cup flour'.
+// The qualifiers in front of a unit: 'heaping' in 'heaping cup flour', 'large' in 'large pinch'.
 function findQualifier(text: string): string {
   let rest = text;
   for (let match; (match = qualifiers.exec(rest)?.[0]);) {
@@ -333,15 +333,16 @@ export function normalizeQuantity(text: string): NormalizedQuantity {
 
   const parsed = parseAmount(rest);
   if (!parsed) {
-    // 'pinch', or text such as 'to taste'
-    const unit = findUnit(rest);
+    // 'pinch', 'large pinch', or text such as 'to taste'
+    const size = findQualifier(rest);
+    const unit = findUnit(rest.slice(size.length));
     // 'half-and-half' is a food.
     const hasAmount =
       numberPattern.test(rest) ||
       /\d/.test(rest) ||
       numberWord.test(rest.replace(/\bhalf(?:-| )and(?:-| )half\b/i, ''));
     if (!unit && hasAmount) return unclear(text);
-    if (!unit) notes.push(rest);
+    notes.push(unit ? size : rest);
     return build(text, undefined, unit, notes);
   }
 
@@ -493,6 +494,24 @@ function start(text: string): string {
   return text.split(' ', 3).join(' ');
 }
 
+// The unit with its size: 'pinch', or 'large pinch'. The parsers know only some of the words,
+// and leave 'big pinch thyme', or the 'drizzle' of 'large drizzle', in the description.
+function findUnitText(measurement: string, description: string): string {
+  if (findUnit(measurement)) return measurement;
+  const text = cleanText(`${measurement} ${description}`);
+  const size = findQualifier(text);
+  const found = size && findLeadingUnit(text.slice(size.length).trim());
+  // 'large cloves' and 'good T bone steaks' are foods.
+  if (
+    !found ||
+    (description && !found.rest) ||
+    (isLetterUnit.test(found.name) && !isFood.test(found.rest))
+  ) {
+    return '';
+  }
+  return `${size} ${found.name}`;
+}
+
 /**
  * Find the text of the amount. The parsers know only units that are written out, and one
  * number. The rest of the amount is still at the start of the description: '1 lb 4 oz
@@ -557,8 +576,13 @@ function findAmountText(ingredient: Ingredient): {
     if (isLetterUnit.test(found.name) && !isFood.test(rest)) {
       return { text, isClear: false };
     }
-  } else if (!rest) {
-    rest = alt;
+  } else {
+    const unitText = findUnitText(measurement, rest);
+    if (unitText && unitText !== measurement) {
+      text = join(quantity, fraction, unitText);
+      rest = cleanText(`${measurement} ${rest}`).slice(unitText.length).trim();
+    }
+    rest ||= alt;
   }
 
   // '4 oz beef', 'plus 3 tbsp milk'
@@ -716,12 +740,9 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
 
   // A 'pinch' without a number. Other measurements, such as the 'half' of
   // 'half-and-half', are not an amount.
-  const unit = findUnit(measurement);
-  if (unit) {
-    return {
-      ...ingredient,
-      normalized: build(measurement, undefined, unit, []),
-    };
+  const unitText = findUnitText(measurement, description);
+  if (unitText) {
+    return { ...ingredient, normalized: normalizeQuantity(unitText) };
   }
 
   const note = /\b(?:to taste|as needed)\b/i.exec(
@@ -791,7 +812,8 @@ function joinNumber(
   ];
 }
 
-// '1 cup sugar and a pinch of salt' gives the salt '1 cup' too, but it has its own amount.
+// '1 cup sugar and a pinch of salt' gives the salt '1 cup' too, but it has its own amount. So
+// does 'big pinch of salt', which has only a unit.
 // The salt of '2 lb beef or 1 and 1/2 lb salt' has lost the '1' to the beef.
 function normalizeNext(ingredient: Ingredient, previous: Ingredient) {
   const { quantity, measurement, ...others } = ingredient;
@@ -807,7 +829,7 @@ function normalizeNext(ingredient: Ingredient, previous: Ingredient) {
     quantity === previous.quantity &&
     measurement === previous.measurement;
   const own = isCopy ? normalizeOne(others).normalized : undefined;
-  return own?.uncertain || own?.amount !== undefined
+  return own?.uncertain || own?.amount !== undefined || own?.unit
     ? { ...ingredient, normalized: own }
     : normalizeOne(ingredient);
 }

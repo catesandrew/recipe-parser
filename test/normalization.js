@@ -193,6 +193,9 @@ describe('normalizeQuantity', function() {
     ['2 medium', { amount: 2, unit: 'each', note: 'medium' }],
     ['2 blobs', { amount: 2, note: 'blobs' }],
     ['pinch', { unit: 'pinch' }],
+    ['large pinch', { unit: 'pinch', note: 'large' }],
+    ['heaping pinch', { unit: 'pinch', note: 'heaping' }],
+    ['good large pinches', { unit: 'pinch', note: 'good large' }],
     ['2 14 oz cans', { amount: 2, unit: 'can', note: '14 oz' }],
     ['1 package 10 ounces', { amount: 1, unit: 'package', note: '10 ounces' }],
     ['2 x 400g', { amount: 2, unit: 'each', note: '400g' }],
@@ -513,6 +516,52 @@ describe('normalizeIngredient', function() {
       });
     });
 
+    // A size does not hide the unit. The parsers know only `small`, `medium` and `large`, and
+    // leave the other words in the description.
+    [
+      'small', 'medium', 'large', 'extra-large', 'big', 'tiny', 'healthy', 'hefty', 'good', 'generous', 'heaping', 'scant'
+    ].forEach(function(size) {
+      ['pinch', 'dash', 'splash', 'drizzle', 'teaspoon', 'handful'].forEach(function(name) {
+        it('should find the unit of a ' + size + ' ' + name, function() {
+          var unit = units.findUnit(name),
+              expected = { unit: unit, kind: units.kindOf(unit), note: size },
+              one = Object.assign({ amount: 1 }, expected);
+
+          expect(unit).toBeDefined();
+          ['', 'of '].forEach(function(of) {
+            var text = size + ' ' + name;
+            expect(normalize(text + ' ' + of + 'thyme')).toStrictEqual([Object.assign({ text: text }, expected)]);
+            ['a ', 'one ', '1 '].forEach(function(number) {
+              expect(normalize(number + text + ' ' + of + 'thyme')).toStrictEqual([Object.assign({ text: number + text }, one)]);
+            });
+          });
+        });
+      });
+    });
+
+    [
+      ['large pinches thyme', { unit: 'pinch', note: 'large', text: 'large pinches' }],
+      ['2 healthy pinches of thyme', { amount: 2, unit: 'pinch', note: 'healthy', text: '2 healthy pinches' }],
+      ['a good big pinch thyme', { amount: 1, unit: 'pinch', note: 'good big', text: 'a good big pinch' }],
+      ['a drizzle of honey', { amount: 1, unit: 'drizzle', text: 'a drizzle' }],
+      ['2 big cans tomatoes', { amount: 2, unit: 'can', note: 'big', text: '2 big cans' }],
+      ['1 large tbsp honey', { amount: 1, unit: 'tbsp', note: 'large', text: '1 large tbsp' }],
+      ['2 large cloves', { amount: 2, unit: 'each', note: 'large', text: '2 large' }],
+      ['large head garlic', { unit: 'head', note: 'large', text: 'large head' }],
+      // Not a unit, or not before a food
+      ['large egg', undefined], ['good olive oil', undefined], ['large cloves', undefined], ['good T bone steaks', undefined]
+    ].forEach(function(row) {
+      it('should read the size in ' + JSON.stringify(row[0]), function() {
+        var expected = row[1] && Object.assign({ kind: units.kindOf(row[1].unit) }, row[1]);
+        expect(normalize(row[0])).toStrictEqual([expected]);
+      });
+    });
+
+    it('should not copy an amount to a pinch with a size', function() {
+      expect(normalize('1 cup sugar and big pinch of salt')[1])
+        .toStrictEqual({ unit: 'pinch', kind: 'count', note: 'big', text: 'big pinch' });
+    });
+
     // The line, and the text that is not clear.
     [
       ['2 T', '2 T'], ['2 c', '2 c'], ['2 T bone steaks', '2 T'],
@@ -534,7 +583,7 @@ describe('normalizeIngredient', function() {
       // An unknown word before the unit.
       ['a metric cup milk', 'a metric cup milk'],
       ['1 metric cup milk', '1 metric cup milk'], ['1 slightly heaping cup flour', '1 slightly heaping cup'],
-      ['2 big cans tomatoes', '2 big cans tomatoes'],
+      ['2 dented cans tomatoes', '2 dented cans tomatoes'],
       // The parsers make a range of these.
       ['2 14 oz cans tomatoes', '2 to 14 oz cans'], ['2 14 ounce cans tomatoes', '2 to 14 ounce cans'],
       ['1 14-oz can tomatoes', '1 to 14 -oz can tomatoes'],

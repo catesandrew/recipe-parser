@@ -121,6 +121,7 @@ const countUnits = [
   'crown',
   'cube',
   'dash',
+  'drizzle',
   'drop',
   'ear',
   'envelope',
