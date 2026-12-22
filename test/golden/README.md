@@ -21,8 +21,6 @@ version could shift them by one.
 
 ## Frozen suspected bugs
 
-- `1 tomato ...` parses as `mato`. The quantity pattern reads the leading `to` as
-  a range separator.
 - The plist export writes missing values as the bare text `undefined`.
 - The category classifier returns nothing for fewer than two usable ingredients.
 

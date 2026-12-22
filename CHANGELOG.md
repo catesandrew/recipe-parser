@@ -51,6 +51,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   throws a `TypeError`. `1 cup sugar (organic)` gets the direction `organic`.
 - With the Serious Eats rules, `zest and juice of 1 lemon` no longer throws a
   `TypeError`. It parses like `zest and juice from 1 lemon`.
+- A description that starts with the letters `to` keeps them. `1 tomato` used to parse
+  as `mato`.
 
 ### Removed
 
@@ -67,7 +69,6 @@ fixed in a change of its own.
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and
   `juice of 1 orange`. Only lemons and limes give both their name. A line that starts
   with `Zest`, in upper case, always splits like that.
-- `1 tomato` parses as `mato`. The quantity pattern reads the leading `to` as a range.
 - Two Serious Eats lines differ from their hand-written expectations:
   - `10 ounce bag tortilla chips` gets the quantity `1 (10 ounce)`, without the
     expected `altMeasurement`.
