@@ -1,0 +1,39 @@
+{
+  "title": "Mom's Pumpkin Pie & Cream",
+  "servings": "1½ pies",
+  "image": {
+    "src": "http://example.com/pie.jpg?a=1&b=2",
+    "alt": "Pie & cream"
+  },
+  "ingredients": [
+    {
+      "heading": "For The Crust"
+    },
+    {
+      "text": "6 ounces gingersnap cookies"
+    },
+    {
+      "text": "1/2 cup dark brown sugar"
+    },
+    {
+      "heading": "Filling and Topping"
+    },
+    {
+      "text": "1 œ cups half-and-half, heated to 160 degrees F"
+    },
+    {
+      "text": "1/2 teaspoon kosher salt"
+    },
+    {
+      "heading": ""
+    },
+    {
+      "text": "2 large eggs"
+    }
+  ],
+  "tags": [
+    "Pie",
+    "Mac & Cheese",
+    "Thanksgiving"
+  ]
+}

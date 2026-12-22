@@ -1,0 +1,67 @@
+{
+  "title": "Skillet Chicken & Tortilla Chili",
+  "datePublished": "January 15, 2014",
+  "servings": "serves 4, about 1½ quarts",
+  "image": {
+    "src": "http://example.com/images/chili.jpg?w=500&h=300",
+    "alt": "Chili \"con\" pollo"
+  },
+  "summaries": [
+    "Simmer for 1½ hours at 200°F — it’s <em>worth</em> it.",
+    "See <a href=\"http://example.com/tips?a=1&b=2\">our tips</a><br>for more."
+  ],
+  "ingredients": [
+    {
+      "text": "1 œ pounds boneless, skinless chicken thighs"
+    },
+    {
+      "text": "2 tablespoons vegetable oil, divided"
+    },
+    {
+      "text": "Kosher salt and freshly ground black pepper"
+    },
+    {
+      "heading": "For the Salsa:"
+    },
+    {
+      "text": "1/2 cup sour cream or Mexican crema"
+    },
+    {
+      "text": "1 (14-ounce) can diced tomatoes, drained"
+    },
+    {
+      "text": ""
+    },
+    {
+      "heading": "To Serve"
+    },
+    {
+      "text": "2 limes, cut into wedges"
+    }
+  ],
+  "procedures": [
+    {
+      "header": "For The Chicken and Salsa",
+      "text": "Heat oven to 350°F. Add ½ of the oil.Brown the chicken & set aside.",
+      "image": {
+        "src": "http://example.com/images/step-1.jpg"
+      }
+    },
+    {
+      "text": "Simmer ¾ of the sauce\nuntil thick.",
+      "image": {}
+    },
+    {
+      "header": "Serve",
+      "text": "Top with lime.",
+      "image": {}
+    }
+  ],
+  "prepTime": "1 1/2 hours",
+  "totalTime": "2 hours 45 minutes",
+  "tags": [
+    "chili",
+    "mac & cheese",
+    "weeknight"
+  ]
+}

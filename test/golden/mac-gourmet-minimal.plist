@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+<dict>
+<key>AFFILIATE_ID</key>
+<integer>-1</integer>
+<key>CATEGORIES</key>
+<array></array>
+<key>COURSE_ID</key>
+<integer>2</integer>
+<key>COURSE_NAME</key>
+<string>Main</string>
+<key>CUISINE_ID</key>
+<integer>-1</integer>
+<key>DIFFICULTY</key>
+<integer>0</integer>
+<key>DIRECTIONS_LIST</key>
+<array></array>
+<key>INGREDIENTS_TREE</key>
+<array></array>
+<key>KEYWORDS</key>
+<string></string>
+<key>MEASUREMENT_SYSTEM</key>
+<integer>0</integer>
+<key>NAME</key>
+<string>Bare</string>
+<key>NOTE</key>
+<string></string>
+<key>NOTES_LIST</key>
+<array></array>
+<key>NUTRITION</key>
+<string></string>
+<key>PUBLICATION_PAGE</key>undefined
+<key>SERVINGS</key>
+<integer>1</integer>
+<key>SOURCE</key>
+<string>Serious Eats</string>
+<key>SUMMARY</key>
+<string></string>
+<key>TYPE</key>
+<integer>102</integer>
+<key>URL</key>
+<string></string>
+<key>YIELD</key>undefined
+</dict></array>
+</plist>

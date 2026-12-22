@@ -2,3 +2,9 @@
 node_modules
 
 /components
+
+# coverage
+/coverage
+
+# build
+/dist

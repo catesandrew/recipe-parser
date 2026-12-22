@@ -1,0 +1,7 @@
+package-lock.json
+coverage/
+dist/
+
+# Legacy style
+src/data/
+test/

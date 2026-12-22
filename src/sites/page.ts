@@ -1,0 +1,53 @@
+import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import { decodeHTMLAttribute } from 'entities';
+import { substituteFraction } from '../parsing/fractions';
+import { substituteDegree } from '../parsing/units';
+import { trim } from '../util/collections';
+import { text, type DomNode } from '../util/dom';
+
+// A line of an ingredient list: an ingredient, or the heading of a group.
+export type IngredientLine = { text: string } | { heading: string };
+
+export interface ExtractedImage {
+  src?: string;
+  alt?: string;
+}
+
+type PageNode = DomNode & { attribs?: Record<string, string> };
+
+function normalize(node: PageNode): void {
+  const { attribs, children } = node;
+
+  if (node.type === 'text') {
+    node.data = node.data?.replace(/\s+/g, ' ');
+  }
+  if (attribs) {
+    for (const name of Object.keys(attribs)) {
+      attribs[name] = decodeHTMLAttribute(attribs[name]);
+    }
+  }
+  children?.forEach(normalize);
+}
+
+// The extractors expect what cheerio 0.13 gave them: each run of whitespace in a
+// text node is one space, attributes are decoded, and text is not. The helpers in
+// util/dom.ts decode text.
+export function loadPage(html: string): CheerioAPI {
+  const $ = load(html, { xml: { xmlMode: false, decodeEntities: false } });
+  $.root().toArray().forEach(normalize);
+  return $;
+}
+
+// The trimmed text directly inside the first selected element.
+export function ownText(selection: Cheerio<DomNode>): string | undefined {
+  return selection.length ? trim(text(selection)) : undefined;
+}
+
+// '1 1/2 hours at 350 degrees F' --> '1½ hours at 350°F'
+export function prettify(str: string): string {
+  return substituteDegree(substituteFraction(str));
+}
+
+export function removeEndingColon(str: string): string {
+  return str.match(/([^:]*):$/)?.[1] ?? str;
+}

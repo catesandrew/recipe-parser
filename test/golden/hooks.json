@@ -1,0 +1,3046 @@
+[
+  {
+    "parser": "ci",
+    "input": "1 cup all-purpose flour",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "all-purpose flour"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "all-purpose flour"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "all-purpose flour"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "all-purpose flour"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "1"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "all-purpose flour",
+                "matched": "cup"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "all-purpose flour"
+              ],
+              "matchedDescriptions": [
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {}
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "all-purpose flour"
+            ],
+            "directions": [
+              {}
+            ],
+            "quantities": [
+              "1"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "all-purpose flour"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1 cup butter or margarine",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "butter or margarine"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter or margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "butter",
+            "margarine"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter",
+              "margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "butter or margarine"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter or margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "butter",
+            "margarine"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter",
+              "margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "1",
+              "1"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "butter or margarine",
+                "matched": "cup"
+              },
+              {
+                "pruned": "butter or margarine",
+                "matched": "cup"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": true,
+              "descriptions": [
+                "butter",
+                "margarine"
+              ],
+              "matchedDescriptions": [
+                null,
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {},
+              {}
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter",
+              "margarine"
+            ],
+            "directions": [
+              {},
+              {}
+            ],
+            "quantities": [
+              "1",
+              "1"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "butter"
+          },
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "margarine"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "salt and pepper",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "salt",
+            "pepper"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "salt",
+              "pepper"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "salt",
+            "pepper"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "salt",
+              "pepper"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              null,
+              null
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "salt and pepper"
+              },
+              {
+                "pruned": "salt and pepper"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "salt",
+                "pepper"
+              ],
+              "matchedDescriptions": [
+                null,
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {},
+              {}
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "kosher salt",
+              "pepper"
+            ],
+            "directions": [
+              {},
+              {}
+            ],
+            "quantities": [
+              null,
+              null
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": [
+        {
+          "description": "kosher salt"
+        },
+        {
+          "description": "pepper"
+        }
+      ]
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "1/2 cup walnuts (toasted), chopped",
+    "trace": [
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "toasted",
+          "walnuts (toasted)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "toasted",
+            "description": "walnuts "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "walnuts"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "walnuts"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "toasted",
+          "walnuts (toasted)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "toasted",
+            "description": "walnuts "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "walnuts"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "walnuts"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "1/2"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "walnuts (toasted), chopped",
+                "matched": "cup"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "walnuts"
+              ],
+              "matchedDescriptions": [
+                null
+              ],
+              "parentheses": "toasted",
+              "direction": "chopped"
+            },
+            "directions": [
+              {
+                "direction": "chopped, toasted"
+              }
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "walnuts"
+            ],
+            "directions": [
+              {
+                "direction": "chopped, toasted"
+              }
+            ],
+            "quantities": [
+              "1/2"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "quantity": "1/2",
+        "measurement": "cup",
+        "description": "walnuts",
+        "direction": "chopped, toasted"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "2 teaspoons black peppercorns (or cracked white peppercorns)",
+    "trace": [
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or cracked white peppercorns",
+          "black peppercorns (or cracked white peppercorns)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or cracked white peppercorns",
+            "description": "black peppercorns "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "black peppercorns"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns",
+            "cracked white peppercorns"
+          ],
+          "or cracked white peppercorns"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns",
+              "cracked white peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or cracked white peppercorns",
+          "black peppercorns (or cracked white peppercorns)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or cracked white peppercorns",
+            "description": "black peppercorns "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "black peppercorns"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns",
+            "cracked white peppercorns"
+          ],
+          "or cracked white peppercorns"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns",
+              "cracked white peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "2",
+              "2"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "black peppercorns (or cracked white peppercorns)",
+                "matched": "teaspoons"
+              },
+              {
+                "pruned": "black peppercorns (or cracked white peppercorns)",
+                "matched": "teaspoons"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": true,
+              "descriptions": [
+                "black peppercorns",
+                "white peppercorns"
+              ],
+              "matchedDescriptions": [
+                null,
+                "cracked"
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {},
+              {
+                "direction": "cracked"
+              }
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns",
+              "white peppercorns"
+            ],
+            "directions": [
+              {},
+              {
+                "direction": "cracked"
+              }
+            ],
+            "quantities": [
+              "2",
+              "2"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "2",
+            "measurement": "teaspoons",
+            "description": "black peppercorns"
+          },
+          {
+            "quantity": "2",
+            "measurement": "teaspoons",
+            "description": "white peppercorns",
+            "direction": "cracked"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "3 ounces fresh strawberries (or thawed if frozen)",
+    "trace": [
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or thawed if frozen",
+          "fresh strawberries (or thawed if frozen)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "description": "fresh strawberries "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "fresh strawberries"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries",
+            "thawed if frozen"
+          ],
+          "or thawed if frozen"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or thawed if frozen",
+          "fresh strawberries (or thawed if frozen)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "description": "fresh strawberries "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "fresh strawberries"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries",
+            "thawed if frozen"
+          ],
+          "or thawed if frozen"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "3"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "fresh strawberries (or thawed if frozen)",
+                "matched": "ounces"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "strawberries"
+              ],
+              "matchedDescriptions": [
+                "fresh"
+              ],
+              "parentheses": "or thawed if frozen",
+              "direction": ""
+            },
+            "directions": [
+              {
+                "direction": "fresh, or thawed if frozen"
+              }
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "strawberries"
+            ],
+            "directions": [
+              {
+                "direction": "fresh, or thawed if frozen"
+              }
+            ],
+            "quantities": [
+              "3"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "quantity": "3",
+        "measurement": "ounces",
+        "description": "strawberries",
+        "direction": "fresh, or thawed if frozen"
+      }
+    }
+  },
+  {
+    "parser": "ci",
+    "input": "10 ounce bag tortilla chips",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "tortilla chips"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "tortilla chips"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "tortilla chips"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "tortilla chips"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "10"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "tortilla chips",
+                "matched": "ounce bag"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "tortilla chips"
+              ],
+              "matchedDescriptions": [
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {}
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "tortilla chips"
+            ],
+            "directions": [
+              {}
+            ],
+            "quantities": [
+              "10"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "quantity": "10",
+        "measurement": "ounce bag",
+        "description": "tortilla chips"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 cup all-purpose flour",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "all-purpose flour"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "all-purpose flour"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "all-purpose flour"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "all-purpose flour"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "1"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "all-purpose flour",
+                "matched": "cup"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "all-purpose flour"
+              ],
+              "matchedDescriptions": [
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {}
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "all-purpose flour"
+            ],
+            "directions": [
+              {}
+            ],
+            "quantities": [
+              "1"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "all-purpose flour"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1 cup butter or margarine",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "butter or margarine"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter or margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "butter",
+            "margarine"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter",
+              "margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "butter or margarine"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter or margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "butter",
+            "margarine"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter",
+              "margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "1",
+              "1"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "butter or margarine",
+                "matched": "cup"
+              },
+              {
+                "pruned": "butter or margarine",
+                "matched": "cup"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": true,
+              "descriptions": [
+                "butter",
+                "margarine"
+              ],
+              "matchedDescriptions": [
+                null,
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {},
+              {}
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "unsalted butter",
+              "margarine"
+            ],
+            "directions": [
+              {},
+              {}
+            ],
+            "quantities": [
+              "1",
+              "1"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "unsalted butter"
+          },
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "margarine"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "salt and pepper",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "salt",
+            "pepper"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "salt",
+              "pepper"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "salt",
+            "pepper"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "salt",
+              "pepper"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              null,
+              null
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "salt and pepper"
+              },
+              {
+                "pruned": "salt and pepper"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "salt",
+                "pepper"
+              ],
+              "matchedDescriptions": [
+                null,
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {},
+              {}
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "kosher salt",
+              "pepper"
+            ],
+            "directions": [
+              {},
+              {}
+            ],
+            "quantities": [
+              null,
+              null
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": [
+        {
+          "description": "kosher salt"
+        },
+        {
+          "description": "pepper"
+        }
+      ]
+    }
+  },
+  {
+    "parser": "se",
+    "input": "1/2 cup walnuts (toasted), chopped",
+    "trace": [
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "toasted",
+          "walnuts (toasted)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "toasted",
+            "description": "walnuts "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "walnuts"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "walnuts"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "toasted",
+          "walnuts (toasted)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "toasted",
+            "description": "walnuts "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "walnuts"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "walnuts"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "1/2"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "walnuts (toasted), chopped",
+                "matched": "cup"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "walnuts"
+              ],
+              "matchedDescriptions": [
+                null
+              ],
+              "parentheses": "toasted",
+              "direction": "chopped"
+            },
+            "directions": [
+              {
+                "direction": "chopped, toasted"
+              }
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "walnuts"
+            ],
+            "directions": [
+              {
+                "direction": "chopped, toasted"
+              }
+            ],
+            "quantities": [
+              "1/2"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "quantity": "1/2",
+        "measurement": "cup",
+        "description": "walnuts",
+        "direction": "chopped, toasted"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "2 teaspoons black peppercorns (or cracked white peppercorns)",
+    "trace": [
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or cracked white peppercorns",
+          "black peppercorns (or cracked white peppercorns)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or cracked white peppercorns",
+            "description": "black peppercorns "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "black peppercorns"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns",
+            "cracked white peppercorns"
+          ],
+          "or cracked white peppercorns"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns",
+              "cracked white peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or cracked white peppercorns",
+          "black peppercorns (or cracked white peppercorns)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or cracked white peppercorns",
+            "description": "black peppercorns "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "black peppercorns"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns",
+            "cracked white peppercorns"
+          ],
+          "or cracked white peppercorns"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns",
+              "cracked white peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "2",
+              "2"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "black peppercorns (or cracked white peppercorns)",
+                "matched": "teaspoons"
+              },
+              {
+                "pruned": "black peppercorns (or cracked white peppercorns)",
+                "matched": "teaspoons"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": true,
+              "descriptions": [
+                "black peppercorns",
+                "white peppercorns"
+              ],
+              "matchedDescriptions": [
+                null,
+                "cracked"
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {},
+              {
+                "direction": "cracked"
+              }
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns",
+              "white peppercorns"
+            ],
+            "directions": [
+              {},
+              {
+                "direction": "cracked"
+              }
+            ],
+            "quantities": [
+              "2",
+              "2"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "2",
+            "measurement": "teaspoons",
+            "description": "black peppercorns"
+          },
+          {
+            "quantity": "2",
+            "measurement": "teaspoons",
+            "description": "white peppercorns",
+            "direction": "cracked"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "3 ounces fresh strawberries (or thawed if frozen)",
+    "trace": [
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or thawed if frozen",
+          "fresh strawberries (or thawed if frozen)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "description": "fresh strawberries "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "fresh strawberries"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries",
+            "thawed if frozen"
+          ],
+          "or thawed if frozen"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or thawed if frozen",
+          "fresh strawberries (or thawed if frozen)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "description": "fresh strawberries "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "fresh strawberries"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries",
+            "thawed if frozen"
+          ],
+          "or thawed if frozen"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "3"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "fresh strawberries (or thawed if frozen)",
+                "matched": "ounces"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "strawberries"
+              ],
+              "matchedDescriptions": [
+                "fresh"
+              ],
+              "parentheses": "or thawed if frozen",
+              "direction": ""
+            },
+            "directions": [
+              {
+                "direction": "fresh, or thawed if frozen"
+              }
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "strawberries"
+            ],
+            "directions": [
+              {
+                "direction": "fresh, or thawed if frozen"
+              }
+            ],
+            "quantities": [
+              "3"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "quantity": "3",
+        "measurement": "ounces",
+        "description": "strawberries",
+        "direction": "fresh, or thawed if frozen"
+      }
+    }
+  },
+  {
+    "parser": "se",
+    "input": "10 ounce bag tortilla chips",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "tortilla chips"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "tortilla chips"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "tortilla chips"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "tortilla chips"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "10"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "tortilla chips",
+                "matched": "ounce bag"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "tortilla chips"
+              ],
+              "matchedDescriptions": [
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {}
+            ]
+          }
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "tortilla chips"
+            ],
+            "directions": [
+              {}
+            ],
+            "quantities": [
+              "1 (10 ounce)"
+            ]
+          }
+        }
+      }
+    ],
+    "result": {
+      "value": {
+        "quantity": "1 (10 ounce)",
+        "measurement": "bag",
+        "description": "tortilla chips"
+      }
+    }
+  },
+  {
+    "parser": "fn",
+    "input": "1 cup all-purpose flour",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "all-purpose flour"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "all-purpose flour"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "all-purpose flour"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "all-purpose flour"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "all-purpose flour"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "1"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "all-purpose flour",
+                "matched": "cup"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "all-purpose flour"
+              ],
+              "matchedDescriptions": [
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {}
+            ]
+          }
+        ]
+      }
+    ],
+    "result": {
+      "throws": "TypeError"
+    }
+  },
+  {
+    "parser": "fn",
+    "input": "1 cup butter or margarine",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "butter or margarine"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter or margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "butter",
+            "margarine"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter",
+              "margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "butter or margarine"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter or margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "butter",
+            "margarine"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "butter",
+              "margarine"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "1",
+              "1"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "butter or margarine",
+                "matched": "cup"
+              },
+              {
+                "pruned": "butter or margarine",
+                "matched": "cup"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": true,
+              "descriptions": [
+                "butter",
+                "margarine"
+              ],
+              "matchedDescriptions": [
+                null,
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {},
+              {}
+            ]
+          }
+        ]
+      }
+    ],
+    "result": {
+      "throws": "TypeError"
+    }
+  },
+  {
+    "parser": "fn",
+    "input": "salt and pepper",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "salt",
+            "pepper"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "salt",
+              "pepper"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "salt",
+            "pepper"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "salt",
+              "pepper"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              null,
+              null
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "salt and pepper"
+              },
+              {
+                "pruned": "salt and pepper"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "salt",
+                "pepper"
+              ],
+              "matchedDescriptions": [
+                null,
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {},
+              {}
+            ]
+          }
+        ]
+      }
+    ],
+    "result": {
+      "throws": "TypeError"
+    }
+  },
+  {
+    "parser": "fn",
+    "input": "1/2 cup walnuts (toasted), chopped",
+    "trace": [
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "toasted",
+          "walnuts (toasted)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "toasted",
+            "description": "walnuts "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "walnuts"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "walnuts"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "toasted",
+          "walnuts (toasted)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "toasted",
+            "description": "walnuts "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "walnuts"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "walnuts"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "walnuts"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "1/2"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "walnuts (toasted), chopped",
+                "matched": "cup"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "walnuts"
+              ],
+              "matchedDescriptions": [
+                null
+              ],
+              "parentheses": "toasted",
+              "direction": "chopped"
+            },
+            "directions": [
+              {
+                "direction": "chopped, toasted"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "result": {
+      "throws": "TypeError"
+    }
+  },
+  {
+    "parser": "fn",
+    "input": "2 teaspoons black peppercorns (or cracked white peppercorns)",
+    "trace": [
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or cracked white peppercorns",
+          "black peppercorns (or cracked white peppercorns)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or cracked white peppercorns",
+            "description": "black peppercorns "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "black peppercorns"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns",
+            "cracked white peppercorns"
+          ],
+          "or cracked white peppercorns"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns",
+              "cracked white peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or cracked white peppercorns",
+          "black peppercorns (or cracked white peppercorns)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or cracked white peppercorns",
+            "description": "black peppercorns "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "black peppercorns"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "black peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "black peppercorns",
+            "cracked white peppercorns"
+          ],
+          "or cracked white peppercorns"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "black peppercorns",
+              "cracked white peppercorns"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "2",
+              "2"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "black peppercorns (or cracked white peppercorns)",
+                "matched": "teaspoons"
+              },
+              {
+                "pruned": "black peppercorns (or cracked white peppercorns)",
+                "matched": "teaspoons"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": true,
+              "descriptions": [
+                "black peppercorns",
+                "white peppercorns"
+              ],
+              "matchedDescriptions": [
+                null,
+                "cracked"
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {},
+              {
+                "direction": "cracked"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "result": {
+      "throws": "TypeError"
+    }
+  },
+  {
+    "parser": "fn",
+    "input": "3 ounces fresh strawberries (or thawed if frozen)",
+    "trace": [
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or thawed if frozen",
+          "fresh strawberries (or thawed if frozen)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "description": "fresh strawberries "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "fresh strawberries"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries",
+            "thawed if frozen"
+          ],
+          "or thawed if frozen"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:strip-parentheses",
+        "args": [
+          "or thawed if frozen",
+          "fresh strawberries (or thawed if frozen)"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "description": "fresh strawberries "
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "fresh strawberries"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "fresh strawberries",
+            "thawed if frozen"
+          ],
+          "or thawed if frozen"
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": "or thawed if frozen",
+            "descriptions": [
+              "fresh strawberries"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "3"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "fresh strawberries (or thawed if frozen)",
+                "matched": "ounces"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "strawberries"
+              ],
+              "matchedDescriptions": [
+                "fresh"
+              ],
+              "parentheses": "or thawed if frozen",
+              "direction": ""
+            },
+            "directions": [
+              {
+                "direction": "fresh, or thawed if frozen"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "result": {
+      "throws": "TypeError"
+    }
+  },
+  {
+    "parser": "fn",
+    "input": "10 ounce bag tortilla chips",
+    "trace": [
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "tortilla chips"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "tortilla chips"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-and",
+        "args": [
+          [
+            "tortilla chips"
+          ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "description:split-on-or",
+        "args": [
+          [
+            "tortilla chips"
+          ],
+          null
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "parentheses": null,
+            "descriptions": [
+              "tortilla chips"
+            ]
+          }
+        }
+      },
+      {
+        "event": "adjust:qty-desc-direc",
+        "args": [
+          {
+            "quantities": [
+              "10"
+            ],
+            "measurementObjs": [
+              {
+                "pruned": "tortilla chips",
+                "matched": "ounce bag"
+              }
+            ],
+            "descriptionObj": {
+              "isOrSplit": false,
+              "descriptions": [
+                "tortilla chips"
+              ],
+              "matchedDescriptions": [
+                null
+              ],
+              "direction": ""
+            },
+            "directions": [
+              {}
+            ]
+          }
+        ]
+      }
+    ],
+    "result": {
+      "throws": "TypeError"
+    }
+  }
+]

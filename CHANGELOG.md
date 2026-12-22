@@ -1,0 +1,79 @@
+# Changelog
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+this project follows [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - Unreleased
+
+### Changed
+
+- **Breaking:** the package exports functions instead of a class. There is no
+  compatibility layer.
+
+  | 0.1                                     | 1.0                  |
+  | --------------------------------------- | -------------------- |
+  | `new RecipeParser().getParser('se')`    | `getParser('se')`    |
+  | `new RecipeParser().getScraper('se')`   | `getScraper('se')`   |
+  | `new RecipeParser().getExporter('mgd')` | `getExporter('mgd')` |
+  | `RecipeParser.version`                  | `version`            |
+
+- **Breaking:** an unknown id throws an `UnknownIdError`. It used to return
+  `undefined`.
+- **Breaking:** a scraper has one method, `scrape(url, parser, options)`, which
+  returns a promise. It was `scrape(callback, parser, url)`.
+- **Breaking:** Node.js 24 or later is required.
+- **Breaking:** only the package itself and its `package.json` can be imported, not
+  the files inside it.
+- **Breaking:** the command line does not replace an existing file, unless you use
+  `--force`. It exits with 1 when it cannot write the file.
+- The scrapers and the image download only fetch `http` and `https` URLs. They give up
+  after 30 seconds, and after 10 MiB for a page or 20 MiB for an image.
+- The library no longer writes to stdout. The command line still does.
+- A serializer in this package replaces the `plist` git dependency, so an install no
+  longer needs GitHub.
+
+### Added
+
+- `parseIngredient(site, text)`.
+- The `timeoutMs` and `maxBytes` options of `scrape`.
+- The `--output <path>` and `--force` options of the command line.
+- An ES module build, and type declarations for both builds.
+
+### Fixed
+
+- The MacGourmet file no longer contains characters that XML forbids. A number or date
+  without a value throws a `TypeError`.
+- A page that declares another charset than UTF-8 is decoded with it. Its fractions
+  used to be lost.
+
+### Removed
+
+- **Breaking:** `RecipeParser.util`, `RecipeParser.log` and `RecipeParser.package`.
+- **Breaking:** the `debug` and `verbose` options, which had no effect.
+- **Breaking:** the `_scrub-recipe` command. Use `scrub-recipe`.
+- The Simple Green Smoothies scraper.
+
+### Known issues
+
+These bugs are older than 1.0.0. The tests freeze most of them, so that each can be
+fixed in a change of its own.
+
+- The Food Network parser throws a `TypeError` on every ingredient.
+- A parenthetical that starts with the letters `or`, but not with the word, throws a
+  `TypeError`. An example is `1 cup sugar (organic)`.
+- With the Serious Eats rules, `zest and juice of 1 lemon` throws a `TypeError`.
+- `1 tomato` parses as `mato`. The quantity pattern reads the leading `to` as a range.
+- Two Serious Eats lines differ from their hand-written expectations:
+  - `10 ounce bag tortilla chips` gets the quantity `1 (10 ounce)`, without the
+    expected `altMeasurement`.
+  - `1 1/2 pounds (24 ounces) boneless, skinless chicken breast or legs (see note)`
+    gets no `direction`, where the expectation is an empty string.
+- The MacGourmet file contains the bare text `undefined` for a missing value, such as
+  a recipe without servings.
+- The category classifier returns nothing for fewer than two ingredients that it
+  knows.
+
+`npm audit` reports advisories for parse5 and css-what, which cheerio 1.x depends on.
+There is no fix that is not a breaking change: npm only offers cheerio 0.22.
+
+[1.0.0]: https://github.com/catesandrew/recipe-parser

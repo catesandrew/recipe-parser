@@ -1,18 +1,166 @@
-## Recipe Parser
+# recipe-parser
 
-The goal of this project is to be able to scrub recipes from the popular cooking websites. Some already built
-include foodnetwork.com, cookscountry.com, americastestkitchen.com, and seriouseats.com. From there they can be
-exported into a format fit for the end user. Currently the only exporter supported is MacGourmet Deluxe but it
-would be trivial to add others like Paprika.
+Parses the ingredient lines of cooking websites into structured data, and exports
+recipes to MacGourmet Deluxe.
 
-## Why?
+`1 (14-ounce) can diced tomatoes, drained` becomes:
 
-Its awesome to have a collection of recipes in your hand. In this case, using macgourmet deluxe on the iphone,
-and be able to pull up or search for a recipe quickly and readily. It becomes really important to parse the
-ingredients correctly.
+```json
+{
+  "quantity": "1 (14-ounce)",
+  "measurement": "can",
+  "description": "diced tomatoes",
+  "direction": "drained"
+}
+```
 
-## Goals
+## Install
 
-1. Parse recipes descriptions into a common format. The more unique and re-used the better.
-2. Be able to recommend other recipes from ingredients in current recipe.
-3. Producde a shopping list that categoriezes food by aisle in the grocery store.
+The package is not on npm yet. It needs Node.js 24 or later.
+
+```sh
+git clone https://github.com/catesandrew/recipe-parser
+cd recipe-parser
+npm ci # also builds dist/
+```
+
+The package has an ES module build, a CommonJS build and type declarations.
+
+## Parse ingredients
+
+```ts
+import { parseIngredient } from 'recipe-parser';
+
+console.log(parseIngredient('se', '2 limes, cut into wedges'));
+// { quantity: '2', description: 'limes', direction: 'cut into wedges' }
+```
+
+In CommonJS, use `const { parseIngredient } = require('recipe-parser')`.
+
+The first argument is the site whose rules to use:
+
+| Id                | Site                                                       |
+| ----------------- | ---------------------------------------------------------- |
+| `se`              | Serious Eats                                               |
+| `ci`, `atk`, `cc` | Cook's Illustrated, America's Test Kitchen, Cook's Country |
+| `fn`              | Food Network. `parseIngredient` currently always throws.   |
+
+`parseIngredient` returns one of:
+
+- an ingredient. Fields that would be empty are left out.
+- a list of ingredients, for a line such as `salt and pepper`.
+- a group with `isDivider: true` and the description `Or`, for a line such as
+  `butter or margarine`.
+
+```ts
+import { type Ingredient, parseIngredient } from 'recipe-parser';
+
+function ingredientsOf(line: string): Ingredient[] {
+  const parsed = parseIngredient('ci', line);
+  if (Array.isArray(parsed)) return parsed;
+  return parsed.isDivider ? parsed.ingredients : [parsed];
+}
+
+console.log(ingredientsOf('salt and pepper'));
+// [ { description: 'kosher salt' }, { description: 'pepper' } ]
+```
+
+Some lines make the parser throw a `TypeError`, and some parse wrongly.
+[CHANGELOG.md](https://github.com/catesandrew/recipe-parser/blob/master/CHANGELOG.md)
+lists the known issues.
+
+## Other exports
+
+- `getParser(site)` creates the parser of a site. Use it to parse many lines.
+- `getExporter('mgd')` creates the MacGourmet Deluxe exporter.
+- `getScraper(site)` returns the scraper of a site. It is
+  [experimental](#scrapers-are-experimental).
+- `version` is the version of this package.
+- `UnknownIdError` is thrown for an id that does not exist. It has the fields `kind`
+  and `id`.
+
+The types of recipes and ingredients are exported too.
+
+```ts
+import { getExporter, getParser, type Recipe } from 'recipe-parser';
+
+const parser = getParser('se');
+const recipe: Recipe = {
+  title: 'Limeade',
+  ingredients: ['2 limes, juiced', '1 cup sugar'].map((line) =>
+    parser.parseIngredient(line),
+  ),
+  parsedUrl: new URL('https://example.com/limeade'),
+};
+
+const exported = getExporter('mgd').exportRecipe(recipe, 'My recipes');
+console.log(exported.NAME, exported.URL);
+// Limeade https://example.com/limeade
+```
+
+`exportRecipe` returns an object with the keys of a MacGourmet file. Only the command
+line writes the file itself.
+
+## Command line
+
+```sh
+scrub-recipe --url <url> --parser se --output chili.mgourmet4
+```
+
+This scrapes the page and writes `chili.mgourmet4`. Without `--output`, the file is
+`~/Desktop/recipe.mgourmet4`. A file that already exists is replaced only with
+`--force`. If the file cannot be written, the exit code is 1. `--help` lists every option. In a checkout, run `bin/scrub-recipe`.
+
+`--save`, and answering yes under `--ingredients`, add the scraped ingredients to the
+regression data in `test/data/`. The package does not contain that data, and there is
+none for Food Network. Without it, `--save` exports the recipe and prints a warning.
+
+## Scrapers are experimental
+
+The scrapers select the HTML that these sites used in 2014. Sites change, so expect
+missing fields or empty recipes, and use them at your own risk. The tests run on
+hand-made pages in `test/fixtures/` and never contact a site.
+
+```ts
+import { getParser, getScraper } from 'recipe-parser';
+
+const page = '<div class="hrecipe"><h1 class="fn">Skillet Chili</h1></div>';
+
+const [recipe] = await getScraper('se').scrape(
+  'https://example.com/recipe',
+  getParser('se'),
+  // Optional. The default is the global fetch.
+  { fetch: async () => new Response(page) },
+);
+console.log(recipe.title);
+// Skillet Chili
+```
+
+Only `http` and `https` URLs are fetched. A request may take 30 seconds and return 10
+MiB. The options `timeoutMs` and `maxBytes` change these limits. A page is decoded with
+the charset that it declares, or else as UTF-8.
+
+## Development
+
+```sh
+npm test # builds first
+npm run typecheck
+npm run lint
+npm run format:check
+npm run coverage # the tests, with thresholds for the parsers
+npm run check:goldens # compares test/golden/ with its checksums
+npm run smoke:pack # packs, installs and uses the package
+npm run check:package # checks the exports and types of the package
+```
+
+`test/golden/README.md` describes the golden files and the known bugs they freeze.
+
+## License
+
+[MIT](LICENSE)
+
+### Third-party code
+
+`src/export/plist.ts` is ported from a
+[fork](https://github.com/catesandrew/node-plist) of node-plist, copyright (c)
+2010-2011 Nathan Rajlich, under the MIT license. The file contains the full notice.
