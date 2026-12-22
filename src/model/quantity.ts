@@ -840,6 +840,8 @@ function isOnlyAmount(ingredient: Ingredient): boolean {
   const { quantity, measurement, description, alt, normalized } = ingredient;
   if (alt || normalized?.amount === undefined) return false;
   if (!measurement && normalized.kind === 'count') return false;
+  // Most have a name. This is the quick way to find it.
+  if (description && description.length > normalized.text.length) return false;
   const letters = (...texts: (string | undefined)[]) =>
     cleanText(texts.filter(Boolean).join(' ')).replaceAll(' ', '').length;
   return (
