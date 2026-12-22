@@ -24,7 +24,7 @@ export default defineConfig([
     languageOptions: { sourceType: 'module', globals: globals.node },
   },
   {
-    // Legacy ES5 code. These recommended rules warn until the port: burn down in P4.
+    // Legacy ES5 code. These recommended rules warn until the port: burn down in P5.
     files: ['bin/{_,}scrub-recipe', 'src/**/*.js', 'test/**/*.js'],
     rules: {
       'no-cond-assign': 'warn',
