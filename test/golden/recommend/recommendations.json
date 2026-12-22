@@ -1,0 +1,1276 @@
+{
+  "empty pantry": [
+    {
+      "recipeId": "salted-water",
+      "score": 0,
+      "have": [],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "scrambled-eggs",
+      "score": 0,
+      "have": [],
+      "missing": [
+        {
+          "name": "eggs",
+          "amounts": [
+            {
+              "amount": 4,
+              "unit": "each"
+            }
+          ],
+          "notes": [
+            "large"
+          ]
+        },
+        {
+          "name": "unsalted butter",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "whole milk",
+          "amounts": [
+            {
+              "amount": 0.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 3,
+      "coverage": 0,
+      "notes": []
+    },
+    {
+      "recipeId": "crepes",
+      "score": 0,
+      "have": [],
+      "missing": [
+        {
+          "name": "all-purpose flour",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "eggs",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "each"
+            }
+          ],
+          "notes": [
+            "large"
+          ]
+        },
+        {
+          "name": "whole milk",
+          "amounts": [
+            {
+              "amount": 1.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "unsalted butter",
+          "amounts": [
+            {
+              "amount": 3,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 4,
+      "coverage": 0,
+      "notes": []
+    },
+    {
+      "recipeId": "tomato-salad",
+      "score": 0,
+      "have": [],
+      "missing": [
+        {
+          "name": "matoes",
+          "amounts": [
+            {
+              "amount": 4,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "mozzarella cheese",
+          "amounts": [
+            {
+              "amount": 8,
+              "unit": "oz"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "basil leaves",
+          "amounts": [
+            {
+              "amount": 0.5,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "extra-virgin olive oil",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 4,
+      "coverage": 0,
+      "notes": []
+    },
+    {
+      "recipeId": "guacamole",
+      "score": 0,
+      "have": [],
+      "missing": [
+        {
+          "name": "avocados",
+          "amounts": [
+            {
+              "amount": 3,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "jalapeno",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "cilantro leaves",
+          "amounts": [
+            {
+              "amount": 0.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "scallions",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "limes",
+          "amounts": [
+            {
+              "amount": {
+                "min": 1,
+                "max": 2
+              },
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 5,
+      "coverage": 0,
+      "notes": []
+    },
+    {
+      "recipeId": "hummus",
+      "score": 0,
+      "have": [],
+      "missing": [
+        {
+          "name": "chickpeas",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "can",
+              "size": {
+                "amount": 15,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "tahini",
+          "amounts": [
+            {
+              "amount": 0.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "garlic clove",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "lemon juice",
+          "amounts": [
+            {
+              "amount": 3,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "extra-virgin olive oil",
+          "amounts": [
+            {
+              "amount": 0.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 5,
+      "coverage": 0,
+      "notes": []
+    },
+    {
+      "recipeId": "chili",
+      "score": 0,
+      "have": [],
+      "missing": [
+        {
+          "name": "ground beef",
+          "amounts": [
+            {
+              "amount": 1.5,
+              "unit": "lb"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "onions",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "garlic cloves",
+          "amounts": [
+            {
+              "amount": 4,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "chili powder",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "diced tomatoes",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "can",
+              "size": {
+                "amount": 28,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "kidney beans",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "can",
+              "size": {
+                "amount": 15,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 6,
+      "coverage": 0,
+      "notes": []
+    },
+    {
+      "recipeId": "ratatouille",
+      "score": 0,
+      "have": [],
+      "missing": [
+        {
+          "name": "eggplant",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": [
+            "large"
+          ]
+        },
+        {
+          "name": "zucchini",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "red bell pepper",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "onion",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "garlic cloves",
+          "amounts": [
+            {
+              "amount": 3,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "extra-virgin olive oil",
+          "amounts": [
+            {
+              "amount": 0.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 6,
+      "coverage": 0,
+      "notes": []
+    },
+    {
+      "recipeId": "sugar-cookies",
+      "score": 0,
+      "have": [],
+      "missing": [
+        {
+          "name": "all-purpose flour",
+          "amounts": [
+            {
+              "amount": 2.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "sugar",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "baking soda",
+          "amounts": [
+            {
+              "amount": 0.5,
+              "unit": "tsp"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "butter",
+          "amounts": [
+            {
+              "amount": 12,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": [
+            "or margarine"
+          ]
+        },
+        {
+          "name": "egg",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "vanilla extract",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "tsp"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 6,
+      "coverage": 0,
+      "notes": []
+    },
+    {
+      "recipeId": "fried-rice",
+      "score": 0,
+      "have": [],
+      "missing": [
+        {
+          "name": "cooked white rice",
+          "amounts": [
+            {
+              "amount": 4,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "eggs",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "green onions",
+          "amounts": [
+            {
+              "amount": 4,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "garlic cloves",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "soy sauce",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "frozen peas",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "vegetable oil",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 7,
+      "coverage": 0,
+      "notes": []
+    }
+  ],
+  "full pantry": [
+    {
+      "recipeId": "chili",
+      "score": 6,
+      "have": [
+        "ground beef",
+        "onions",
+        "garlic cloves",
+        "chili powder",
+        "diced tomatoes",
+        "kidney beans"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "crepes",
+      "score": 4,
+      "have": [
+        "all-purpose flour",
+        "eggs",
+        "whole milk",
+        "unsalted butter"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "fried-rice",
+      "score": 7,
+      "have": [
+        "cooked white rice",
+        "eggs",
+        "green onions",
+        "garlic cloves",
+        "soy sauce",
+        "frozen peas",
+        "vegetable oil"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": [
+        "green onions: amount not compared"
+      ]
+    },
+    {
+      "recipeId": "guacamole",
+      "score": 5,
+      "have": [
+        "avocados",
+        "jalapeno",
+        "cilantro leaves",
+        "scallions",
+        "limes"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": [
+        "scallions: amount not compared"
+      ]
+    },
+    {
+      "recipeId": "hummus",
+      "score": 5,
+      "have": [
+        "chickpeas",
+        "tahini",
+        "garlic clove",
+        "lemon juice",
+        "extra-virgin olive oil"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "ratatouille",
+      "score": 6,
+      "have": [
+        "eggplant",
+        "zucchini",
+        "red bell pepper",
+        "onion",
+        "garlic cloves",
+        "extra-virgin olive oil"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "salted-water",
+      "score": 0,
+      "have": [],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "scrambled-eggs",
+      "score": 3,
+      "have": [
+        "eggs",
+        "unsalted butter",
+        "whole milk"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "sugar-cookies",
+      "score": 6,
+      "have": [
+        "all-purpose flour",
+        "sugar",
+        "baking soda",
+        "margarine",
+        "egg",
+        "vanilla extract"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "tomato-salad",
+      "score": 4,
+      "have": [
+        "matoes",
+        "mozzarella cheese",
+        "basil leaves",
+        "extra-virgin olive oil"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    }
+  ],
+  "some of it": [
+    {
+      "recipeId": "crepes",
+      "score": 4,
+      "have": [
+        "all-purpose flour",
+        "eggs",
+        "whole milk",
+        "unsalted butter"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "salted-water",
+      "score": 0,
+      "have": [],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "scrambled-eggs",
+      "score": 2.5,
+      "have": [
+        "unsalted butter",
+        "whole milk"
+      ],
+      "missing": [
+        {
+          "name": "eggs",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "each"
+            }
+          ],
+          "notes": [
+            "large"
+          ]
+        }
+      ],
+      "missingCount": 1,
+      "coverage": 0.833333333333,
+      "notes": []
+    },
+    {
+      "recipeId": "sugar-cookies",
+      "score": 2.44444444444,
+      "have": [
+        "sugar",
+        "egg"
+      ],
+      "missing": [
+        {
+          "name": "all-purpose flour",
+          "amounts": [
+            {
+              "amount": 1.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "baking soda",
+          "amounts": [
+            {
+              "amount": 0.5,
+              "unit": "tsp"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "butter",
+          "amounts": [
+            {
+              "amount": 12,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": [
+            "or margarine"
+          ]
+        },
+        {
+          "name": "vanilla extract",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "tsp"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 4,
+      "coverage": 0.407407407407,
+      "notes": []
+    },
+    {
+      "recipeId": "hummus",
+      "score": 2,
+      "have": [
+        "chickpeas",
+        "garlic clove"
+      ],
+      "missing": [
+        {
+          "name": "tahini",
+          "amounts": [
+            {
+              "amount": 0.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "lemon juice",
+          "amounts": [
+            {
+              "amount": 3,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "extra-virgin olive oil",
+          "amounts": [
+            {
+              "amount": 0.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 3,
+      "coverage": 0.4,
+      "notes": [
+        "chickpeas: amount not compared",
+        "garlic clove: amount not compared"
+      ]
+    },
+    {
+      "recipeId": "ratatouille",
+      "score": 2,
+      "have": [
+        "onion",
+        "garlic cloves"
+      ],
+      "missing": [
+        {
+          "name": "eggplant",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": [
+            "large"
+          ]
+        },
+        {
+          "name": "zucchini",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "red bell pepper",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "extra-virgin olive oil",
+          "amounts": [
+            {
+              "amount": 0.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 4,
+      "coverage": 0.333333333333,
+      "notes": [
+        "garlic cloves: amount not compared"
+      ]
+    },
+    {
+      "recipeId": "fried-rice",
+      "score": 2.25,
+      "have": [
+        "eggs",
+        "garlic cloves"
+      ],
+      "missing": [
+        {
+          "name": "cooked white rice",
+          "amounts": [
+            {
+              "amount": 4,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "green onions",
+          "amounts": [
+            {
+              "amount": 3,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "soy sauce",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "frozen peas",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "vegetable oil",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 5,
+      "coverage": 0.321428571429,
+      "notes": [
+        "garlic cloves: amount not compared"
+      ]
+    },
+    {
+      "recipeId": "guacamole",
+      "score": 1.5,
+      "have": [
+        "limes"
+      ],
+      "missing": [
+        {
+          "name": "avocados",
+          "amounts": [
+            {
+              "amount": 3,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "jalapeno",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "cilantro leaves",
+          "amounts": [
+            {
+              "amount": 0.25,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "scallions",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 4,
+      "coverage": 0.3,
+      "notes": []
+    },
+    {
+      "recipeId": "tomato-salad",
+      "score": 1,
+      "have": [
+        "matoes"
+      ],
+      "missing": [
+        {
+          "name": "mozzarella cheese",
+          "amounts": [
+            {
+              "amount": 8,
+              "unit": "oz"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "basil leaves",
+          "amounts": [
+            {
+              "amount": 0.5,
+              "unit": "cup"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "extra-virgin olive oil",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 3,
+      "coverage": 0.25,
+      "notes": []
+    },
+    {
+      "recipeId": "chili",
+      "score": 1.5,
+      "have": [
+        "garlic cloves"
+      ],
+      "missing": [
+        {
+          "name": "ground beef",
+          "amounts": [
+            {
+              "amount": 1.5,
+              "unit": "lb"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "onions",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "each"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "chili powder",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "diced tomatoes",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "can",
+              "size": {
+                "amount": 28,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "kidney beans",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "can",
+              "size": {
+                "amount": 15,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 5,
+      "coverage": 0.25,
+      "notes": [
+        "garlic cloves: amount not compared"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "recipeId": "crepes",
+      "score": 3,
+      "have": [
+        "all-purpose flour",
+        "eggs",
+        "whole milk"
+      ],
+      "missing": [],
+      "missingCount": 0,
+      "coverage": 1,
+      "notes": []
+    },
+    {
+      "recipeId": "scrambled-eggs",
+      "score": 1.5,
+      "have": [
+        "whole milk"
+      ],
+      "missing": [
+        {
+          "name": "eggs",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "each"
+            }
+          ],
+          "notes": [
+            "large"
+          ]
+        }
+      ],
+      "missingCount": 1,
+      "coverage": 0.75,
+      "notes": []
+    },
+    {
+      "recipeId": "chili",
+      "score": 2,
+      "have": [
+        "onions",
+        "garlic cloves"
+      ],
+      "missing": [
+        {
+          "name": "ground beef",
+          "amounts": [
+            {
+              "amount": 1.5,
+              "unit": "lb"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "chili powder",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "tbsp"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "diced tomatoes",
+          "amounts": [
+            {
+              "amount": 1,
+              "unit": "can",
+              "size": {
+                "amount": 28,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": []
+        },
+        {
+          "name": "kidney beans",
+          "amounts": [
+            {
+              "amount": 2,
+              "unit": "can",
+              "size": {
+                "amount": 15,
+                "unit": "oz"
+              }
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "missingCount": 4,
+      "coverage": 0.333333333333,
+      "notes": []
+    }
+  ]
+}
