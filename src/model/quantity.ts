@@ -37,18 +37,31 @@ export interface NormalizedQuantity {
   text: string;
 }
 
-const words: ReadonlyMap<string, number> = new Map(
-  [
+const ones = [
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+];
+const tens = [
+  'twenty',
+  'thirty',
+  'forty',
+  'fifty',
+  'sixty',
+  'seventy',
+  'eighty',
+  'ninety',
+];
+const words: ReadonlyMap<string, number> = new Map([
+  ...[
     'zero',
-    'one',
-    'two',
-    'three',
-    'four',
-    'five',
-    'six',
-    'seven',
-    'eight',
-    'nine',
+    ...ones,
     'ten',
     'eleven',
     'twelve',
@@ -59,10 +72,15 @@ const words: ReadonlyMap<string, number> = new Map(
     'seventeen',
     'eighteen',
     'nineteen',
-    'twenty',
-  ].map((word, value) => [word, value]),
-);
-const wordPattern = [...words.keys()].join('|');
+  ].map((word, value) => [word, value] as const),
+  ...tens.map((word, index) => [word, 10 * (index + 2)] as const),
+]);
+// 'twenty five' is 25, and never the 20 of something.
+const onesPattern = `(?:${ones.join('|')})`;
+const tensPattern = `(?:${tens.join('|')})`;
+const wordPattern =
+  `${tensPattern}(?:[ -]${onesPattern}|(?![ -]${onesPattern}\\b))|` +
+  [...words.keys()].filter((word) => !tens.includes(word)).join('|');
 
 // 'half', 'a half', 'two thirds', 'three-quarters of a'. No others, because 'two quarters'
 // or 'four thirds' can also count things.
@@ -106,8 +124,7 @@ const times = /^ ?[x×] ?(?=[\d.])/i;
 const sizeWord = /^[\d./]+(?:-[a-z]|["%°])/i;
 const numberWord = new RegExp(
   `\\b(?:(?:${[...words.keys()].slice(2).join('|')}|hundred|thousand|half|` +
-    '(?:third|quarter|fourth|fifth|sixth|eighth)s?)(?![\\w-])|' +
-    '(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\\b)',
+    `(?:third|quarter|fourth|fifth|sixth|eighth)s?)(?![\\w-])|${tensPattern}\\b)`,
   'i',
 );
 
@@ -158,7 +175,7 @@ function parseNumber(text: string): number {
   return Number(whole) + Number(numerator) / Number(denominator);
 }
 
-// 'two', 'a', 'half an', 'three quarters of a'
+// 'two', 'twenty five', 'a', 'half an', 'three quarters of a'
 function parseWords(text: string): number {
   const [first = '', last = first] = text
     .toLowerCase()
@@ -167,7 +184,8 @@ function parseWords(text: string): number {
   const numerator = words.get(first) ?? 1;
   if (last === 'half') return numerator / 2;
   if (last.startsWith('third')) return numerator / 3;
-  return last.startsWith('quarter') ? numerator / 4 : numerator;
+  if (last.startsWith('quarter')) return numerator / 4;
+  return last === first ? numerator : numerator + (words.get(last) ?? 0);
 }
 
 function parseAmount(
@@ -580,6 +598,13 @@ function findWordNumber(ingredient: Ingredient): Ingredient | undefined {
   };
 }
 
+// The start of 'three limes' in 'two three limes', and of 'twenty five-ounce steaks', which
+// can also be steaks of 25 ounces.
+const startsWithNumber = new RegExp(
+  `^(?:(?:${wordPattern})(?![\\w-])|${tensPattern}[ -]${onesPattern}\\b)`,
+  'i',
+);
+
 // 'two limes' and 'half an onion' count things. 'five spice powder' and 'a good oil' do
 // not, or it is not clear.
 function countsThings(quantity: string, description: string): boolean {
@@ -623,10 +648,14 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
     }
     return {
       ...ingredient,
-      normalized: countsThings(number, name)
-        ? { ...normalized, unit: 'each', kind: 'count' }
-        : unclear(start(`${number} ${name}`)),
+      normalized:
+        countsThings(number, name) && !startsWithNumber.test(name)
+          ? { ...normalized, unit: 'each', kind: 'count' }
+          : unclear(start(`${number} ${name}`)),
     };
+  }
+  if (!measurement && startsWithNumber.test(description)) {
+    return { ...ingredient, normalized: unclear(start(description)) };
   }
 
   // A 'pinch' without a number. Other measurements, such as the 'half' of
