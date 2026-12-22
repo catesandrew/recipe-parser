@@ -61,7 +61,9 @@ function removeLeadingNumber(str: string): string {
 }
 
 function extractProcedures($: CheerioAPI): CooksIllustratedPage['procedures'] {
-  return $('.instructions ol li[itemprop="recipeInstructions"] div')
+  // In one selector, each <div> of the page would be checked against all its ancestors.
+  return $('.instructions ol li[itemprop="recipeInstructions"]')
+    .find('div')
     .toArray()
     .map((procedure) => {
       const header = ownText($('b', procedure).last());

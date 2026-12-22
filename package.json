@@ -72,6 +72,7 @@
     "cheerio": "^1.2.0",
     "commander": "^15.1.0",
     "entities": "^7.0.1",
+    "htmlparser2": "^10.1.0",
     "natural": "~0.1.25",
     "pluralize": "^8.0.0"
   },

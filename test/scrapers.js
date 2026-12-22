@@ -268,10 +268,14 @@ describe('scraped recipes', function() {
   });
 
   it('should leave out text with very deep nesting', { timeout: 60000 }, function() {
-    var extract = require('../dist/sites/food-network/extractor').extract,
-        page = extract('<div class="ingredients"><ul><li itemprop="ingredients">1 egg' + '<b>'.repeat(10000) + 'x');
+    // An extractor reads no page with this much nesting. See nesting.js.
+    var fulltext = require('../dist/util/dom').fulltext,
+        node = { type: 'text', data: 'x' };
+    for (var i = 0; i < 10000; i++) {
+      node = { type: 'tag', name: 'b', children: [node] };
+    }
 
-    expect(page.ingredients).toStrictEqual([{ text: '1 egg' }]);
+    expect(fulltext({ children: [{ type: 'text', data: '1 egg' }, node] })).toBe('1 egg');
   });
 
   it('should group food network ingredients when the parser accepts them', async function() {

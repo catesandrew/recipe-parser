@@ -1,9 +1,11 @@
 import { load, type Cheerio, type CheerioAPI } from 'cheerio';
 import { decodeHTMLAttribute } from 'entities';
+import { Parser } from 'htmlparser2';
 import { substituteFraction } from '../parsing/fractions';
 import { substituteDegree } from '../parsing/units';
 import { trim } from '../util/collections';
 import { text, type DomNode } from '../util/dom';
+import { MAX_NESTING } from './limits';
 
 // A line of an ingredient list: an ingredient, or the heading of a group.
 export type IngredientLine = { text: string } | { heading: string };
@@ -33,11 +35,37 @@ function normalize(root: PageNode): void {
   }
 }
 
+const parserOptions = { xmlMode: false, decodeEntities: false };
+
+// Runs the parser that cheerio uses, without building a tree, and stops at the first
+// element that is too deep. Counting tags in the text would not do: the parser ignores
+// a stray `</b>`, and closes some elements by itself.
+function isTooDeep(html: string): boolean {
+  let depth = 0;
+  let tooDeep = false;
+  const parser = new Parser(
+    {
+      onopentagname() {
+        if (++depth > MAX_NESTING) {
+          tooDeep = true;
+          parser.pause();
+        }
+      },
+      onclosetag() {
+        depth--;
+      },
+    },
+    parserOptions,
+  );
+  parser.write(html);
+  return tooDeep;
+}
+
 // The extractors expect what cheerio 0.13 gave them: each run of whitespace in a
 // text node is one space, attributes are decoded, and text is not. The helpers in
-// util/dom.ts decode text.
+// util/dom.ts decode text. A page with too much nesting gives an empty document.
 export function loadPage(html: string): CheerioAPI {
-  const $ = load(html, { xml: { xmlMode: false, decodeEntities: false } });
+  const $ = load(isTooDeep(html) ? '' : html, { xml: parserOptions });
   $.root()
     .toArray()
     .forEach((root) => normalize(root));
