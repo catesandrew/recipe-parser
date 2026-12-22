@@ -285,7 +285,7 @@ garnish`, or under a heading that is just `Garnish`, `Topping` or `Optional`. A 
   counts: `3 garlic cloves` and `1 head garlic` are 3 of `4 garlic cloves`, with the same note.
 - Names match as in a shopping list, so `flour` is not `all-purpose flour`, and `2 bell peppers`
   or `2 peppers` are not `1 teaspoon pepper`. The two forms of a name do not match either:
-  `1 bunch coriander` is not enough for `1 teaspoon coriander`, but `coriander` without an amount
+  `1 bunch coriander` is not enough for `1 teaspoon coriander` or `large pinch coriander`, but `coriander` without an amount
   is enough for both. The Serious
   Eats parser writes `all-purpose flour` for `flour`. A table of about 45 synonyms adds
   pairs such as `scallion` and `green onion`.
