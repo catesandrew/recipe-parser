@@ -276,18 +276,22 @@ class SeriousEatsParser extends BaseRecipeParser {
       // "1 tablespoon zest and 2 tablespoons juice from 1 lemon"
       // [ 'zest', '2 tablespoons juice from 1 lemoon' ]
       if (/zest/.test(first) && /juice/i.test(second)) {
-        // FROZEN BUG: throws a TypeError when the text does not end with an
-        // amount of fruit, such as 'zest and juice of 1 lemon'.
-        const fromX = second.match(endsWithItemRe)![1].trim();
-        const fruit = second.match(/(lemon|orange|lime)/)![1];
+        // 'juice of 1 lemon' means the same as 'juice from 1 lemon'
+        const fromX = second
+          .replace(/\bof\b/, 'from')
+          .match(endsWithItemRe)?.[1]
+          .trim();
+        const fruit = second.match(/(lemon|orange|lime)/)?.[1];
         const beg = second.match(/(.*)juice(.*)/i)![1].trim();
 
-        return {
-          descriptions: [
-            [fruit, 'zest', fromX].join(' '),
-            [beg, fruit, 'juice', fromX].join(' '),
-          ],
-        };
+        if (fromX && fruit) {
+          return {
+            descriptions: [
+              [fruit, 'zest', fromX].join(' '),
+              [beg, fruit, 'juice', fromX].join(' '),
+            ],
+          };
+        }
       }
     }
     return { descriptions };

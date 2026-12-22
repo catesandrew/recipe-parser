@@ -48,3 +48,28 @@ describe('parentheses that start with the letters `or`', function() {
     });
   });
 });
+
+describe('serious eats zest and juice', function() {
+  it('should read `of 1 lemon` like `from 1 lemon`', function() {
+    var expected = [
+      { description: 'lemon zest', direction: 'freshly zested from 1 lemon' },
+      { description: 'lemon juice', direction: 'freshly squeezed from 1 lemon' }
+    ];
+
+    expect(parseIngredient('se', 'zest and juice from 1 lemon')).toStrictEqual(expected);
+    expect(parseIngredient('se', 'zest and juice of 1 lemon')).toStrictEqual(expected);
+  });
+
+  it('should only split when no known amount of fruit follows', function() {
+    expect(parseIngredient('se', 'zest and juice')).toStrictEqual([
+      { description: 'zest' }, { description: 'juice' }
+    ]);
+    expect(parseIngredient('se', 'zest and juice of 1 orange')).toStrictEqual([
+      { description: 'zest' }, { description: 'juice of 1 orange' }
+    ]);
+    // An apple has an amount, but no name that the rule knows.
+    expect(parseIngredient('se', 'zest and juice of 1 apple')).toStrictEqual([
+      { description: 'zest' }, { description: 'juice of 1 apple' }
+    ]);
+  });
+});
