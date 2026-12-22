@@ -184,6 +184,20 @@ const unitsByAlias = new Map<string, Unit>([
   ['pcs', 'piece'],
 ]);
 
+// `fl. oz.` or one word. `T-bone` and `ounce-weight` do not start with a unit.
+const firstWords =
+  /^(?:fl(?:uid)?\.? ?(?:oz|ounces?)|[a-z]+)(?![\w'\u2019-])\.?/i;
+
+/** Find the unit that a text starts with, such as `lb` in `lb. beef`. */
+export function findLeadingUnit(
+  text: string,
+): { name: string; unit: Unit; rest: string } | undefined {
+  const name = firstWords.exec(text)?.[0];
+  const unit = name && findUnit(name);
+  if (!unit) return undefined;
+  return { name, unit, rest: text.slice(name.length).trimStart() };
+}
+
 /** Find a unit by its name or an alias, such as `Tbsp.` or `cups`. */
 export function findUnit(name: string): Unit | undefined {
   const trimmed = name.trim();
@@ -260,6 +274,27 @@ function conversionFactor(
       : densities.get(ingredient.trim().toLowerCase());
   if (density === undefined) return undefined;
   return source.kind === 'volume' ? factor * density : factor / density;
+}
+
+/**
+ * Add the second part of a compound amount: 1 lb and 4 oz is 1.25 lb. The part must be
+ * smaller than one `unit` of the same system. Otherwise it can be the same amount in
+ * another unit, as in `1 lb 450 g`, and the result is `undefined`.
+ */
+export function addPart(
+  amount: number,
+  unit: Unit,
+  part: number,
+  partUnit: Unit,
+): number | undefined {
+  if (!isMeasured(unit) || !isMeasured(partUnit)) return undefined;
+  const whole = measuredUnits[unit];
+  const small = measuredUnits[partUnit];
+  if (whole.kind !== small.kind || whole.system !== small.system) {
+    return undefined;
+  }
+  const added = (part * small.size) / whole.size;
+  return small.size < whole.size && added < 1 ? amount + added : undefined;
 }
 
 function scale(amount: unknown, factor: number): number | undefined {
