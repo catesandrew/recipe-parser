@@ -111,6 +111,9 @@ console.log(convertQuantity(1, 'cup', 'g', 'butter'));
   has a number, such as `1 cup minus 1 tbsp`, then `uncertain` is `true`.
 - Compound amounts add up: `1 lb 4 oz` is 1.25 lb. The second part must be of the same
   system and smaller than one unit of the first.
+- A second amount of the same food after its name, as in `1 cup milk plus 2 tablespoons`,
+  makes the amount `uncertain`. `plus more for serving` does not. Neither does another food:
+  the amount of `2 eggs plus 1 yolk` is 2, and the yolk stays in the description.
 - `2 x 400g tins` is 2 tins, and `2 x 400g` is 2 of `each`. The `note` is `400g`.
 - Numbers in words count up to `ninety-nine`, with `half`, `third` and `quarter`: `two thirds
 cup` and `one and a half cups`. Without a unit they count only a plural, such as `two

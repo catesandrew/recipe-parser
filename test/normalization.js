@@ -326,7 +326,8 @@ describe('normalization of long texts', { timeout: 60000 }, function() {
       ['letters', '1 ' + long('a')], ['words', '1 ' + long('a ')], ['units', '1 ' + long('lb ')],
       ['compounds', long('1 lb ')], ['fractions', long('\u00bd')], ['fraction words', '1 ' + long('half ')],
       ['multiples', long('2 x ')], ['hyphens', '1 ' + long('-')], ['slashes', long('1/')], ['points', '1 ' + long('.')],
-      ['sizes', '1 ' + long('1-inch ')], ['qualifiers', '1 ' + long('heaping ')]
+      ['sizes', '1 ' + long('1-inch ')], ['qualifiers', '1 ' + long('heaping ')],
+      ['other foods', '1 cup milk ' + long('plus 1 egg ') + 'yolk']
     ];
   };
   var texts = { 25000: rowsOf(25000), 100000: rowsOf(100000) };
@@ -566,6 +567,32 @@ describe('normalizeIngredient', function() {
       expect(normalize('2 to 3 lb beef')[0].amount).toStrictEqual(range(2, 3));
       expect(normalize('1 to 3 tablespoons milk')[0].amount).toStrictEqual(range(1, 3));
       expect(normalize('2 to 8 limes')[0].amount).toStrictEqual(range(2, 8));
+    });
+
+    it('should be uncertain when an amount follows the name', function() {
+      [
+        ['1 cup milk plus 2 tablespoons', '1 cup plus 2 tablespoons'],
+        ['1 cup sugar, plus 2 tablespoons', '1 cup plus 2 tablespoons'],
+        ['1 cup milk + 2 tablespoons', '1 cup + 2 tablespoons'],
+        ['two cups milk plus 2 tablespoons', 'two cups plus 2 tablespoons'],
+        ['1 cup sugar, plus 2 tablespoons for dusting', '1 cup plus 2 tablespoons'],
+        ['1 cup sugar plus 1 tablespoon more', '1 cup plus 1 tablespoon'],
+        ['4 tablespoons butter, plus 1 tablespoon melted', '4 tablespoons plus 1 tablespoon'],
+        ['4 tablespoons butter, plus 1 tablespoon butter, softened', '4 tablespoons plus 1 tablespoon'],
+        ['1 cup plus 2 tablespoons milk plus 1 teaspoon', '1 cup plus 2 tablespoons plus 1 teaspoon']
+      ].forEach(function(row) {
+        expect(normalize(row[0]), row[0]).toStrictEqual([{ note: row[1], uncertain: true, text: row[1] }]);
+      });
+      [
+        ['1 cup plus 2 tablespoons milk', 1.125], ['1 lb plus 4 oz beef', 1.25],
+        // Another food
+        ['2 tablespoons butter plus 1 teaspoon oil', 2], ['2 eggs plus one yolk', 2],
+        ['6 ounces bacon, crumbled, plus 1 tablespoon reserved bacon fat', 6],
+        ['2 tablespoons lemon juice, plus 1 lemon, cut into wedges', 2],
+        ['1 cup milk plus more for serving', 1], ['1 cup sugar, plus extra for dusting', 1]
+      ].forEach(function(row) {
+        expect(normalize(row[0])[0].amount, row[0]).toBe(row[1]);
+      });
     });
 
     // The parsers split a decimal after two digits, and write ` to ` between the parts.

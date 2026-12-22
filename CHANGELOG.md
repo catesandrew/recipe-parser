@@ -41,7 +41,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   Illustrated and 91.1% for Serious Eats. The others have no quantity. The Good Eats
   list holds names without amounts, so only 0.2% of those get one.
   Units that the parsers leave in the description, such as `lb` and `tbsp`, are found.
-  An amount that is not clear is left out and flagged as `uncertain`.
+  An amount that is not clear is left out and flagged as `uncertain`. So is one with a
+  second amount of the same food after the name, as in `1 cup milk plus 2 tablespoons`.
   Numbers in words up to `ninety-nine`, such as `two thirds cup` and `twenty five limes`,
   are read too.
   The parsers split `1 and 1/2 cups milk` and `1 pound and 4 ounces beef` in two.
