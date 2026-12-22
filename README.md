@@ -205,11 +205,12 @@ wedges`, is in `notes`.
   black pepper, ground pepper, and plain, kosher, sea and table salt. The option `pantry`, a
   list of names, replaces the default. Pepper, salt, water and oil do not match when they are
   counted. An item is a staple only if all of its lines are.
-- The amount decides the form of a line. Spoons, pinches, dashes, drops, splashes and turns of
+- The amount decides the form of a line. Spoons, pinches, dashes, drops, splashes, drizzles and turns of
   the mill are one form, and so are `to taste`, `as needed` and `for serving` without an amount.
   What is counted, weighed or in cups is the other form. The two are never merged:
   `1 teaspoon coriander` and `1 bunch coriander` are two items, and so are `1 tablespoon parsley`
-  and `1 bunch parsley`. A wrong merge is worse than a missing one.
+  and `1 bunch parsley`. A wrong merge is worse than a missing one. A size changes nothing:
+  `large pinch coriander` is a pinch, and `large pinch` is in `notes`.
 - The exceptions are the same product in both forms. They are the names that end in butter,
   cream, flour, honey, jam, juice, milk, oil, salt, sauce, sugar, syrup, vinegar, water and wine.
 - A name without any amount, such as `coriander`, joins the form that the list has. If it has
@@ -226,6 +227,8 @@ wedges`, is in `notes`.
 - `to taste`, `as needed` and `for serving` after a name are notes: `salt to taste` is `salt`.
 - `salt` and `kosher salt` are one item, because the parsers write `kosher salt` for `salt`.
   `sea salt` and `table salt` are items of their own.
+- Known limit: the Serious Eats parser makes `all-purpose flour` of `4 flour tortillas`. They are
+  then merged with the flour, as an amount of 4 `each`.
 
 ## Other exports
 

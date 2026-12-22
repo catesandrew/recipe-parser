@@ -707,6 +707,36 @@ describe('spoons and whole food', function() {
       });
     });
 
+    // The amount of a spoon line, the text of its note, and its amount in the list.
+    [
+      ['large pinch', 'large pinch'], ['small pinch', 'small pinch'], ['large dash', 'large dash'], ['medium pinch', 'medium pinch'],
+      ['big pinch', 'big pinch'], ['generous pinch', 'generous pinch'], ['good pinch', 'good pinch'], ['healthy pinch', 'healthy pinch'],
+      ['tiny pinch', 'tiny pinch'], ['hefty pinch', 'hefty pinch'], ['heaping teaspoon', 'heaping teaspoon'],
+      ['scant tablespoon', 'scant tablespoon'], ['small splash', 'small splash'], ['generous drizzle', 'generous drizzle'],
+      ['large pinches', 'large pinches'], ['a pinch', undefined, 1, 'pinch'], ['a dash', undefined, 1, 'dash'],
+      ['a splash', undefined, 1, 'splash'], ['a drizzle', undefined, 1, 'drizzle'], ['one pinch', undefined, 1, 'pinch'],
+      ['1 large pinch', 'large', 1, 'pinch'], ['a large pinch', 'large', 1, 'pinch'], ['1 big dash', 'big', 1, 'dash'],
+      ['1 large drizzle', 'large', 1, 'drizzle'], ['2 large pinches', 'large', 2, 'pinch'], ['a good splash', 'good', 1, 'splash']
+    ].forEach(function([amount, note, number, unit]) {
+      it('should not merge ' + amount + ' with the whole food with the parser ' + site, function() {
+        [['red pepper', '2 red peppers'], ['coriander', '1 bunch coriander'], ['fennel', '1 bulb fennel']].forEach(function([name, whole]) {
+          ['', 'of '].forEach(function(of) {
+            var line = amount + ' ' + of + name,
+                list = [line, whole].map(function(text, i) {
+                  return { id: 'r' + i, ingredients: recipeParser.parseIngredient(site, text) };
+                }),
+                item = itemsOf(build(list)).find(function(entry) { return entry.sources[0] === 'r0'; });
+
+            expect(groupsOf(site, [line, whole]).sort()).toStrictEqual([[line], [whole]].sort());
+            expect([item.name, item.amounts, item.notes])
+              .toStrictEqual([name, number ? [{ amount: number, unit: unit }] : [], note ? [note] : []]);
+          });
+        });
+        // One product in both forms.
+        expect(groupsOf(site, [amount + ' salt', '1 box salt'])).toHaveLength(1);
+      });
+    });
+
     it('should merge both forms of the names in the list with the parser ' + site, function() {
       [
         ['2 tablespoons butter', '1 stick butter'], ['1 tablespoon sugar', '1 cup sugar'], ['1 teaspoon olive oil', '1 bottle olive oil'],

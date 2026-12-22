@@ -369,6 +369,7 @@ const spoonUnits: ReadonlySet<Unit> = new Set<Unit>([
   'tsp',
   'tbsp',
   'dash',
+  'drizzle',
   'drop',
   'grind',
   'pinch',

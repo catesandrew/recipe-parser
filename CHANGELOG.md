@@ -58,7 +58,7 @@ this project follows [Semantic Versioning](https://semver.org/).
   because the parsers do not tell them apart. Ground chili, chile peppers and a can of chili
   stay apart too, and so do sticks of cinnamon and ground cinnamon, or dry and prepared mustard. What is in spoons or
   pinches, or `to taste`, is never merged with what is counted, weighed or in cups, except for
-  names that end in one of 15 words such as `butter`, `flour` and `oil`. The aisles are
+  names that end in one of 15 words such as `butter`, `flour` and `oil`. That includes `large pinch` and `a drizzle`. Known limit: the Serious Eats parser makes `all-purpose flour` of `4 flour tortillas`, which are then merged with the flour. The aisles are
   suggestions. An amount that
   is flagged as `uncertain` is not added up, but kept as a note. So is the `2` of the pork in
   `2 lb beef and pork`, also when the list of the parser is all of the `ingredients`. Variants, such as `whole`
