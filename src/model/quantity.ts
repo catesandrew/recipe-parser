@@ -914,7 +914,8 @@ function joinMeasures(
   };
 }
 
-function normalizeParts(
+/** Normalize ingredients that can be parts of one amount, or lines of a recipe. */
+export function normalizeParts(
   ingredients: readonly Ingredient[],
   joiner: string,
 ): Ingredient[] {

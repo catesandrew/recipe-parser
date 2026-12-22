@@ -91,6 +91,26 @@ describe('merging', function() {
     });
   });
 
+  // The parsers split these lines at `and` or `or`. The second list is flat.
+  [
+    ['1 and 1/2 cups milk', [['milk', [{ amount: 1.5, unit: 'cup' }], []]]],
+    ['one and a half cups milk', [['milk', [{ amount: 1.5, unit: 'cup' }], []]]],
+    ['1 or 2 cups milk', [['milk', [{ amount: { min: 1, max: 2 }, unit: 'cup' }], []]]],
+    ['1 and 2 cups milk', [['milk', [], ['1 and 2']]]],
+    ['1 or 1/2 cup milk', [['milk', [], ['1 or 1/2']]]],
+    ['1 cup sugar and a pinch of salt',
+      [['sugar', [{ amount: 1, unit: 'cup' }], []], ['salt', [{ amount: 1, unit: 'pinch' }], []]]]
+  ].forEach(function(row) {
+    it('should put the parts together of ' + row[0], function() {
+      var parsed = recipeParser.parseIngredient('ci', row[0]);
+
+      [[parsed], [parsed].flat()].forEach(function(ingredients) {
+        expect(itemsOf(build([ingredients])).map(function(item) { return [item.name, item.amounts, item.notes]; }))
+          .toStrictEqual(row[1]);
+      });
+    });
+  });
+
   // The parsers leave a part of these amounts in the description.
   [
     ['200 g flour', 'flour', { amount: 200, unit: 'g' }],
@@ -101,6 +121,9 @@ describe('merging', function() {
     ['1 cup plus 2 tablespoons flour', 'flour', { amount: 1.125, unit: 'cup' }],
     ['1\u00bd cups milk', 'milk', { amount: 1.5, unit: 'cup' }],
     ['\u00bd cup milk', 'milk', { amount: 0.5, unit: 'cup' }],
+    ['two thirds cup milk', 'milk', { amount: 0.6666666666666666, unit: 'cup' }],
+    ['half a cup of milk', 'milk', { amount: 0.5, unit: 'cup' }],
+    ['two limes', 'limes', { amount: 2, unit: 'each' }],
     ['2 pkg yeast', 'yeast', { amount: 2, unit: 'package' }],
     ['2 x 14-ounce cans tomatoes', 'tomatoes', { amount: 2, unit: 'can', size: { amount: 14, unit: 'oz' } }],
     ['2 cloves', 'cloves', { amount: 2, unit: 'clove' }]
@@ -208,6 +231,11 @@ describe('notes', function() {
       return [item.name, item.amounts, item.notes];
     });
   };
+
+  it('should keep a qualifier of the unit as a note', function() {
+    expect(itemsFor(['1 heaping cup flour', '1 cup flour']).map(function(item) { return [item.amounts, item.notes]; }))
+      .toStrictEqual([[[{ amount: 2, unit: 'cup' }], ['heaping']]]);
+  });
 
   it('should keep remarks once', function() {
     expect(notesFor([

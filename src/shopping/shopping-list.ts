@@ -1,5 +1,9 @@
 import type { Ingredient } from '../model/ingredient';
-import { normalizeIngredient, normalizeQuantity } from '../model/quantity';
+import {
+  normalizeIngredient,
+  normalizeParts,
+  normalizeQuantity,
+} from '../model/quantity';
 import type { IngredientNode } from '../model/recipe';
 import { type Amount, convertQuantity, type Unit } from '../parsing/units';
 import { type Aisle, aisles, findAisle } from './aisles';
@@ -222,9 +226,30 @@ function normalizeLine(nodes: IngredientNode[]): IngredientNode[] {
   return nodes.every(isPlain) ? normalizeIngredient(nodes) : nodes;
 }
 
+// A caller can flatten what the parsers return. The '1' and '1/2 cups milk' of one line are
+// then next to each other in the list of the recipe.
+function normalizeRecipe(nodes: IngredientNode[]): IngredientNode[] {
+  const all: IngredientNode[] = [];
+  let run: Ingredient[] = [];
+  const finishRun = () => {
+    for (const ingredient of normalizeParts(run, 'and')) all.push(ingredient);
+    run = [];
+  };
+  for (const node of nodes) {
+    if (isPlain(node)) {
+      run.push(node);
+    } else {
+      finishRun();
+      all.push(node);
+    }
+  }
+  finishRun();
+  return all;
+}
+
 function toLines(node: IngredientNode, labels: readonly string[] = []): Line[] {
   if (Array.isArray(node)) {
-    return node.flatMap((item) =>
+    return normalizeRecipe(node).flatMap((item) =>
       toLines(Array.isArray(item) ? normalizeLine(item) : item, labels),
     );
   }
@@ -234,13 +259,17 @@ function toLines(node: IngredientNode, labels: readonly string[] = []): Line[] {
   }
 
   // Alternatives. List each of them, and say so.
-  const lines = toLines(normalizeLine(node.ingredients), labels);
+  const { description, isDivider, ingredients } = node;
+  const alternatives = ingredients.every(isPlain)
+    ? normalizeIngredient({ description, isDivider, ingredients }).ingredients
+    : ingredients;
+  const lines = toLines(alternatives, labels);
   return lines.map((line) => ({
     ...line,
     notes: [
       ...line.notes,
       ...lines
-        .filter((other) => other !== line)
+        .filter((other) => other !== line && other.name)
         .map((other) => `or ${other.name}`),
     ],
   }));
