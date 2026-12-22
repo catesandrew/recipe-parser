@@ -98,6 +98,23 @@ const numberWord =
   /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|(?:third|quarter|fourth|fifth|sixth|eighth)s?)(?![\w-])/i;
 
 const approximately = /^(?:about|approximately|approx\.?|around|roughly|~) ?/i;
+// The words before a unit that do not change what it measures. They become a note. Another
+// word can change it, as in `1 metric cup`, so then the amount is uncertain.
+const qualifiers =
+  /^(?:heaping|heaped|rounded|level|scant|generous|good|full|(?:(?:lightly|loosely|firmly|tightly) )?packed|us|u\.s\.)(?![\w-]) ?/i;
+const packages: ReadonlySet<Unit> = new Set<Unit>([
+  'bag',
+  'bottle',
+  'box',
+  'can',
+  'container',
+  'envelope',
+  'jar',
+  'package',
+  'packet',
+  'pouch',
+  'tin',
+]);
 const sizes = /^(?:extra[- ]large|large|medium|small|mini|whole)(?![\w-])/i;
 
 // '1½' and '1 ½' -> '1 1/2'
@@ -179,6 +196,35 @@ function trimPunctuation(text: string): string {
   return text.slice(0, end);
 }
 
+// The qualifiers in front of a unit: 'heaping' in 'heaping cup flour'.
+function findQualifier(text: string): string {
+  let rest = text;
+  for (let match; (match = qualifiers.exec(rest)?.[0]);) {
+    rest = rest.slice(match.length);
+  }
+  return findLeadingUnit(rest)
+    ? text.slice(0, text.length - rest.length).trim()
+    : '';
+}
+
+// An unknown word before a unit, and a food after it: 'metric cup milk', but not 'bay
+// leaves', which are things to count, or 'peanut butter cups'.
+function hasUnknownQualifier(text: string): boolean {
+  const tokens = text.split(' ', 4);
+  return [1, 2].some((index) => {
+    const name = tokens[index] ?? '';
+    const unit = name.length > 1 ? findUnit(name) : undefined;
+    return (
+      unit !== undefined &&
+      (kindOf(unit) !== 'count' || packages.has(unit)) &&
+      tokens.length > index + 1 &&
+      tokens
+        .slice(0, index)
+        .every((token) => /^[a-z][a-z'\u2019-]*$/i.test(token))
+    );
+  });
+}
+
 // Find the unit at the start, as in 'ounces each', or at the end, as in '14-ounce can'.
 function parseUnit(text: string): { unit?: Unit; rest: string } {
   const leading = findLeadingUnit(text);
@@ -256,7 +302,17 @@ export function normalizeQuantity(text: string): NormalizedQuantity {
     rest = rest.slice(size.length).trim();
   }
 
+  const heaping = findQualifier(rest);
+  if (heaping) {
+    notes.push(heaping);
+    rest = rest.slice(heaping.length).trim();
+  }
+
   const { unit, rest: afterUnit } = parseUnit(rest);
+  // '1 metric cup'
+  if (unit && kindOf(unit) !== 'count' && !findLeadingUnit(rest)) {
+    return unclear(text);
+  }
   let others = afterUnit;
   const part = unit && parseMeasure(others.replace(joiner, ''));
   if (part && kindOf(unit) !== 'count') {
@@ -381,6 +437,12 @@ function findAmountText(ingredient: Ingredient): {
       };
     }
 
+    const heaping = findQualifier(rest);
+    if (heaping) {
+      text = join(text, heaping);
+      rest = rest.slice(heaping.length).trim();
+    }
+
     // The parsers cut '1,000 g flour' and '1 lb, 4 oz beef' at the comma.
     const leading = findLeadingUnit(rest);
     if (alt && (leading ? !leading.rest : !rest)) rest = join(rest, alt);
@@ -389,7 +451,11 @@ function findAmountText(ingredient: Ingredient): {
     }
 
     const found = findLeadingUnit(rest);
-    if (!found) return { text, isClear: true };
+    if (!found) {
+      return hasUnknownQualifier(rest)
+        ? { text: join(text, start(rest)), isClear: false }
+        : { text, isClear: true };
+    }
     text = join(text, found.name);
     rest = found.rest;
     if (isLetterUnit.test(found.name) && !isFood.test(rest)) {

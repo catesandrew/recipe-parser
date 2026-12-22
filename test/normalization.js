@@ -160,6 +160,12 @@ describe('normalizeQuantity', function() {
     ['8 ounces each', { amount: 8, unit: 'oz', note: 'each' }],
     ['about 2 tablespoons', { amount: 2, unit: 'tbsp', note: 'about' }],
     ['1 generous tablespoon', { amount: 1, unit: 'tbsp', note: 'generous' }],
+    ['1 heaping cup', { amount: 1, unit: 'cup', note: 'heaping' }],
+    ['2 US cups', { amount: 2, unit: 'cup', note: 'US' }],
+    ['2 U.S. fl oz', { amount: 2, unit: 'fl oz', note: 'U.S.' }],
+    ['1 lightly packed cup', { amount: 1, unit: 'cup', note: 'lightly packed' }],
+    ['1 scant cup plus 2 tbsp', { amount: 1.125, unit: 'cup', note: 'scant' }],
+    ['2 tb', { amount: 2, unit: 'tbsp' }],
     ['1 large head', { amount: 1, unit: 'head', note: 'large' }],
     ['2 medium', { amount: 2, unit: 'each', note: 'medium' }],
     ['2 blobs', { amount: 2, note: 'blobs' }],
@@ -200,7 +206,7 @@ describe('normalizeQuantity', function() {
     '1 cup/240 ml', '1 cup 240 ml', '1 lb 16 oz', '1 lb 450 g', '1 lb 2 cups', '1 to 2 lb 4 oz', '1 lb 4 oz 2',
     '1 cup and a half', '1 cup to 2 cups', '1 cup or 2', 'one and a half cups', '2 14', '2 14 oz',
     '2 to 14 ounce cans', '2 x 400', '2 x 2 inch', '2 x 400g 3', '1/0 x 400g', '14-ounce can', '1/2 inch thick',
-    '2% milk', '1,5 l', '1.2.3', '-1 cup'
+    '1 metric cup', '1 imperial pint', '2% milk', '1,5 l', '1.2.3', '-1 cup'
   ].forEach(function(text) {
     it('should be uncertain about ' + JSON.stringify(text), function() {
       expect(quantity.normalizeQuantity(text)).toStrictEqual({ note: text, uncertain: true, text: text });
@@ -279,7 +285,7 @@ describe('normalization of long texts', function() {
     ['letters', '1 ' + long('a')], ['words', '1 ' + long('a ')], ['units', '1 ' + long('lb ')],
     ['compounds', long('1 lb ')], ['fractions', long('\u00bd')], ['fraction words', '1 ' + long('half ')],
     ['multiples', long('2 x ')], ['hyphens', '1 ' + long('-')], ['slashes', long('1/')], ['points', '1 ' + long('.')],
-    ['sizes', '1 ' + long('1-inch ')]
+    ['sizes', '1 ' + long('1-inch ')], ['qualifiers', '1 ' + long('heaping ')]
   ].forEach(function(row) {
     it('should take less than 200 ms for ' + row[0], function() {
       [
@@ -370,7 +376,21 @@ describe('normalizeIngredient', function() {
       ['4 oz (113 g) butter', { amount: 4, unit: 'oz', text: '4 oz' }],
       ['8 ounces milk', { amount: 8, unit: 'oz', text: '8 ounces' }],
       ['1 cup 2% milk', { amount: 1, unit: 'cup', text: '1 cup' }],
+      // Qualifiers
+      ['1 heaping cup flour', { amount: 1, unit: 'cup', note: 'heaping', text: '1 heaping cup' }],
+      ['1 heaped tbsp sugar', { amount: 1, unit: 'tbsp', note: 'heaped', text: '1 heaped tbsp' }],
+      ['1 scant cup flour', { amount: 1, unit: 'cup', note: 'scant', text: '1 scant cup' }],
+      ['1 rounded tsp salt', { amount: 1, unit: 'tsp', note: 'rounded', text: '1 rounded tsp' }],
+      ['1 level tbsp sugar', { amount: 1, unit: 'tbsp', note: 'level', text: '1 level tbsp' }],
+      ['1 generous cup milk', { amount: 1, unit: 'cup', note: 'generous', text: '1 generous cup' }],
+      ['2 US cups milk', { amount: 2, unit: 'cup', note: 'US', text: '2 US cups' }],
+      ['2 heaping c flour', { amount: 2, unit: 'cup', note: 'heaping', text: '2 heaping c' }],
+      ['2 tb butter', { amount: 2, unit: 'tbsp', text: '2 tb' }],
+      ['3 tbs butter', { amount: 3, unit: 'tbsp', text: '3 tbs' }],
+      ['3 tbsps butter', { amount: 3, unit: 'tbsp', text: '3 tbsps' }],
       // Not a unit
+      ['3 dried bay leaves', { amount: 3, unit: 'each', text: '3' }],
+      ['2 peanut butter cups', { amount: 2, unit: 'each', text: '2' }],
       ['2 limes', { amount: 2, unit: 'each', text: '2' }],
       ['2 T-bone steaks', { amount: 2, unit: 'each', text: '2' }],
       ['2 large eggs', { amount: 2, unit: 'each', note: 'large', text: '2 large' }],
@@ -411,6 +431,9 @@ describe('normalizeIngredient', function() {
       ['1 1/0 cups milk', '1 1/0 cups'], ['2% milk', '2 % milk'],
       ['3 pounds \u00bd-inch-thick steaks', '3 pounds \u00bd-inch-thick steaks'],
       ['2 \u00bd-inch pieces ginger', '2 \u00bd-inch pieces ginger'], ['1\u00bd-2 cups milk', '1 \u00bd-2 cups milk'],
+      // An unknown word before the unit.
+      ['1 metric cup milk', '1 metric cup milk'], ['1 slightly heaping cup flour', '1 slightly heaping cup'],
+      ['2 big cans tomatoes', '2 big cans tomatoes'],
       // The parsers make a range of these.
       ['2 14 oz cans tomatoes', '2 to 14 oz cans'], ['2 14 ounce cans tomatoes', '2 to 14 ounce cans'],
       ['1 14-oz can tomatoes', '1 to 14 -oz can tomatoes']
