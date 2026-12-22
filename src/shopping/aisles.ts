@@ -26,18 +26,18 @@ const herbs =
 // The keywords of each aisle. The keyword with the most words wins, and then the last
 // one in the name: `garlic powder` is not garlic, and `chicken stock` is not chicken.
 const keywords: Record<Exclude<Aisle, 'Other'>, string> = {
-  Produce: `${herbs}, apple, apricot, artichoke, arugula, asparagus, avocado, banana,
+  Produce: `${herbs}, apple, apricot, artichoke, arugula, asparagus, avocado, banana, banana pepper,
     beet, bell pepper, berry, blackberry, blueberry, bok choy, broccoli, brussels
     sprout, cabbage, cantaloupe, carrot, cauliflower, celery, chard, cherry, chile,
     chile pepper, chili, chili pepper, chilies, clementine, collard, coriander leaf,
     corn, cranberry, cremini, cucumber, eggplant, endive, fennel, fig, garlic, garlic
     clove, ginger, grape, grapefruit, green bean, green pepper, habanero, habanero
-    pepper, jalapeno, jalapeno pepper, kale, kiwi, leek, lemon, lemon juice, lemongrass,
-    lettuce, lime, lime juice, mango, melon, mushroom, nectarine, okra, onion, orange,
-    parsnip, pea, peach, pear, pineapple, plum, poblano, poblano pepper, pomegranate,
-    potato, pumpkin, radicchio, radish, raspberry, red pepper, rhubarb, rutabaga,
+    pepper, hot pepper, jalapeno, jalapeno pepper, kale, kiwi, leek, lemon, lemon juice, lemongrass,
+    lettuce, lime, lime juice, mango, melon, mushroom, nectarine, okra, onion, orange, orange pepper,
+    parsnip, pea, peach, pear, pimiento, pimiento pepper, pineapple, plum, poblano, poblano pepper, pomegranate,
+    potato, pumpkin, radicchio, radish, raspberry, red pepper, rhubarb, roasted pepper, rutabaga,
     scallion, serrano, serrano pepper, shallot, shiitake, spinach, sprout, squash,
-    strawberry, sweet pepper, sweet potato, tofu, tomatillo, tomato, turnip, watercress,
+    strawberry, sweet pepper, sweet potato, tofu, tomatillo, tomato, turnip, vegetable pepper, watercress,
     watermelon, yam, yellow pepper, zest, zucchini`,
   Bakery: `bagel, baguette, bread, brioche, bun, ciabatta, croissant, english muffin,
     hamburger bun, hot dog bun, hot dog roll,
@@ -72,7 +72,7 @@ const keywords: Record<Exclude<Aisle, 'Other'>, string> = {
   Spices: `${herbs.replace(/\w+/g, 'dried $&')}, allspice, allspice berry, anise, bay
     leaf, caraway, cardamom, cayenne, celery seed, chile flake, chile powder, chili
     powder, cinnamon, clove, coriander, cumin, curry powder, dry mustard, fennel seed,
-    garlic powder, garlic salt, ginger powder, ground ginger, ground mustard, juniper
+    garlic powder, garlic salt, ginger powder, ground ginger, ground mustard, ground red pepper, juniper
     berry, mustard powder, mustard seed, nutmeg, onion flake, onion powder, oregano,
     paprika, pepper, pepper flake, peppercorn, pie spice, poppy seed, crushed red pepper, saffron, salt, seasoning, spice,
     star anise, turmeric`,
