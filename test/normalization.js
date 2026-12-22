@@ -7,6 +7,7 @@ var fs = require('fs'),
     path = require('path'),
     util = require('util'),
     createRandom = require('./golden/plist-cases').createRandom,
+    assertLinear = require('./support/cpu-time').assertLinear,
     recipeParser = require('../'),
     quantity = require('../dist/model/quantity'),
     units = require('../dist/parsing/units');
@@ -293,32 +294,32 @@ describe('normalizeQuantity', function() {
   });
 });
 
-describe('normalization of long texts', function() {
-  var long = function(piece) { return piece.repeat(Math.ceil(100000 / piece.length)); };
+// The timeout is above the time limit, so that a slow run fails with the time that it took.
+describe('normalization of long texts', { timeout: 60000 }, function() {
+  var rowsOf = function(length) {
+    var long = function(piece) { return piece.repeat(Math.ceil(length / piece.length)); };
 
-  [
-    ['commas', '1 word' + long(',') + 'x'], ['punctuation', '1 cup ' + long(',;:') + 'x'],
-    ['digits', long('1')], ['digits after a unit', '1 cup ' + long('1')], ['zeros', '1/' + long('0')],
-    ['spaces', '1' + long(' ') + 'x'], ['open parentheses', '1 ' + long('(')], ['parentheses', '1 ' + long('(1)')],
-    ['letters', '1 ' + long('a')], ['words', '1 ' + long('a ')], ['units', '1 ' + long('lb ')],
-    ['compounds', long('1 lb ')], ['fractions', long('\u00bd')], ['fraction words', '1 ' + long('half ')],
-    ['multiples', long('2 x ')], ['hyphens', '1 ' + long('-')], ['slashes', long('1/')], ['points', '1 ' + long('.')],
-    ['sizes', '1 ' + long('1-inch ')], ['qualifiers', '1 ' + long('heaping ')]
-  ].forEach(function(row) {
-    it('should take less than 200 ms for ' + row[0], function() {
+    return [
+      ['commas', '1 word' + long(',') + 'x'], ['punctuation', '1 cup ' + long(',;:') + 'x'],
+      ['digits', long('1')], ['digits after a unit', '1 cup ' + long('1')], ['zeros', '1/' + long('0')],
+      ['spaces', '1' + long(' ') + 'x'], ['open parentheses', '1 ' + long('(')], ['parentheses', '1 ' + long('(1)')],
+      ['letters', '1 ' + long('a')], ['words', '1 ' + long('a ')], ['units', '1 ' + long('lb ')],
+      ['compounds', long('1 lb ')], ['fractions', long('\u00bd')], ['fraction words', '1 ' + long('half ')],
+      ['multiples', long('2 x ')], ['hyphens', '1 ' + long('-')], ['slashes', long('1/')], ['points', '1 ' + long('.')],
+      ['sizes', '1 ' + long('1-inch ')], ['qualifiers', '1 ' + long('heaping ')]
+    ];
+  };
+  var texts = { 25000: rowsOf(25000), 100000: rowsOf(100000) };
+
+  texts[25000].forEach(function(row, index) {
+    it('should take linear time for ' + row[0], function() {
       [
-        function() { quantity.normalizeQuantity(row[1]); },
-        function() { quantity.normalizeIngredient({ quantity: '1', description: row[1] }); },
-        function() { quantity.normalizeIngredient({ quantity: '1', measurement: 'cup', description: row[1].slice(2) }); },
-        function() { quantity.normalizeIngredient({ quantity: '1', description: row[1].slice(2), alt: row[1] }); }
+        function(text) { quantity.normalizeQuantity(text); },
+        function(text) { quantity.normalizeIngredient({ quantity: '1', description: text }); },
+        function(text) { quantity.normalizeIngredient({ quantity: '1', measurement: 'cup', description: text.slice(2) }); },
+        function(text) { quantity.normalizeIngredient({ quantity: '1', description: text.slice(2), alt: text }); }
       ].forEach(function(run) {
-        // The fastest of three, because other tests run at the same time.
-        var times = [1, 2, 3].map(function() {
-          var start = performance.now();
-          run();
-          return performance.now() - start;
-        });
-        expect(Math.min.apply(null, times)).toBeLessThan(200);
+        assertLinear(function(length) { run(texts[length][index][1]); }, 25000);
       });
     });
   });
