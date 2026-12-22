@@ -64,6 +64,9 @@ this project follows [Semantic Versioning](https://semver.org/).
   `2 lb beef and pork`, also when the list of the parser is all of the `ingredients`. Variants, such as `whole`
   and `skim` milk or fresh and dried pasta, stay apart. `2% milk` is a name, not an amount. The notes name at most 20 alternatives. The types accept read-only recipes, and `undefined` with
   `exactOptionalPropertyTypes`.
+- `recommend(have, recipes, options)`, which ranks recipes by how many of their
+  ingredients are there, and returns what is missing. It ignores pantry staples and
+  optional ingredients, compares amounts, and knows about 45 synonyms.
 - The `timeoutMs` and `maxBytes` options of `scrape`.
 - The `--output <path>` and `--force` options of the command line.
 - An ES module build, and type declarations for both builds.
