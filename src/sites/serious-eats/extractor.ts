@@ -1,5 +1,4 @@
 import changeCase from 'change-case';
-import { decode } from '../../parsing/entities';
 import { decodeFractions, substituteFraction } from '../../parsing/fractions';
 import { trim } from '../../util/collections';
 import { fulltext, text } from '../../util/dom';
@@ -16,6 +15,7 @@ import {
   ownText,
   type PageQuery,
   prettify,
+  readSummaries,
   removeEndingColon,
 } from '../page';
 
@@ -38,11 +38,14 @@ function extractImage($: PageQuery): ExtractedImage {
 }
 
 function extractSummaries($: PageQuery): string[] {
-  return $('.hrecipe .content-unit .summary p')
-    .toArray()
-    .map((element) => $(element))
-    .filter((p) => !p.attr('class') && !p.children().first().is('small'))
-    .map((p) => prettify(trim(decode(p.html() ?? ''))));
+  return readSummaries(
+    $('.hrecipe .content-unit .summary p')
+      .toArray()
+      .filter((element) => {
+        const p = $(element);
+        return !p.attr('class') && !p.children().first().is('small');
+      }),
+  );
 }
 
 function extractIngredients($: PageQuery): IngredientLine[] {

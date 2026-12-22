@@ -11,6 +11,7 @@ import {
   ownText,
   type PageQuery,
   prettify,
+  readSummaries,
   removeEndingColon,
 } from '../page';
 
@@ -119,10 +120,6 @@ export function extract(html: string): CooksIllustratedPage {
   const published = $('meta[itemprop="datePublished"]').last();
   const totalTime = $(`${attributes}[itemprop="totalTime"]`).last();
   const servings = ownText($('h4[itemprop="recipeYield"]').last());
-  const paragraphs = (selector: string) =>
-    $(selector)
-      .toArray()
-      .map((paragraph) => prettify(trim(fulltext(paragraph))));
 
   return {
     title: ownText($('.recipe.content h2[itemprop="name"]').last()),
@@ -131,10 +128,12 @@ export function extract(html: string): CooksIllustratedPage {
       : undefined,
     servings: servings && substituteFraction(servings),
     image: extractImage($),
-    summaries: paragraphs('.why .full p'),
+    summaries: readSummaries($('.why .full p').toArray()),
     ingredients: extractIngredients($),
     procedures: extractProcedures($),
-    notes: paragraphs('.serves > p'),
+    notes: $('.serves > p')
+      .toArray()
+      .map((note) => prettify(trim(fulltext(note)))),
     totalTime: totalTime.length ? trim(totalTime.attr('content')) : undefined,
     courses: $(`${attributes}[itemprop="recipeCategory"]`)
       .toArray()
