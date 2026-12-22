@@ -258,9 +258,7 @@ export function decode(str: string): string {
   if (!str.includes('&')) return str;
 
   // Decode literal entities
-  for (const [entity, char] of Object.entries(entities)) {
-    str = str.replaceAll(entity, char);
-  }
+  str = str.replace(/&[a-z0-9]+;/gi, (entity) => entities[entity] ?? entity);
 
   // Decode hex entities. FROZEN BUG: `+code` reads the digits as decimal first,
   // so a code with a letter in it, such as `&#x2F;`, decodes to NUL.

@@ -1,5 +1,4 @@
 import changeCase from 'change-case';
-import type { CheerioAPI } from 'cheerio';
 import { decode } from '../../parsing/entities';
 import { decodeFractions, substituteFraction } from '../../parsing/fractions';
 import { trim } from '../../util/collections';
@@ -8,12 +7,14 @@ import { linefeed } from '../../util/text';
 import { extractJsonLd } from '../jsonld/extractor';
 import { toSitePage } from '../jsonld/site-page';
 import type { Duration } from '../jsonld/values';
+import { MAX_STEPS } from '../limits';
 import {
   choosePage,
   type ExtractedImage,
   type IngredientLine,
   loadPage,
   ownText,
+  type PageQuery,
   prettify,
   removeEndingColon,
 } from '../page';
@@ -31,12 +32,12 @@ export interface SeriousEatsPage {
   tags: string[];
 }
 
-function extractImage($: CheerioAPI): ExtractedImage {
+function extractImage($: PageQuery): ExtractedImage {
   const image = $('.hrecipe .content-unit img').first();
   return image.length ? { src: image.attr('src'), alt: image.attr('alt') } : {};
 }
 
-function extractSummaries($: CheerioAPI): string[] {
+function extractSummaries($: PageQuery): string[] {
   return $('.hrecipe .content-unit .summary p')
     .toArray()
     .map((element) => $(element))
@@ -44,7 +45,7 @@ function extractSummaries($: CheerioAPI): string[] {
     .map((p) => prettify(trim(decode(p.html() ?? ''))));
 }
 
-function extractIngredients($: CheerioAPI): IngredientLine[] {
+function extractIngredients($: PageQuery): IngredientLine[] {
   return $('.hrecipe .content-unit .ingredients ul li span')
     .toArray()
     .flatMap((span): IngredientLine[] =>
@@ -56,8 +57,9 @@ function extractIngredients($: CheerioAPI): IngredientLine[] {
     );
 }
 
-function extractProcedures($: CheerioAPI): SeriousEatsPage['procedures'] {
+function extractProcedures($: PageQuery): SeriousEatsPage['procedures'] {
   const procedures: SeriousEatsPage['procedures'] = [];
+  let left = MAX_STEPS;
 
   for (const item of $('.hrecipe .procedure ol.instructions li').toArray()) {
     const src = $('.recipe-image-large > img', item).last().attr('src');
@@ -66,9 +68,11 @@ function extractProcedures($: CheerioAPI): SeriousEatsPage['procedures'] {
     let steps = '';
 
     for (const procedure of $('.procedure-text', item).toArray()) {
+      if (left-- <= 0) return procedures;
       header = ownText($('strong', procedure).last()) ?? header;
 
       for (const paragraph of $('p', procedure).toArray()) {
+        if (left-- <= 0) break;
         let step = trim(prettify(fulltext(paragraph)));
         if (step && header) {
           step = trim(step.replace(header, '')).replace(/^:\s*(.*)$/, '$1');
@@ -100,7 +104,7 @@ function fromJsonLd(html: string): SeriousEatsPage | undefined {
 }
 
 // The markup of 2014.
-function fromMarkup($: CheerioAPI): SeriousEatsPage {
+function fromMarkup($: PageQuery): SeriousEatsPage {
   const about = '.hrecipe .recipe-about td span';
   const published = $('footer.metadata > time').last();
   const servings = ownText($(`${about}.yield`).last());

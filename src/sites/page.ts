@@ -1,11 +1,12 @@
 import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import { selectAll } from 'css-select';
 import { decodeHTMLAttribute } from 'entities';
 import { Parser } from 'htmlparser2';
 import { substituteFraction } from '../parsing/fractions';
 import { substituteDegree } from '../parsing/units';
 import { trim } from '../util/collections';
 import { text, type DomNode } from '../util/dom';
-import { MAX_NESTING } from './limits';
+import { MAX_ELEMENTS, MAX_NESTING, MAX_NESTED_TEXT } from './limits';
 
 // A line of an ingredient list: an ingredient, or the heading of a group.
 export type IngredientLine = { text: string } | { heading: string };
@@ -37,39 +38,87 @@ function normalize(root: PageNode): void {
 
 const parserOptions = { xmlMode: false, decodeEntities: false };
 
-// Runs the parser that cheerio uses, without building a tree, and stops at the first
-// element that is too deep. Counting tags in the text would not do: the parser ignores
-// a stray `</b>`, and closes some elements by itself.
-function isTooDeep(html: string): boolean {
+// Runs the parser that cheerio uses, without building a tree, and stops as soon as the
+// page is over a limit. Counting tags in the text would not do: the parser ignores a
+// stray `</b>`, and closes some elements by itself.
+function isOverLimit(html: string): boolean {
   let depth = 0;
-  let tooDeep = false;
+  let nodes = 0;
+  let nestedText = 0;
+  let isCode = false;
+  let overLimit = false;
+
+  const check = () => {
+    if (
+      depth > MAX_NESTING ||
+      nodes > MAX_ELEMENTS ||
+      nestedText > MAX_NESTED_TEXT
+    ) {
+      overLimit = true;
+      parser.pause();
+    }
+  };
+  const countNode = () => {
+    nodes++;
+    check();
+  };
   const parser = new Parser(
     {
-      onopentagname() {
-        if (++depth > MAX_NESTING) {
-          tooDeep = true;
-          parser.pause();
-        }
+      onopentagname(name) {
+        depth++;
+        isCode = name === 'script' || name === 'style';
+        countNode();
       },
       onclosetag() {
         depth--;
+        isCode = false;
+      },
+      oncomment: countNode,
+      onprocessinginstruction: countNode,
+      ontext(data) {
+        if (!isCode) nestedText += data.length * depth ** 2;
+        check();
       },
     },
     parserOptions,
   );
   parser.write(html);
-  return tooDeep;
+  // Text at the end of the page is only reported here.
+  if (!overLimit) parser.end();
+  return overLimit;
 }
+
+type PageDocument = ReturnType<CheerioAPI['root']>[number];
+type PageElement = Extract<
+  PageDocument['children'][number],
+  { attribs: unknown }
+>;
+
+/** Selects the elements inside `parent`, or inside the page, or wraps an element. */
+export type PageQuery = (
+  target: string | PageElement,
+  parent?: PageElement,
+) => Cheerio<PageElement>;
 
 // The extractors expect what cheerio 0.13 gave them: each run of whitespace in a
 // text node is one space, attributes are decoded, and text is not. The helpers in
-// util/dom.ts decode text. A page with too much nesting gives an empty document.
-export function loadPage(html: string): CheerioAPI {
-  const $ = load(isTooDeep(html) ? '' : html, { xml: parserOptions });
-  $.root()
-    .toArray()
-    .forEach((root) => normalize(root));
-  return $;
+// util/dom.ts decode text. A page that is over a limit gives an empty document.
+export function loadPage(html: string): PageQuery {
+  const $ = load(isOverLimit(html) ? '' : html, { xml: parserOptions });
+  const [root] = $.root().toArray();
+  normalize(root);
+
+  // `$(selector)` of cheerio compares all the children of `parent` with each other, and
+  // with each element that they are in. css-select takes `parent` itself.
+  return (target, parent) =>
+    $(
+      typeof target === 'string'
+        ? selectAll<PageDocument | PageElement, PageElement>(
+            target,
+            parent ?? root,
+          )
+        : target,
+    );
 }
 
 // The trimmed text directly inside the first selected element.
@@ -101,6 +150,9 @@ export function choosePage<T extends PageContents>(
   return jsonLd && !hasContents(markup) ? jsonLd : markup;
 }
 
+// 'For the sauce:' --> 'For the sauce', and 'Note: For the sauce:' --> ' For the sauce'
 export function removeEndingColon(str: string): string {
-  return str.match(/([^:]*):$/)?.[1] ?? str;
+  if (!str.endsWith(':')) return str;
+  const text = str.slice(0, -1);
+  return text.slice(text.lastIndexOf(':') + 1);
 }

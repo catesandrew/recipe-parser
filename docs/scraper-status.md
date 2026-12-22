@@ -77,13 +77,32 @@ duration with one of them is left out, unless it is zero.
 `HowToSection`, instructions and images that are plain strings, and a yield that is a
 number or an array.
 
-## The limit on nesting
+## The limits on the markup
 
 `loadPage` in `src/sites/page.ts` gives the `se`, `fn` and `ci` extractors an empty
-document for a page with more than 512 levels of nested elements (`MAX_NESTING` in
-`src/sites/limits.ts`). Without the limit, 40,000 nested elements took from 3 seconds to
-more than a minute. The JSON-LD is read before that, from the text of the page, so `se`
-and `fn` still find a recipe there. The two saved pages have 17 and 27 levels.
+document for a page that is over one of these limits, which are in `src/sites/limits.ts`:
+
+| Limit             | Counts                                                         |      Value | Serious Eats | Food Network |
+| ----------------- | -------------------------------------------------------------- | ---------: | -----------: | -----------: |
+| `MAX_NESTING`     | Levels of nested elements                                      |        512 |           17 |           27 |
+| `MAX_ELEMENTS`    | Elements and comments                                          |     10,000 |        1,943 |        1,695 |
+| `MAX_NESTED_TEXT` | Characters of text, each times the square of its nesting level | 60,000,000 |    1,512,297 |   13,668,632 |
+
+The last two columns are the saved pages. Scripts and styles do not count as text. The
+JSON-LD is read before that, from the text of the page, so `se` and `fn` still find a
+recipe there.
+
+Without the limits, 40,000 nested elements took from 3 seconds to more than a minute, and
+50,000 `<p>` next to each other more than 20 seconds. The square is there because the text
+of an element is decoded at each level inside it, and is read again for each selected
+element around it.
+
+`MAX_STEPS` limits what is read again from directions and notes that are nested in each
+other: `se` reads 1000 directions and paragraphs, and `ci` reads 1000 notes. The rest is
+left out.
+
+The `generic` scraper does not use `loadPage`. Its limits are in
+`src/sites/jsonld/limits.ts`. It reads no microdata from a page with more than 100,000 tags.
 
 ## What the tests show
 

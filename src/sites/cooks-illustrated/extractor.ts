@@ -1,14 +1,15 @@
 import changeCase from 'change-case';
-import type { CheerioAPI } from 'cheerio';
 import { substituteFraction } from '../../parsing/fractions';
 import { trim } from '../../util/collections';
 import { fulltext, text } from '../../util/dom';
 import { splitCSS } from '../../util/text';
+import { MAX_STEPS } from '../limits';
 import {
   type ExtractedImage,
   type IngredientLine,
   loadPage,
   ownText,
+  type PageQuery,
   prettify,
   removeEndingColon,
 } from '../page';
@@ -34,7 +35,7 @@ export interface CooksIllustratedPage {
   asideNotes: AsideNote[];
 }
 
-function extractImage($: CheerioAPI): ExtractedImage {
+function extractImage($: PageQuery): ExtractedImage {
   const image = $('.recipe-image .image').first();
   if (!image.length) return {};
 
@@ -43,7 +44,7 @@ function extractImage($: CheerioAPI): ExtractedImage {
   return { src: background.match(/\('(.+?)'\)/)?.[1] ?? background };
 }
 
-function extractIngredients($: CheerioAPI): IngredientLine[] {
+function extractIngredients($: PageQuery): IngredientLine[] {
   return $('.ingredients > ul li')
     .toArray()
     .flatMap((item): IngredientLine[] =>
@@ -60,10 +61,8 @@ function removeLeadingNumber(str: string): string {
   return str.match(/^\d+\.\s+(.*)$/)?.[1] ?? str;
 }
 
-function extractProcedures($: CheerioAPI): CooksIllustratedPage['procedures'] {
-  // In one selector, each <div> of the page would be checked against all its ancestors.
-  return $('.instructions ol li[itemprop="recipeInstructions"]')
-    .find('div')
+function extractProcedures($: PageQuery): CooksIllustratedPage['procedures'] {
+  return $('.instructions ol li[itemprop="recipeInstructions"] div')
     .toArray()
     .map((procedure) => {
       const header = ownText($('b', procedure).last());
@@ -79,12 +78,13 @@ function extractProcedures($: CheerioAPI): CooksIllustratedPage['procedures'] {
     });
 }
 
-function extractAsideNotes($: CheerioAPI): AsideNote[] {
+function extractAsideNotes($: PageQuery): AsideNote[] {
   // Each of these carries over to the next note or aside that lacks its own.
   let h4: string | undefined;
   let h3: string | undefined;
   let caption: string | undefined;
   let src: string | undefined;
+  let left = MAX_STEPS;
 
   return $('.asides > .aside')
     .toArray()
@@ -99,6 +99,7 @@ function extractAsideNotes($: CheerioAPI): AsideNote[] {
       }
 
       for (const item of $('.page-item', aside).toArray()) {
+        if (left-- <= 0) break;
         const image = $('figure > img', item).last();
         if (image.length) src = image.attr('src');
 

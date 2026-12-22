@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 
-var MAX_NESTING = require('../dist/sites/limits').MAX_NESTING;
+var limits = require('../dist/sites/limits'),
+    MAX_NESTING = limits.MAX_NESTING,
+    MAX_ELEMENTS = limits.MAX_ELEMENTS,
+    MAX_STEPS = limits.MAX_STEPS,
+    MAX_NODES = require('../dist/sites/jsonld/limits').MAX_NODES;
 
 // The time to parse a page and to select from it grows with the square of its nesting.
 
@@ -112,5 +116,176 @@ describe('pages with much nesting', { timeout: 120000 }, function() {
           };
       expect(time(40000)).toBeLessThan(6 * Math.max(time(10000), floor));
     });
+  });
+});
+
+// Repeats `html`, which has `size` elements, and adds <br> to get `count` elements.
+var fill = function(count, html, size) {
+  return html.repeat(Math.floor(count / size)) + '<br>'.repeat(count % size);
+};
+
+var attributes = Array.from({ length: 20 }, function(_, i) {
+  return ' data-a' + i + '="1 &amp; 2"';
+}).join('');
+
+// The filler of a page, and its number of elements.
+var fillers = {
+  'siblings': ['<p>', 1],
+  'mixed nesting': ['<div><section><p>a<b>b</b></p><p>c</p></section></div>', 5],
+  'tables': ['<table><tr><td><ul><li>a</li><li>b</li></ul></td><td>c</td></tr></table>', 7],
+  'attributes': ['<li class="a b c" itemprop="ingredients"' + attributes + '>a</li>', 1],
+};
+
+// The part of the markup in which each extractor reads the same elements most often.
+var lists = {
+  'serious-eats': {
+    open: '<div class="hrecipe"><div class="content-unit"><div class="ingredients"><ul>',
+    size: 4,
+    item: '<li><span>1 egg</span></li>',
+    itemSize: 2,
+  },
+  'food-network': {
+    open: '<div class="ingredients"><ul>',
+    size: 2,
+    item: '<li itemprop="ingredients">1 egg</li>',
+    itemSize: 1,
+  },
+  'cooks-illustrated': {
+    open: '<div class="ingredients"><ul>',
+    size: 2,
+    item: '<li itemprop="ingredients">1 egg</li>',
+    itemSize: 1,
+  },
+};
+
+describe('pages with many elements', { timeout: 120000 }, function() {
+  var guard = 10000;
+
+  Object.keys(sites).forEach(function(name) {
+    var extract = extractor(name),
+        site = sites[name],
+        most = MAX_ELEMENTS - site.levels, // each level of the markup is one element
+        list = lists[name];
+
+    Object.keys(fillers).forEach(function(shape) {
+      it('should read ' + shape + ' up to the limit: ' + name, function() {
+        var html = site.markup + fill(most, fillers[shape][0], fillers[shape][1]),
+            page = timed(function() { return extract(html); });
+        expect(page.result.title).toBe('Test');
+        expect(page.ms).toBeLessThan(guard);
+        expect(extract(html + '<br>')).toStrictEqual(extract(''));
+      });
+    });
+
+    it('should read a list up to the limit: ' + name, function() {
+      var html = list.open + fill(MAX_ELEMENTS - list.size, list.item, list.itemSize),
+          page = timed(function() { return extract(html); });
+      expect(page.result.ingredients).toHaveLength((MAX_ELEMENTS - list.size) / list.itemSize);
+      expect(page.result.ingredients.at(-1)).toStrictEqual({ text: '1 egg' });
+      expect(page.ms).toBeLessThan(guard);
+      expect(extract(html + '<br>').ingredients).toStrictEqual([]);
+    });
+
+    it('should count comments, and no text or closing tags: ' + name, function() {
+      expect(extract(site.markup + '<!---->'.repeat(most)).title).toBe('Test');
+      expect(extract(site.markup + '<!---->'.repeat(most + 1)).title).toBeUndefined();
+      expect(extract(site.markup + 'a</b>'.repeat(MAX_ELEMENTS + 1)).title).toBe('Test');
+    });
+
+    it('should find nothing in the markup of 10 MB of elements: ' + name, function() {
+      var html = site.markup + '<p>'.repeat(3400000),
+          page = timed(function() { return extract(html); });
+      expect(page.result).toStrictEqual(extract(''));
+      expect(page.ms).toBeLessThan(guard);
+    });
+
+    it('should limit the text by its nesting: ' + name, function() {
+      // 10,000 characters count for 1,000,000 at level 10, and for 100,000,000 at 100.
+      var text = 'a'.repeat(10000);
+      expect(extract(site.markup + nest(10, text)).title).toBe('Test');
+      expect(extract(site.markup + nest(100, text)).title).toBeUndefined();
+      expect(extract(site.markup + nest(100, '<script>' + text + '</script>')).title).toBe('Test');
+    });
+
+    it('should not take quadratic time for siblings: ' + name, function() {
+      var time = function(count) {
+        // Inside other elements, which made each comparison of two siblings slower.
+        var html = nest(100, '<p>'.repeat(count - 100)) + '<p>'.repeat(count);
+        return fastest(function() { return extract(html); });
+      };
+      expect(time(MAX_ELEMENTS / 2)).toBeLessThan(6 * Math.max(time(MAX_ELEMENTS / 8), 25));
+    });
+  });
+
+  ['serious-eats', 'food-network'].forEach(function(name) {
+    it('should still read the JSON-LD of a page over the limit: ' + name, function() {
+      var page = extractor(name)(sites[name].markup + '<p>'.repeat(MAX_ELEMENTS) + jsonLd);
+      expect(page.title).toBe('From JSON-LD');
+      expect(page.ingredients).toStrictEqual([{ text: '1 egg' }]);
+    });
+  });
+
+  it('should read JSON-LD, and microdata up to its limit: generic', function() {
+    var extract = extractor('jsonld'),
+        microdata = '<div itemscope itemtype="https://schema.org/Recipe"><b itemprop="name">Test</b>';
+
+    Object.keys(fillers).forEach(function(shape) {
+      // This limit counts each `<`, so a closing tag too.
+      var tags = fillers[shape][0].split('<').length - 1,
+          html = microdata + fill(MAX_NODES - 3, fillers[shape][0], tags),
+          page = timed(function() { return extract(html); });
+      expect(page.result.title, shape).toBe('Test');
+      expect(page.ms, shape).toBeLessThan(guard);
+      expect(extract(html + '<br>'), shape).toBeUndefined();
+      expect(extract(html + '<br>' + jsonLd).title, shape).toBe('From JSON-LD');
+    });
+  });
+
+  it('should not take quadratic time for siblings: generic', function() {
+    var extract = extractor('jsonld'),
+        time = function(count) {
+          var html = '<div itemscope itemtype="https://schema.org/Recipe">' +
+            '<b itemprop="recipeIngredient">a'.repeat(count);
+          return fastest(function() { return extract(html); });
+        };
+    expect(time(400)).toBeLessThan(6 * Math.max(time(100), 25));
+  });
+
+  // The same text is read for each element around it.
+  it('should read text in nested elements in a short time', function() {
+    var hidden = '<i></i>'.repeat(9000),
+        steps = '<div class="hrecipe"><div class="procedure"><ol class="instructions">' +
+          '<li><b>'.repeat(80) + '<div class="procedure-text">'.repeat(160) +
+          '<p><b>'.repeat(80) + hidden,
+        divs = '<div class="instructions"><ol><li itemprop="recipeInstructions">' +
+          '<div>'.repeat(200) + '&amp; '.repeat(200) + hidden,
+        asides = '<div class="asides"><div class="aside">'.repeat(120) +
+          '<div class="page-item">'.repeat(240) + '<figure><figcaption>' + hidden,
+        lines = '<div itemscope itemtype="https://schema.org/Recipe">' +
+          '<b itemprop="recipeIngredient">'.repeat(200) + 'a '.repeat(2000000),
+        pages = timed(function() {
+          return {
+            steps: extractor('serious-eats')(steps).procedures,
+            divs: extractor('cooks-illustrated')(divs).procedures,
+            asides: extractor('cooks-illustrated')(asides).asideNotes,
+            lines: extractor('jsonld')(lines).ingredients,
+          };
+        });
+
+    // Each of these directions reads all of its 80 paragraphs.
+    expect(pages.result.steps).toHaveLength(Math.ceil(MAX_STEPS / 81));
+    expect(pages.result.divs).toHaveLength(200);
+    expect(pages.result.asides).toHaveLength(120);
+    expect(pages.result.asides.flatMap(function(aside) { return aside.notes; })).toHaveLength(MAX_STEPS);
+    expect(pages.result.lines).toHaveLength(200);
+    expect(pages.ms).toBeLessThan(guard);
+  });
+
+  it('should read a long heading in a short time', function() {
+    var heading = timed(function() {
+      return extractor('food-network')('<div class="ingredients"><ul><li>' + 'a'.repeat(1000000));
+    });
+    expect(heading.result.ingredients).toHaveLength(1);
+    expect(heading.ms).toBeLessThan(guard);
   });
 });
