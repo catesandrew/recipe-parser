@@ -200,16 +200,19 @@ export function kindOf(unit: Unit): UnitKind {
   return isMeasured(unit) ? measuredUnits[unit].kind : 'count';
 }
 
-// Approximate grams per US cup, after the household measures of USDA FoodData Central
-// (https://fdc.nal.usda.gov/). A real cup depends on the brand and on how it is
-// filled, by 10% or more for a powder. Only names that mean one food are listed:
-// kosher salt is missing because a cup of it weighs twice as much in some brands.
+// Approximate grams per US cup. Cornstarch, vegetable oil and rolled oats follow the
+// Ingredient Weight Chart of King Arthur Baking
+// (https://www.kingarthurbaking.com/learn/ingredient-weight-chart). The others are
+// common approximations, chosen to stay within 10% of that chart. A real cup depends
+// on the brand and on how it is filled, by 10% or more for a powder. Only names that
+// mean one food are listed: kosher salt is missing because a cup of it weighs twice as
+// much in some brands, and plain `oats` because they can also be steel-cut.
 const gramsPerCup: readonly (readonly [number, readonly string[]])[] = [
   [237, ['water']],
   [244, ['milk', 'whole milk']],
   [238, ['heavy cream', 'heavy whipping cream']],
   [227, ['butter', 'unsalted butter', 'salted butter']],
-  [218, ['oil', 'vegetable oil', 'canola oil']],
+  [198, ['oil', 'vegetable oil', 'canola oil']],
   [216, ['olive oil', 'extra-virgin olive oil', 'extra virgin olive oil']],
   [339, ['honey']],
   [125, ['flour', 'all-purpose flour', 'all purpose flour']],
@@ -221,8 +224,8 @@ const gramsPerCup: readonly (readonly [number, readonly string[]])[] = [
   [292, ['salt', 'table salt']],
   // Not cooked.
   [185, ['rice', 'white rice', 'long-grain white rice']],
-  [81, ['oats', 'rolled oats', 'old-fashioned oats']],
-  [128, ['cornstarch']],
+  [89, ['old-fashioned rolled oats', 'old-fashioned oats', 'rolled oats']],
+  [112, ['cornstarch']],
   [86, ['cocoa powder', 'unsweetened cocoa powder']],
 ];
 
