@@ -54,7 +54,7 @@ export function mapIngredients(
   let list = ingredients;
 
   // A line that the parser throws on ends the list. The recipe keeps the lines
-  // before it. The Food Network parser throws on every line.
+  // before it.
   try {
     for (const line of lines) {
       if ('heading' in line) {

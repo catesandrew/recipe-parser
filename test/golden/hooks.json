@@ -2240,11 +2240,29 @@
               {}
             ]
           }
-        ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "quantities": [
+              "1"
+            ],
+            "descriptions": [
+              "all-purpose flour"
+            ],
+            "directions": [
+              {}
+            ]
+          }
+        }
       }
     ],
     "result": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "all-purpose flour"
+      }
     }
   },
   {
@@ -2356,11 +2374,43 @@
               {}
             ]
           }
-        ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "quantities": [
+              "1",
+              "1"
+            ],
+            "descriptions": [
+              "butter",
+              "margarine"
+            ],
+            "directions": [
+              {},
+              {}
+            ]
+          }
+        }
       }
     ],
     "result": {
-      "throws": "TypeError"
+      "value": {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "butter"
+          },
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "margarine"
+          }
+        ]
+      }
     }
   },
   {
@@ -2436,11 +2486,35 @@
               {}
             ]
           }
-        ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "quantities": [
+              null,
+              null
+            ],
+            "descriptions": [
+              "kosher salt",
+              "pepper"
+            ],
+            "directions": [
+              {},
+              {}
+            ]
+          }
+        }
       }
     ],
     "result": {
-      "throws": "TypeError"
+      "value": [
+        {
+          "description": "kosher salt"
+        },
+        {
+          "description": "pepper"
+        }
+      ]
     }
   },
   {
@@ -2573,11 +2647,32 @@
               }
             ]
           }
-        ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "quantities": [
+              "1/2"
+            ],
+            "descriptions": [
+              "walnuts"
+            ],
+            "directions": [
+              {
+                "direction": "chopped, toasted"
+              }
+            ]
+          }
+        }
       }
     ],
     "result": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1/2",
+        "measurement": "cup",
+        "description": "walnuts",
+        "direction": "chopped, toasted"
+      }
     }
   },
   {
@@ -2755,11 +2850,46 @@
               }
             ]
           }
-        ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "quantities": [
+              "2",
+              "2"
+            ],
+            "descriptions": [
+              "black peppercorns",
+              "white peppercorns"
+            ],
+            "directions": [
+              {},
+              {
+                "direction": "cracked"
+              }
+            ]
+          }
+        }
       }
     ],
     "result": {
-      "throws": "TypeError"
+      "value": {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "2",
+            "measurement": "teaspoons",
+            "description": "black peppercorns"
+          },
+          {
+            "quantity": "2",
+            "measurement": "teaspoons",
+            "description": "white peppercorns",
+            "direction": "cracked"
+          }
+        ]
+      }
     }
   },
   {
@@ -2930,11 +3060,32 @@
               }
             ]
           }
-        ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "quantities": [
+              "3"
+            ],
+            "descriptions": [
+              "strawberries"
+            ],
+            "directions": [
+              {
+                "direction": "fresh, or thawed if frozen"
+              }
+            ]
+          }
+        }
       }
     ],
     "result": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "3",
+        "measurement": "ounces",
+        "description": "strawberries",
+        "direction": "fresh, or thawed if frozen"
+      }
     }
   },
   {
@@ -3036,11 +3187,29 @@
               {}
             ]
           }
-        ]
+        ],
+        "returned": {
+          "err": null,
+          "retval": {
+            "quantities": [
+              "10"
+            ],
+            "descriptions": [
+              "tortilla chips"
+            ],
+            "directions": [
+              {}
+            ]
+          }
+        }
       }
     ],
     "result": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "10",
+        "measurement": "ounce bag",
+        "description": "tortilla chips"
+      }
     }
   }
 ]

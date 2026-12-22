@@ -2,7 +2,11 @@
   {
     "input": "1 cup all-purpose flour",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "all-purpose flour"
+      }
     },
     "quantity": {
       "value": "1"
@@ -29,26 +33,16 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "all-purpose flour"
-          ],
-          "directions": [
-            {}
-          ],
-          "quantity": "1"
-        },
-        "measurement": "cup"
-      }
     }
   },
   {
     "input": "2 1/2 cups whole milk",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "2 1/2",
+        "measurement": "cups",
+        "description": "whole milk"
+      }
     },
     "quantity": {
       "value": "2 1/2"
@@ -75,26 +69,16 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "whole milk"
-          ],
-          "directions": [
-            {}
-          ],
-          "quantity": "2 1/2"
-        },
-        "measurement": "cups"
-      }
     }
   },
   {
     "input": "1/2 teaspoon baking soda",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1/2",
+        "measurement": "teaspoon",
+        "description": "baking soda"
+      }
     },
     "quantity": {
       "value": "1/2"
@@ -121,26 +105,16 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "baking soda"
-          ],
-          "directions": [
-            {}
-          ],
-          "quantity": "1/2"
-        },
-        "measurement": "teaspoon"
-      }
     }
   },
   {
     "input": "1 to 2 tablespoons olive oil",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1 to 2",
+        "measurement": "tablespoons",
+        "description": "olive oil"
+      }
     },
     "quantity": {
       "value": "1 to 2"
@@ -167,26 +141,17 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "olive oil"
-          ],
-          "directions": [
-            {}
-          ],
-          "quantity": "1 to 2"
-        },
-        "measurement": "tablespoons"
-      }
     }
   },
   {
     "input": "2-3 large carrots, peeled and diced",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "2 to 3",
+        "measurement": "large",
+        "description": "carrots",
+        "direction": "peeled and diced"
+      }
     },
     "quantity": {
       "value": "2 to 3"
@@ -215,28 +180,17 @@
           "direction": "peeled and diced"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "carrots"
-          ],
-          "directions": [
-            {
-              "direction": "peeled and diced"
-            }
-          ],
-          "quantity": "2 to 3"
-        },
-        "measurement": "large"
-      }
     }
   },
   {
     "input": "1.5 pounds ground beef",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1.5",
+        "measurement": "pounds",
+        "description": "beef",
+        "direction": "ground"
+      }
     },
     "quantity": {
       "value": "1.5"
@@ -265,28 +219,17 @@
           "direction": "ground"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "beef"
-          ],
-          "directions": [
-            {
-              "direction": "ground"
-            }
-          ],
-          "quantity": "1.5"
-        },
-        "measurement": "pounds"
-      }
     }
   },
   {
     "input": "3 (10-ounce) bags flat-leaf spinach, stems removed",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "3 (10-ounce)",
+        "measurement": "bags",
+        "description": "flat-leaf spinach",
+        "direction": "stems removed"
+      }
     },
     "quantity": {
       "value": "3"
@@ -316,28 +259,17 @@
           "direction": "stems removed"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "flat-leaf spinach"
-          ],
-          "directions": [
-            {
-              "direction": "stems removed"
-            }
-          ],
-          "quantity": "3 (10-ounce)"
-        },
-        "measurement": "bags"
-      }
     }
   },
   {
     "input": "1 can (14 1/2 ounces) diced tomatoes, drained",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1 (14 1/2 ounces)",
+        "measurement": "can",
+        "description": "diced tomatoes",
+        "direction": "drained"
+      }
     },
     "quantity": {
       "value": "1"
@@ -367,28 +299,16 @@
           "direction": "drained"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "diced tomatoes"
-          ],
-          "directions": [
-            {
-              "direction": "drained"
-            }
-          ],
-          "quantity": "1 (14 1/2 ounces)"
-        },
-        "measurement": "can"
-      }
     }
   },
   {
     "input": "2 cans tomato sauce (8 ounces each)",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "2 (8 ounces each)",
+        "measurement": "cans",
+        "description": "tomato sauce"
+      }
     },
     "quantity": {
       "value": "2"
@@ -418,26 +338,16 @@
           "alt": "8 ounces each"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "tomato sauce"
-          ],
-          "directions": [
-            {}
-          ],
-          "quantity": "2 (8 ounces each)"
-        },
-        "measurement": "cans"
-      }
     }
   },
   {
     "input": "(10-ounce) bag frozen peas",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1 (10-ounce)",
+        "measurement": "bag",
+        "description": "frozen peas"
+      }
     },
     "quantity": {},
     "measurement": {
@@ -463,26 +373,14 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "frozen peas"
-          ],
-          "directions": [
-            {}
-          ],
-          "quantity": "1 (10-ounce)"
-        },
-        "measurement": "bag"
-      }
     }
   },
   {
     "input": "Salt",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "description": "kosher salt"
+      }
     },
     "quantity": {},
     "measurement": {
@@ -506,24 +404,14 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "kosher salt"
-          ],
-          "directions": [
-            {}
-          ]
-        }
-      }
     }
   },
   {
     "input": "table salt",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "description": "table salt"
+      }
     },
     "quantity": {},
     "measurement": {
@@ -547,24 +435,19 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "table salt"
-          ],
-          "directions": [
-            {}
-          ]
-        }
-      }
     }
   },
   {
     "input": "Kosher salt and freshly ground black pepper",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": [
+        {
+          "description": "Kosher salt"
+        },
+        {
+          "description": "freshly ground black pepper"
+        }
+      ]
     },
     "quantity": {},
     "measurement": {
@@ -591,26 +474,17 @@
         {},
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "Kosher salt",
-            "freshly ground black pepper"
-          ],
-          "directions": [
-            {},
-            {}
-          ]
-        }
-      }
     }
   },
   {
     "input": "1/4 teaspoon black pepper, ground",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1/4",
+        "measurement": "teaspoon",
+        "description": "black pepper",
+        "direction": "freshly ground"
+      }
     },
     "quantity": {
       "value": "1/4"
@@ -639,28 +513,17 @@
           "direction": "ground"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "black pepper"
-          ],
-          "directions": [
-            {
-              "direction": "freshly ground"
-            }
-          ],
-          "quantity": "1/4"
-        },
-        "measurement": "teaspoon"
-      }
     }
   },
   {
     "input": "1 teaspoon white pepper (freshly ground)",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "teaspoon",
+        "description": "white pepper",
+        "direction": "freshly ground"
+      }
     },
     "quantity": {
       "value": "1"
@@ -690,28 +553,27 @@
           "direction": "freshly ground"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "white pepper"
-          ],
-          "directions": [
-            {
-              "direction": "freshly ground"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "teaspoon"
-      }
     }
   },
   {
     "input": "1 cup butter or margarine",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "butter"
+          },
+          {
+            "quantity": "1",
+            "measurement": "cup",
+            "description": "margarine"
+          }
+        ]
+      }
     },
     "quantity": {
       "value": "1"
@@ -741,28 +603,28 @@
         {},
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "butter",
-            "margarine"
-          ],
-          "directions": [
-            {},
-            {}
-          ],
-          "quantity": "1"
-        },
-        "measurement": "cup"
-      }
     }
   },
   {
     "input": "2 teaspoons black peppercorns (or cracked white peppercorns)",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "2",
+            "measurement": "teaspoons",
+            "description": "black peppercorns"
+          },
+          {
+            "quantity": "2",
+            "measurement": "teaspoons",
+            "description": "white peppercorns",
+            "direction": "cracked"
+          }
+        ]
+      }
     },
     "quantity": {
       "value": "2"
@@ -794,30 +656,17 @@
           "direction": "cracked"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "black peppercorns",
-            "white peppercorns"
-          ],
-          "directions": [
-            {},
-            {
-              "direction": "cracked"
-            }
-          ],
-          "quantity": "2"
-        },
-        "measurement": "teaspoons"
-      }
     }
   },
   {
     "input": "3 ounces fresh strawberries (or thawed if frozen)",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "3",
+        "measurement": "ounces",
+        "description": "strawberries",
+        "direction": "fresh, or thawed if frozen"
+      }
     },
     "quantity": {
       "value": "3"
@@ -847,28 +696,17 @@
           "direction": "fresh, or thawed if frozen"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "strawberries"
-          ],
-          "directions": [
-            {
-              "direction": "fresh, or thawed if frozen"
-            }
-          ],
-          "quantity": "3"
-        },
-        "measurement": "ounces"
-      }
     }
   },
   {
     "input": "1 medium clove garlic pressed through a garlic press or minced to paste",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "medium",
+        "description": "garlic clove",
+        "direction": "pressed through a garlic press or minced to paste"
+      }
     },
     "quantity": {
       "value": "1"
@@ -895,28 +733,16 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "garlic clove"
-          ],
-          "directions": [
-            {
-              "direction": "pressed through a garlic press or minced to paste"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "medium"
-      }
     }
   },
   {
     "input": "2 cloves garlic, minced",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "2",
+        "description": "garlic cloves",
+        "direction": "minced"
+      }
     },
     "quantity": {
       "value": "2"
@@ -944,27 +770,16 @@
           "direction": "minced"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "garlic cloves"
-          ],
-          "directions": [
-            {
-              "direction": "minced"
-            }
-          ],
-          "quantity": "2"
-        }
-      }
     }
   },
   {
     "input": "4 hard-cooked eggs whites and yolks separated and pressed through a fine sieve",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "4",
+        "description": "eggs whites and yolks",
+        "direction": "separated and pressed through a fine sieve"
+      }
     },
     "quantity": {
       "value": "4"
@@ -992,27 +807,17 @@
           "direction": "hard-cooked"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "eggs whites and yolks"
-          ],
-          "directions": [
-            {
-              "direction": "separated and pressed through a fine sieve"
-            }
-          ],
-          "quantity": "4"
-        }
-      }
     }
   },
   {
     "input": "1 pound medium new potatoes boiled until tender and sliced thick",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "pound",
+        "description": "medium new potatoes",
+        "direction": "boiled until tender and sliced thick"
+      }
     },
     "quantity": {
       "value": "1"
@@ -1039,28 +844,17 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "medium new potatoes"
-          ],
-          "directions": [
-            {
-              "direction": "boiled until tender and sliced thick"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "pound"
-      }
     }
   },
   {
     "input": "1 tablespoon juice from 1 lemon",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "tablespoon",
+        "description": "juice",
+        "direction": "freshly squeezed from 1 lemon"
+      }
     },
     "quantity": {
       "value": "1"
@@ -1087,28 +881,16 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "juice"
-          ],
-          "directions": [
-            {
-              "direction": "freshly squeezed from 1 lemon"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "tablespoon"
-      }
     }
   },
   {
     "input": "2 lemons cut into wedges",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "2",
+        "description": "lemons",
+        "direction": "cut into wedges"
+      }
     },
     "quantity": {
       "value": "2"
@@ -1134,27 +916,17 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "lemons"
-          ],
-          "directions": [
-            {
-              "direction": "cut into wedges"
-            }
-          ],
-          "quantity": "2"
-        }
-      }
     }
   },
   {
     "input": "1 pound pork cut into 2 inch pieces",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "pound",
+        "description": "pork",
+        "direction": "cut into 2 inch pieces"
+      }
     },
     "quantity": {
       "value": "1"
@@ -1181,28 +953,16 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "pork"
-          ],
-          "directions": [
-            {
-              "direction": "cut into 2 inch pieces"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "pound"
-      }
     }
   },
   {
     "input": "1 tomato cut into a medium dice (peeling and seeding optional)",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "description": "mato",
+        "direction": "cut into a medium dice, peeling and seeding optional"
+      }
     },
     "quantity": {
       "value": "1"
@@ -1231,27 +991,17 @@
           "direction": "peeling and seeding optional"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "mato"
-          ],
-          "directions": [
-            {
-              "direction": "cut into a medium dice, peeling and seeding optional"
-            }
-          ],
-          "quantity": "1"
-        }
-      }
     }
   },
   {
     "input": "1/4 cup flour plus extra for dusting",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1/4",
+        "measurement": "cup",
+        "description": "flour",
+        "direction": "plus extra for dusting"
+      }
     },
     "quantity": {
       "value": "1/4"
@@ -1278,28 +1028,15 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "flour"
-          ],
-          "directions": [
-            {
-              "direction": "plus extra for dusting"
-            }
-          ],
-          "quantity": "1/4"
-        },
-        "measurement": "cup"
-      }
     }
   },
   {
     "input": "All-purpose flour for work surface",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "description": "All-purpose flour",
+        "direction": "for work surface"
+      }
     },
     "quantity": {},
     "measurement": {
@@ -1323,26 +1060,17 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "All-purpose flour"
-          ],
-          "directions": [
-            {
-              "direction": "for work surface"
-            }
-          ]
-        }
-      }
     }
   },
   {
     "input": "1 cup packed light brown sugar",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "light brown sugar",
+        "direction": "packed"
+      }
     },
     "quantity": {
       "value": "1"
@@ -1369,28 +1097,17 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "light brown sugar"
-          ],
-          "directions": [
-            {
-              "direction": "packed"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "cup"
-      }
     }
   },
   {
     "input": "2 cups sifted cake flour",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "2",
+        "measurement": "cups",
+        "description": "cake flour",
+        "direction": "sifted"
+      }
     },
     "quantity": {
       "value": "2"
@@ -1417,28 +1134,17 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "cake flour"
-          ],
-          "directions": [
-            {
-              "direction": "sifted"
-            }
-          ],
-          "quantity": "2"
-        },
-        "measurement": "cups"
-      }
     }
   },
   {
     "input": "1 cup coarsely chopped walnuts",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "walnuts",
+        "direction": "coarsely chopped"
+      }
     },
     "quantity": {
       "value": "1"
@@ -1465,28 +1171,16 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "walnuts"
-          ],
-          "directions": [
-            {
-              "direction": "coarsely chopped"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "cup"
-      }
     }
   },
   {
     "input": "4 thin-sliced scallions",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "4",
+        "description": "scallions",
+        "direction": "thinly sliced"
+      }
     },
     "quantity": {
       "value": "4"
@@ -1512,27 +1206,17 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "scallions"
-          ],
-          "directions": [
-            {
-              "direction": "thinly sliced"
-            }
-          ],
-          "quantity": "4"
-        }
-      }
     }
   },
   {
     "input": "1 cup blue cheese crumbled",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "blue cheese",
+        "direction": "crumbled"
+      }
     },
     "quantity": {
       "value": "1"
@@ -1559,28 +1243,17 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "blue cheese"
-          ],
-          "directions": [
-            {
-              "direction": "crumbled"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "cup"
-      }
     }
   },
   {
     "input": "1 head romaine lettuce washed, dried, and shredded",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "head",
+        "description": "romaine lettuce",
+        "direction": "washed, dried, and shredded"
+      }
     },
     "quantity": {
       "value": "1"
@@ -1609,28 +1282,17 @@
           "direction": "dried, and shredded"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "romaine lettuce"
-          ],
-          "directions": [
-            {
-              "direction": "washed, dried, and shredded"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "head"
-      }
     }
   },
   {
     "input": "2 large eggs beaten lightly",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "2",
+        "measurement": "large",
+        "description": "eggs",
+        "direction": "beaten lightly"
+      }
     },
     "quantity": {
       "value": "2"
@@ -1657,28 +1319,16 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "eggs"
-          ],
-          "directions": [
-            {
-              "direction": "beaten lightly"
-            }
-          ],
-          "quantity": "2"
-        },
-        "measurement": "large"
-      }
     }
   },
   {
     "input": "4 boneless, skinless chicken breasts (about 6 ounces each)",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "4",
+        "description": "boneless, skinless chicken breasts",
+        "alt": "about 6 ounces each"
+      }
     },
     "quantity": {
       "value": "4"
@@ -1707,28 +1357,16 @@
           "direction": "skinless chicken breasts"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "boneless, skinless chicken breasts"
-          ],
-          "directions": [
-            {
-              "alt": "about 6 ounces each",
-              "direction": ""
-            }
-          ],
-          "quantity": "4"
-        }
-      }
     }
   },
   {
     "input": "1 (2-inch piece) fresh ginger, grated",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1 (2-inch piece)",
+        "description": "ginger",
+        "direction": "fresh, grated"
+      }
     },
     "quantity": {
       "value": "1"
@@ -1757,27 +1395,17 @@
           "direction": "fresh, grated"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "ginger"
-          ],
-          "directions": [
-            {
-              "direction": "fresh, grated"
-            }
-          ],
-          "quantity": "1 (2-inch piece)"
-        }
-      }
     }
   },
   {
     "input": "2 inch piece fresh ginger, peeled",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "2-inch piece",
+        "description": "ginger",
+        "direction": "fresh, peeled"
+      }
     },
     "quantity": {
       "value": "2"
@@ -1806,28 +1434,14 @@
           "direction": "fresh, peeled"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "ginger"
-          ],
-          "directions": [
-            {
-              "direction": "fresh, peeled"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "2-inch piece"
-      }
     }
   },
   {
     "input": "Vegetable cooking spray",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "description": "Vegetable cooking spray"
+      }
     },
     "quantity": {},
     "measurement": {
@@ -1851,24 +1465,15 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "Vegetable cooking spray"
-          ],
-          "directions": [
-            {}
-          ]
-        }
-      }
     }
   },
   {
     "input": "Crusty bread, for serving",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "description": "Crusty bread",
+        "direction": "for serving"
+      }
     },
     "quantity": {},
     "measurement": {
@@ -1894,26 +1499,21 @@
           "direction": "for serving"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "Crusty bread"
-          ],
-          "directions": [
-            {
-              "direction": "for serving"
-            }
-          ]
-        }
-      }
     }
   },
   {
     "input": "Lime wedges and sour cream, for serving",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": [
+        {
+          "description": "Lime wedges",
+          "direction": "for serving"
+        },
+        {
+          "description": "sour cream",
+          "direction": "for serving"
+        }
+      ]
     },
     "quantity": {},
     "measurement": {
@@ -1944,30 +1544,18 @@
           "direction": "for serving"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "Lime wedges",
-            "sour cream"
-          ],
-          "directions": [
-            {
-              "direction": "for serving"
-            },
-            {
-              "direction": "for serving"
-            }
-          ]
-        }
-      }
     }
   },
   {
     "input": "1 cup chopped fresh cilantro leaves, about 1 bunch",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "cilantro leaves",
+        "direction": "chopped fresh",
+        "alt": "about 1 bunch"
+      }
     },
     "quantity": {
       "value": "1"
@@ -1997,29 +1585,16 @@
           "direction": "chopped fresh"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "cilantro leaves"
-          ],
-          "directions": [
-            {
-              "alt": "about 1 bunch",
-              "direction": "chopped fresh"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "cup"
-      }
     }
   },
   {
     "input": "1⁄2 cup sugar",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1/2",
+        "measurement": "cup",
+        "description": "sugar"
+      }
     },
     "quantity": {
       "value": "1/2"
@@ -2046,26 +1621,17 @@
       "value": [
         {}
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "sugar"
-          ],
-          "directions": [
-            {}
-          ],
-          "quantity": "1/2"
-        },
-        "measurement": "cup"
-      }
     }
   },
   {
     "input": "1 pinch cayenne pepper, optional",
     "parseIngredient": {
-      "throws": "TypeError"
+      "value": {
+        "quantity": "1",
+        "measurement": "pinch",
+        "description": "cayenne pepper",
+        "direction": "optional"
+      }
     },
     "quantity": {
       "value": "1"
@@ -2094,22 +1660,6 @@
           "direction": "optional"
         }
       ]
-    },
-    "adjusted": {
-      "value": {
-        "retval": {
-          "descriptions": [
-            "cayenne pepper"
-          ],
-          "directions": [
-            {
-              "direction": "optional"
-            }
-          ],
-          "quantity": "1"
-        },
-        "measurement": "pinch"
-      }
     }
   }
 ]

@@ -43,7 +43,7 @@ The first argument is the site whose rules to use:
 | ----------------- | ---------------------------------------------------------- |
 | `se`              | Serious Eats                                               |
 | `ci`, `atk`, `cc` | Cook's Illustrated, America's Test Kitchen, Cook's Country |
-| `fn`              | Food Network. `parseIngredient` currently always throws.   |
+| `fn`              | Food Network                                               |
 
 `parseIngredient` returns one of:
 

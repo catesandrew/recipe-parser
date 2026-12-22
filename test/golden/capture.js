@@ -92,11 +92,7 @@ exports.foodNetworkInputs = [
   '1 pinch cayenne pepper, optional'
 ];
 
-// FoodNetworkRecipeParser.adjustQtyDescriptionsDirections still reads the
-// argument names the base parser used before it switched to plural lists, so
-// parseIngredient throws on every input. Record that, plus each stage that does
-// work. `adjusted` calls the hook with the names it expects, which is the only
-// way to reach its replacement rules today.
+// Record the result, and each stage that it is made from.
 exports.captureFoodNetwork = function(input) {
   return quietly(function() {
     var parser = recipeParser.getParser('fn');
@@ -107,17 +103,7 @@ exports.captureFoodNetwork = function(input) {
       quantity: attempt(function() { return parser.getQuantity(input); }),
       measurement: attempt(function() { return parser.getMeasurement(input); }),
       descriptions: attempt(function() { return parser.getDescriptions(input); }),
-      directions: attempt(function() { return parser.getDirectionsAndAlts(input); }),
-      adjusted: attempt(function() {
-        var measurementObj = parser.getMeasurement(input);
-        var retval = parser.adjustQtyDescriptionsDirections({
-          quantity: parser.getQuantity(input),
-          measurementObj: measurementObj,
-          descriptions: parser.getDescriptions(input).descriptions,
-          directions: parser.getDirectionsAndAlts(input)
-        });
-        return { retval: retval, measurement: measurementObj.matched };
-      })
+      directions: attempt(function() { return parser.getDirectionsAndAlts(input); })
     });
   });
 };

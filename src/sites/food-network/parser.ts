@@ -2,8 +2,6 @@ import log from '../../log';
 import type {
   Adjustable,
   Adjusted,
-  DirectionPiece,
-  Measurement,
   SplitDescriptions,
   StrippedParentheses,
 } from '../../model/pieces';
@@ -125,21 +123,6 @@ const descriptionReplacements: readonly ReplacementRule[] = [
   },
 ];
 
-// What the base parser passed to `adjustPieces` before it sent one quantity and
-// one measurement per description.
-interface LegacyAdjustable {
-  quantity?: string;
-  measurementObj: Measurement;
-  descriptions: string[];
-  directions: DirectionPiece[];
-}
-
-interface LegacyAdjusted {
-  quantity?: string;
-  descriptions: string[];
-  directions: DirectionPiece[];
-}
-
 class FoodNetworkParser extends BaseRecipeParser {
   protected override _words = [
     'chopped',
@@ -208,40 +191,31 @@ class FoodNetworkParser extends BaseRecipeParser {
     return { parentheses, descriptions };
   }
 
-  // FROZEN BUG: the base parser passes the plural `quantities` and
-  // `measurementObjs`. The rules below still read the old singular names, so this
-  // throws a TypeError on every ingredient. The goldens record that.
   protected override adjustPieces(pieces: Adjustable): Adjusted {
-    return this.adjustQtyDescriptionsDirections(
-      pieces as unknown as LegacyAdjustable,
-    ) as unknown as Adjusted;
-  }
-
-  // Not called with valid arguments by src/. The goldens call it to cover the
-  // rules.
-  adjustQtyDescriptionsDirections(pieces: LegacyAdjustable): LegacyAdjusted {
-    const { measurementObj } = pieces;
-    const measurement = measurementObj.matched;
-    const adjusted: LegacyAdjusted = {
-      quantity: pieces.quantity,
+    const { quantities, measurementObjs, descriptionObj, directions } = pieces;
+    const adjusted: Adjusted = {
+      quantities: [],
       descriptions: [],
       directions: [],
     };
 
-    if (measurement === 'inch piece') {
-      measurementObj.matched = adjusted.quantity + '-' + measurement;
-      adjusted.quantity = '1';
-    }
-
-    // 3 (10-ounce) bags
-    if (measurementObj.altMeasurement) {
-      adjusted.quantity = `${adjusted.quantity || '1'} (${measurementObj.altMeasurement})`;
-    }
-
-    pieces.descriptions.forEach((text, i) => {
-      const piece = pieces.directions[i];
+    descriptionObj.descriptions.forEach((text, i) => {
+      const piece = directions[i];
+      const measurementObj = measurementObjs[i];
+      const measurement = measurementObj.matched;
       const direction = piece.direction ?? '';
       let description = text;
+      let quantity = quantities[i];
+
+      if (measurement === 'inch piece') {
+        measurementObj.matched = quantity + '-' + measurement;
+        quantity = '1';
+      }
+
+      // 3 (10-ounce) bags
+      if (measurementObj.altMeasurement) {
+        quantity = `${quantity || '1'} (${measurementObj.altMeasurement})`;
+      }
 
       // replace black pepper, freshly ground
       if (blackWhitePepperRe.test(description) && groundRe.test(direction)) {
@@ -280,10 +254,11 @@ class FoodNetworkParser extends BaseRecipeParser {
         altMeasurementTerms.includes(measurement.toLowerCase()) &&
         piece.alt
       ) {
-        adjusted.quantity = `${adjusted.quantity || '1'} (${piece.alt})`;
+        quantity = `${quantity || '1'} (${piece.alt})`;
         delete piece.alt;
       }
 
+      adjusted.quantities.push(quantity);
       adjusted.descriptions.push(description);
       adjusted.directions.push(piece);
     });
