@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<title>Synthetic page</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": "https://example.com/#website", "name": "Example Kitchen" },
+    { "@type": "ImageObject", "@id": "https://example.com/pie/#primaryimage", "url": "https://example.com/pie.jpg", "width": 1200 },
+    { "@type": "Person", "@id": "https://example.com/#/schema/person/1", "name": "Jo Placeholder", "worksFor": { "@id": "https://example.com/#website" } },
+    { "@type": "WebPage", "@id": "https://example.com/pie/", "name": "Pie page", "isPartOf": { "@id": "https://example.com/#website" }, "primaryImageOfPage": { "@id": "https://example.com/pie/#primaryimage" } },
+    {
+      "@type": "Recipe",
+      "@id": "https://example.com/pie/#recipe",
+      "name": "Skillet Pie",
+      "author": { "@id": "https://example.com/#/schema/person/1" },
+      "image": { "@id": "https://example.com/pie/#primaryimage" },
+      "isPartOf": { "@id": "https://example.com/pie/" },
+      "recipeYield": ["6"],
+      "recipeIngredient": ["1 pound ground beef", "2 cups mashed potatoes"],
+      "recipeInstructions": [
+        { "@type": "HowToStep", "text": "Brown the beef in a large skillet.", "name": "Brown the beef in a large...", "url": "https://example.com/pie/#step-1" },
+        { "@type": "HowToStep", "text": "Top with the potatoes and bake.", "name": "Bake it", "image": "https://example.com/step-2.jpg" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body><h1>Not the title</h1></body>
+</html>
