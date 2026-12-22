@@ -319,6 +319,27 @@ describe('amounts', function() {
     });
   });
 
+  // Equal amounts in other units. The ones marked `inexact` differ in the last digit, so they
+  // are only enough with a tolerance. The coverage is rounded, so look at what is missing. The
+  // parsers read `144/7` as `14 4/7`, so the quantity does not come from them.
+  [
+    [['1/3 cup milk'], '48/3', '16/3'], [['2/3 cup milk'], '96/3', '32/3'],
+    [['1/6 cup milk'], '48/6', '16/6'], [['1/9 cup milk'], '48/9', '16/9'],
+    [['3/7 cup milk'], '144/7', '48/7'], // inexact
+    [['6/7 cup milk'], '288/7', '96/7'], // inexact
+    [['3/11 cup milk'], '144/11', '48/11'], // inexact
+    [['0.1 cup milk', '0.2 cup milk'], '14.4', '4.8'], // inexact
+    [['0.3 cup milk', '0.4 cup milk'], '33.6', '11.2'], // inexact
+    [['0.7 cup milk', '0.7 cup milk'], '67.2', '22.4'] // inexact
+  ].forEach(function([have, teaspoons, tablespoons]) {
+    [[teaspoons, 'teaspoons'], [tablespoons, 'tablespoons']].forEach(function([quantity, measurement]) {
+      it('should find ' + quantity + ' ' + measurement + ' in ' + have.join(' and '), function() {
+        expect(recommend(have, [[{ quantity: quantity, measurement: measurement, description: 'milk' }]])[0])
+          .toMatchObject({ have: ['milk'], missing: [], missingCount: 0, coverage: 1, notes: [] });
+      });
+    });
+  });
+
   it('should still find a small shortage', function() {
     expect(check(['0.99 cup milk'], ['1 cup milk'])).toMatchObject({ coverage: 0.99, missingCount: 1 });
   });
