@@ -402,8 +402,8 @@ Check that a site allows you to scrape it.
 | Food Network                               | `fn`    | Works on the one page checked                               |
 | Cook's Illustrated, America's Test Kitchen | `ci`    | Unverified: the site is paywalled. Selects the HTML of 2014 |
 
-The `se` and `fn` scrapers read the schema.org `Recipe` in the JSON-LD of a page. It has
-no headings for groups of ingredients.
+The `se` and `fn` scrapers read the schema.org `Recipe` in the JSON-LD of a page. It
+rarely has headings for groups of ingredients.
 
 The pages were saved from a browser. Whether the sites answer the request of a scraper
 was not checked. The tests run on pages in `test/fixtures/` and never contact a site.

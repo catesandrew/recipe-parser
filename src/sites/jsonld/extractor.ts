@@ -335,12 +335,17 @@ function pickRecipe(
   return best;
 }
 
-// Read the schema.org Recipe of a page. Returns undefined if there is none.
-export function extract(html: string): JsonLdPage | undefined {
+// Read the schema.org Recipe in the JSON-LD of a page. Returns undefined if there is
+// none.
+export function extractJsonLd(html: string): JsonLdPage | undefined {
   const { recipes, resolve } = findRecipes(readBlocks(html));
+  return pickRecipe(recipes, resolve);
+}
+
+// The same, but reads the microdata of a page without a recipe in JSON-LD.
+export function extract(html: string): JsonLdPage | undefined {
   return (
-    pickRecipe(recipes, resolve) ??
-    // Only a page without a recipe in JSON-LD.
-    pickRecipe(readMicrodata(html), resolve)
+    extractJsonLd(html) ??
+    pickRecipe(readMicrodata(html), createResolve(new Map()))
   );
 }

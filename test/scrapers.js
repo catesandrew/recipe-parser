@@ -155,6 +155,18 @@ Object.keys(jsonLdSites).forEach(function(name) {
         .toStrictEqual(extract(read(name + '.html')));
     });
 
+    it('should read group headings, and the heading and image of a step', function() {
+      var page = extract('<script type="application/ld+json">' + JSON.stringify({ '@graph': [{
+        '@type': 'Recipe',
+        recipeIngredient: ['For the sauce:', '1 egg'],
+        recipeInstructions: [{ '@type': 'HowToStep', name: 'Boil', text: 'Heat to 200 degrees F.', image: 'http://example.com/1.jpg' }]
+      }] }) + '</script>');
+
+      expect(page.ingredients).toStrictEqual([{ heading: 'For the sauce' }, { text: '1 egg' }]);
+      expect(page.procedures)
+        .toStrictEqual([{ header: 'Boil', text: 'Heat to 200°F.', image: { src: 'http://example.com/1.jpg' } }]);
+    });
+
     it('should use the selectors when the JSON-LD recipe is empty', function() {
       var recipes = ['{"@type":"Recipe","name":"Card"}',
         '{"@type":"Recipe","name":"Card","recipeIngredient":[" "],"recipeInstructions":[{"text":""}]}'];
@@ -163,11 +175,6 @@ Object.keys(jsonLdSites).forEach(function(name) {
         expect(extract('<script type="application/ld+json">' + json + '</script>' + read(name + '.html')))
           .toStrictEqual(extract(read(name + '.html')));
       });
-    });
-
-    it('should keep the title of an empty recipe when the selectors find nothing', function() {
-      expect(extract('<script type="application/ld+json">{"@type":"Recipe","name":"Card"}</script>').title)
-        .toBe('Card');
     });
 
     it('should prefer a recipe with ingredients or steps', function() {
@@ -181,11 +188,11 @@ Object.keys(jsonLdSites).forEach(function(name) {
     });
 
     [
-      ['PT53M', '53 minutes'],
-      ['PT5400S', '1 hour 30 minutes'],
-      ['PT1.5H', '1 hour 30 minutes'],
-      ['P1W', '168 hours'],
-      ['P1DT1M', '24 hours 1 minute'],
+      ['PT53M', 53],
+      ['PT5400S', 90],
+      ['PT1.5H', 90],
+      ['P1W', 7 * 24 * 60],
+      ['P1DT1M', 24 * 60 + 1],
       ['PT0M', undefined],
       ['P', undefined],
       ['53 minutes', undefined],
@@ -194,14 +201,15 @@ Object.keys(jsonLdSites).forEach(function(name) {
       it('should read the duration ' + test[0].slice(0, 20), function() {
         var json = JSON.stringify({ '@type': 'Recipe', name: 'Timed', recipeIngredient: ['1 egg'], totalTime: test[0] });
 
-        expect(extract('<script type="application/ld+json">' + json + '</script>').totalTime).toBe(test[1]);
+        expect(extract('<script type="application/ld+json">' + json + '</script>').totalTime)
+          .toStrictEqual(test[1] && { text: test[0], minutes: test[1] });
       });
     });
 
-    it('should extract a JSON-LD recipe without fields', function() {
-      var page = extract('<script type="application/ld+json">{"@type":"Recipe"}</script>');
+    it('should keep the title of an empty recipe when the selectors find nothing', function() {
+      var page = extract('<script type="application/ld+json">{"@type":"Recipe","name":"Card"}</script>');
 
-      expect(page.title).toBe(undefined);
+      expect(page.title).toBe('Card');
       expect(page.image).toStrictEqual({});
       expect(page.ingredients).toStrictEqual([]);
       expect(page.procedures).toStrictEqual([]);

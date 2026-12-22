@@ -15,6 +15,7 @@ import type {
   RecipeTime,
 } from '../model/recipe';
 import type { Nutrition, Rating } from './jsonld/extractor';
+import type { Duration } from './jsonld/values';
 import type { IngredientLine } from './page';
 
 /** A recipe, plus what only the CLI and the report use. */
@@ -136,15 +137,18 @@ function parseMinutes(text: string): number {
   return minutes;
 }
 
-function mapTime(text: string | undefined, kind: number): RecipeTime[] {
-  if (text === undefined) return [];
-  const minutes = parseMinutes(text);
+function mapTime(
+  time: string | Duration | undefined,
+  kind: number,
+): RecipeTime[] {
+  if (time === undefined) return [];
+  const minutes = typeof time === 'string' ? parseMinutes(time) : time.minutes;
   return [{ kind, hours: Math.floor(minutes / 60), minutes: minutes % 60 }];
 }
 
 export function mapTimes(page: {
-  prepTime?: string;
-  totalTime?: string;
+  prepTime?: string | Duration;
+  totalTime?: string | Duration;
 }): RecipeTime[] {
   // MacGourmet's kinds: 9 is prep, 30 is total.
   return [...mapTime(page.prepTime, 9), ...mapTime(page.totalTime, 30)];

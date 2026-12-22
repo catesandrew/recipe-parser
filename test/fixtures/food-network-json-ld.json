@@ -61,6 +61,12 @@
       "image": {}
     }
   ],
-  "prepTime": "20 minutes",
-  "totalTime": "1 hour 30 minutes"
+  "prepTime": {
+    "text": "P0Y0M0DT0H20M0.000S",
+    "minutes": 20
+  },
+  "totalTime": {
+    "text": "P0Y0M0DT1H30M0.000S",
+    "minutes": 90
+  }
 }
