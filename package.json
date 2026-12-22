@@ -11,7 +11,8 @@
     "_scrub-recipe": "./bin/_scrub-recipe"
   },
   "scripts": {
-    "test": "_mocha -R spec test/*.js"
+    "test": "_mocha -R spec test/*.js",
+    "coverage": "c8 --all --src lib --include \"lib/**\" --reporter text _mocha -R dot test/*.js"
   },
   "main": "./index",
   "repository": {
@@ -35,6 +36,7 @@
     "prompt": "~0.2.12"
   },
   "devDependencies": {
+    "c8": "~12.0.0",
     "mocha": "~1.17.0",
     "chai": "~1.8.1"
   }
