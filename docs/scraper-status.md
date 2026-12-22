@@ -33,9 +33,8 @@ of 2014.
 
 What is still missing:
 
-- **Food Network ingredients.** The `fn` parser throws a `TypeError` on every line, so
-  the scraped recipe has no ingredients. The `se` parser reads all 7 lines:
-  `getScraper('fn').scrape(url, getParser('se'))`.
+- **Food Network ingredient lines.** The `fn` parser no longer throws, so all 7 lines of
+  the page are parsed. Some lines parse poorly; see the known issues in the changelog.
 - **Group headings.** `recipeIngredient` is a flat list. If a recipe has groups, its
   lines are kept but the headings are lost. Neither page had groups, so their markup is
   not known.
