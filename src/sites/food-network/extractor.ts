@@ -16,6 +16,7 @@ export interface FoodNetworkPage {
   servings?: string;
   image: ExtractedImage;
   ingredients: IngredientLine[];
+  tags: string[];
 }
 
 function extractImage($: CheerioAPI): ExtractedImage {
@@ -42,5 +43,8 @@ export function extract(html: string): FoodNetworkPage {
     servings: servings && substituteFraction(servings),
     image: extractImage($),
     ingredients: extractIngredients($),
+    tags: $('.article-info li.tags span')
+      .toArray()
+      .map((tag) => trim(fulltext(tag))),
   };
 }

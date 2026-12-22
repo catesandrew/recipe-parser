@@ -27,7 +27,7 @@ var sites = {
   },
   'food-network': {
     parser: 'fn',
-    counts: { ingredients: 8, headings: 3 },
+    counts: { ingredients: 8, headings: 3, tags: 3 },
     // The parser throws on the first ingredient, so only its heading is kept.
     recipe: { saveIngredients: 0, ingredients: 1, categories: 0 }
   }
@@ -152,6 +152,12 @@ describe('scraped recipes', function() {
       kind: 10
     });
     expect(recipe.course).toStrictEqual({ id: 3, name: 'Dessert' });
+  });
+
+  it('should trim and decode the food network tags', async function() {
+    var recipe = await scrape('food-network', new Response(read('food-network.html')));
+
+    expect(recipe.tags).toStrictEqual(['Pie', 'Mac & Cheese', 'Thanksgiving']);
   });
 
   it('should group food network ingredients when the parser accepts them', async function() {

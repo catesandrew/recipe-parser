@@ -16,6 +16,7 @@ export function mapPage(
     servings: page.servings,
     image: page.image,
     ...mapIngredients(page.ingredients, parser),
+    tags: page.tags,
     parsedUrl: mapUrl(url),
   };
 }
