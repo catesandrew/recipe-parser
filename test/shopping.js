@@ -373,6 +373,24 @@ describe('notes', function() {
       .toStrictEqual([['butter', [], ['or margarine']], ['margarine', [], ['or butter']]]);
   });
 
+  it('should name at most 20 alternatives', function() {
+    var group = function(size) {
+          return [{ description: 'Or', isDivider: true, ingredients: Array.from({ length: size }, function(_, i) {
+            return { description: 'food' + String(i).padStart(2, '0') };
+          }) }];
+        },
+        few = notesFor(group(21)),
+        many = notesFor(group(25));
+
+    few.forEach(function(row) { expect(row[2]).toHaveLength(20); });
+    expect(few[0][2].at(-1)).toBe('or food20');
+    many.forEach(function(row) {
+      expect(row[2]).toHaveLength(21);
+      expect(row[2]).not.toContain('or ' + row[0]);
+      expect(row[2].at(-1)).toBe('or 4 more');
+    });
+  });
+
   it('should use an amount that is already normalized', function() {
     expect(notesFor(recipeParser.normalizeIngredient([{ quantity: '2', measurement: 'cups', description: 'milk' }])))
       .toStrictEqual([['milk', [{ amount: 2, unit: 'cup' }], []]]);
@@ -595,6 +613,17 @@ describe('speed', { timeout: 60000 }, function() {
       expect(itemsOf(build([cans]))[0].amounts).toHaveLength(count);
     }, 2500);
   });
+
+  it('should take linear time for one group of many alternatives', function() {
+    var run = function(size) {
+      build([[{ description: 'Or', isDivider: true, ingredients: Array.from({ length: size }, function(_, i) {
+        return { quantity: '1', description: 'onion number' + i };
+      }) }]]);
+    };
+
+    run(10); // trains the classifier, once
+    assertLinear(run, 2000);
+  }, 60000);
 
   it('should not merge two long names with the same start', function() {
     var long = 'x'.repeat(300);
