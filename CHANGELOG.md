@@ -53,6 +53,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   `TypeError`. It parses like `zest and juice from 1 lemon`.
 - A description that starts with the letters `to` keeps them. `1 tomato` used to parse
   as `mato`.
+- With the Serious Eats rules, the pieces of `boneless, skinless chicken breast` have no
+  direction, instead of an empty one. The parsed ingredient does not change.
 
 ### Removed
 
@@ -69,11 +71,10 @@ fixed in a change of its own.
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and
   `juice of 1 orange`. Only lemons and limes give both their name. A line that starts
   with `Zest`, in upper case, always splits like that.
-- Two Serious Eats lines differ from their hand-written expectations:
-  - `10 ounce bag tortilla chips` gets the quantity `1 (10 ounce)`, without the
-    expected `altMeasurement`.
-  - `1 1/2 pounds (24 ounces) boneless, skinless chicken breast or legs (see note)`
-    gets no `direction`, where the expectation is an empty string.
+- The Serious Eats line `10 ounce bag tortilla chips` differs from its hand-written
+  expectation. It gets the quantity `1 (10 ounce)`, without the expected
+  `altMeasurement`. No other line expects both, so either the parsers should set
+  `altMeasurement` on every such line, or the expectation is wrong.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
 - The MacGourmet file contains the bare text `undefined` for a missing value, such as

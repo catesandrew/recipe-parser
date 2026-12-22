@@ -63,15 +63,6 @@ function unwrapFinale(value) {
 // at the parser's current output so the migration stays behavior-preserving.
 // Fix each in its own change after the core port, then delete the entry.
 var knownQuirks = {
-  '1 1/2 pounds (24 ounces) boneless, skinless chicken breast or legs (see note)': {
-    // Fixture expects `direction: ""`; parser omits the field.
-    frozen: {
-      quantity: '1 1/2',
-      measurement: 'pounds',
-      description: 'boneless, skinless chicken breast or legs',
-      alt: '24 ounces'
-    }
-  },
   '10 ounce bag tortilla chips': {
     // Fixture expects `altMeasurement: "10 ounce"`; parser drops it.
     frozen: {

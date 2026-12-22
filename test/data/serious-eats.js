@@ -394,7 +394,6 @@ module.exports = [
         "quantity": "1 1/2",
         "measurement": "pounds",
         "description": "boneless, skinless chicken breast or legs",
-        "direction": "",
         "alt": "24 ounces"
       }
     }
