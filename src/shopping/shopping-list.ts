@@ -115,6 +115,7 @@ const defaultPantry: readonly string[] = [
   'pepper',
   'black pepper',
   'ground black pepper',
+  'ground pepper',
   'water',
   'hot water',
   'ice water',
@@ -132,6 +133,36 @@ function compare(a: string, b: string): number {
 function keyOf(name: string): string {
   const short = shorten(name);
   return nameWords(short).join(' ') + name.slice(short.length).toLowerCase();
+}
+
+// Nobody counts these, so '2 peppers' are vegetables.
+const uncountable = /\b(?:oil|pepper|salt|water)$/i;
+// Only the spice comes in these units. '1 cup pepper' can be the vegetable.
+const spiceUnits: ReadonlySet<Unit> = new Set<Unit>([
+  'tsp',
+  'tbsp',
+  'dash',
+  'grind',
+  'pinch',
+  'sprinkle',
+]);
+// 'pepper, diced', or an amount that is not clear
+const vegetableNote = /^\d|\b(?:chopped|cubed|diced|minced|seeded|sliced)\b/i;
+
+// Whether a line is the staple with the same key. Names in the plural have that key too.
+function isStaple(
+  { name, quantity, notes }: Line,
+  staple: string | undefined,
+): boolean {
+  if (staple === undefined) return false;
+  if (!uncountable.test(staple)) return true;
+  if (quantity?.unit === 'each' || quantity?.unit === 'dozen') return false;
+  if (!/^pepper$/i.test(staple)) return true;
+  return (
+    !/peppers$/i.test(name) &&
+    (!quantity || spiceUnits.has(quantity.unit)) &&
+    ![name, ...notes].some((text) => vegetableNote.test(text))
+  );
 }
 
 // Drop the noise of floating point numbers, such as in 0.1 + 0.2.
@@ -202,6 +233,10 @@ function findRemarks(name: string, direction: string, alt = ''): string[] {
     .filter(Boolean);
 }
 
+// What the parsers leave at the end of a name: 'salt to taste', 'chives plus more for serving'.
+const tail =
+  /,? (?:plus (?:additional|extra|more)(?:,? (?:as needed|for serving|to taste))?|as needed|for serving|to taste)$/i;
+
 // '14-ounce', '14 oz'
 function parseSize(note: string): Quantity['size'] {
   const {
@@ -237,9 +272,14 @@ function toLine(parsed: Ingredient, labels: readonly string[]): Line {
     ingredient.normalized ?? {};
   const { name: fullName, alt } = splitName(ingredient);
   const withoutRemarks = fullName.replace(/\([^()]*\)/g, ' ').trim();
+  const nameWithTail = withoutRemarks.replace(/\s+/g, ' ') || fullName;
+  const ending = tail.exec(nameWithTail)?.[0] ?? '';
   const { name, rest } = addVariants(
-    withoutRemarks.replace(/\s+/g, ' ') || fullName,
-    findRemarks(fullName, ingredient.direction ?? '', alt),
+    nameWithTail.slice(0, nameWithTail.length - ending.length),
+    [
+      ...findRemarks(fullName, ingredient.direction ?? '', alt),
+      ...findRemarks('', ending),
+    ],
   );
 
   let quantity: Quantity | undefined;
@@ -426,7 +466,9 @@ export function buildShoppingList(
   recipes: readonly (ShoppingRecipe | readonly ShoppingIngredient[])[],
   options: ShoppingListOptions = {},
 ): ShoppingList {
-  const pantry = new Set((options.pantry ?? defaultPantry).map(keyOf));
+  const pantry = new Map(
+    (options.pantry ?? defaultPantry).map((name) => [keyOf(name), name]),
+  );
   const items = new Map<string, Draft>();
 
   const given = recipes.map((recipe) =>
@@ -446,7 +488,8 @@ export function buildShoppingList(
     );
 
   for (const { source, ingredients } of sorted) {
-    for (const { name, quantity, notes } of toLines(ingredients)) {
+    for (const line of toLines(ingredients)) {
+      const { name, quantity, notes } = line;
       const key = keyOf(name);
       if (!key) continue; // nothing to buy
 
@@ -458,10 +501,11 @@ export function buildShoppingList(
           bySize: new Map(),
           notes: new Set(),
           sources: new Set(),
-          pantry: pantry.has(key),
+          pantry: true,
         };
         items.set(key, item);
       }
+      item.pantry &&= isStaple(line, pantry.get(key));
 
       const shown = item.name.toLowerCase();
       for (const word of findChoices(name)) {
