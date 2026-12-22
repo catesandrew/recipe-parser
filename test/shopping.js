@@ -6,6 +6,7 @@ const require = createRequire(import.meta.url);
 var fs = require('fs'),
     path = require('path'),
     util = require('util'),
+    assertLinear = require('./support/cpu-time').assertLinear,
     recipeParser = require('../'),
     shopping = require('../dist/shopping/aisles'),
     nameParts = require('../dist/shopping/names'),
@@ -371,15 +372,14 @@ describe('aisles', function() {
   });
 
   it('should be fast for a very long name', function() {
-    var unknown = 'xyzzy '.repeat(100000),
-        start;
-
     shopping.findAisle('xyzzy'); // trains the classifier, once
-    start = performance.now();
-    expect(shopping.findAisle(unknown)).toBe('Other');
-    expect(shopping.findAisle('onion ' + unknown)).toBe('Produce');
-    expect(performance.now() - start).toBeLessThan(200);
-  });
+    assertLinear(function(count) {
+      var unknown = 'xyzzy '.repeat(count);
+
+      expect(shopping.findAisle(unknown)).toBe('Other');
+      expect(shopping.findAisle('onion ' + unknown)).toBe('Produce');
+    }, 25000);
+  }, 60000);
 
   it('should not take a part of a word from a long name', function() {
     // The limit of 200 characters is in the middle of 'cornstarch'.
@@ -482,54 +482,55 @@ describe('recipes', function() {
   });
 });
 
-describe('speed', function() {
-  // The fastest of three, because other tests run at the same time.
-  var fastest = function(run) {
-    return Math.min.apply(null, [1, 2, 3].map(function() {
-      var start = performance.now();
-      run();
-      return performance.now() - start;
-    }));
-  };
+// The timeouts are above the time limit, so that a slow run fails with the time that it took.
+describe('speed', { timeout: 60000 }, function() {
+  // Each name is a start, a part that repeats, and an end.
   var names = {
-    '100,000 times fresh': 'fresh '.repeat(100000) + 'basil', '10,000 times large': 'large '.repeat(10000) + 'onion',
-    '100,000 letters': 'a'.repeat(100000), '100,000 open parentheses': '('.repeat(100000) + 'onion',
-    '100,000 parentheses': '(a)'.repeat(100000) + 'onion', '100,000 commas': 'a' + ','.repeat(100000) + 'b',
-    '100,000 hyphens': 'a-'.repeat(100000) + 'onion', '100,000 products': 'cold brew '.repeat(100000)
+    'many times fresh': ['', 'fresh ', 'basil'], 'many times large': ['', 'large ', 'onion'],
+    'many letters': ['', 'a', ''], 'many open parentheses': ['', '(', 'onion'],
+    'many parentheses': ['', '(a)', 'onion'], 'many commas': ['a', ',', 'b'],
+    'many hyphens': ['', 'a-', 'onion'], 'many products': ['', 'cold brew ', '']
   };
 
   Object.keys(names).forEach(function(title) {
-    it('should take less than 200 ms for a name with ' + title, function() {
+    var nameOf = function(count) { return names[title][0] + names[title][1].repeat(count) + names[title][2]; };
+
+    it('should take linear time for a name with ' + title, function() {
       build([[{ description: 'xyzzy' }]]); // trains the classifier, once
+      expect(nameParts.shorten(nameOf(100000)).length).toBeLessThanOrEqual(200);
 
       [
-        function() { nameParts.baseName(names[title]); },
-        function() { nameParts.nameWords(nameParts.shorten(names[title])); },
-        function() { build([[{ quantity: '1', description: names[title] }]]); }
-      ].forEach(function(run) { expect(fastest(run)).toBeLessThan(200); });
+        function(name) { nameParts.baseName(name); },
+        function(name) { nameParts.nameWords(nameParts.shorten(name)); },
+        function(name) { build([[{ quantity: '1', description: name }]]); }
+      ].forEach(function(run) {
+        assertLinear(function(count) { run(nameOf(count)); }, 25000);
+      });
     });
   });
 
-  it('should take less than 1.5 s for 10,000 recipes with the same three items', function() {
-    var recipes = Array.from({ length: 10000 }, function(_, i) {
-      return { id: 'recipe ' + i, ingredients: ['flour', 'milk', 'eggs'].map(function(name) {
-        return { quantity: '1', measurement: 'cup', description: name, direction: 'note ' + i };
-      }) };
-    });
+  it('should take linear time for recipes with the same three items', function() {
+    assertLinear(function(count) {
+      var recipes = Array.from({ length: count }, function(_, i) {
+        return { id: 'recipe ' + i, ingredients: ['flour', 'milk', 'eggs'].map(function(name) {
+          return { quantity: '1', measurement: 'cup', description: name, direction: 'note ' + i };
+        }) };
+      });
 
-    expect(fastest(function() { build(recipes); })).toBeLessThan(1500);
-    expect(itemsOf(build(recipes)).map(function(item) { return [item.amounts[0].amount, item.sources.length]; }))
-      .toStrictEqual([[10000, 10000], [10000, 10000], [10000, 10000]]);
-  }, 120000);
+      expect(itemsOf(build(recipes)).map(function(item) { return [item.amounts[0].amount, item.sources.length]; }))
+        .toStrictEqual([[count, count], [count, count], [count, count]]);
+    }, 2500);
+  });
 
-  it('should take less than 1.5 s for 10,000 cans of different sizes', function() {
-    var cans = Array.from({ length: 10000 }, function(_, i) {
-      return { quantity: '1 (' + (i + 1) + ' g)', measurement: 'can', description: 'beans' };
-    });
+  it('should take linear time for cans of different sizes', function() {
+    assertLinear(function(count) {
+      var cans = Array.from({ length: count }, function(_, i) {
+        return { quantity: '1 (' + (i + 1) + ' g)', measurement: 'can', description: 'beans' };
+      });
 
-    expect(fastest(function() { build([cans]); })).toBeLessThan(1500);
-    expect(itemsOf(build([cans]))[0].amounts).toHaveLength(10000);
-  }, 120000);
+      expect(itemsOf(build([cans]))[0].amounts).toHaveLength(count);
+    }, 2500);
+  });
 
   it('should not merge two long names with the same start', function() {
     var long = 'x'.repeat(300);
