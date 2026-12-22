@@ -382,6 +382,20 @@ describe('aisles', function() {
     expect(aisleFor('1 can xyzzy')).toBe('Canned');
   });
 
+  // The names that were in the wrong aisle.
+  [
+    ['hot dog buns', 'Bakery'], ['water chestnuts', 'Canned'], ['cream of mushroom soup', 'Canned'],
+    ['tuna in oil', 'Canned'], ['Tuna in olive oil', 'Canned'], ['potato chips', 'Pantry and Baking'],
+    ['pumpkin pie spice', 'Spices'], ['lemon extract', 'Pantry and Baking'], ['apple butter', 'Condiments'],
+    ['canned tomatoes', 'Canned'], ['crushed pineapple', 'Canned'], ['tomatoes with garlic salt', 'Produce'],
+    ['mozzarella in water', 'Dairy'], ['frozen corn with butter', 'Frozen']
+  ].forEach(function(row) {
+    it('should find ' + row[0] + ' in ' + row[1], function() {
+      expect(shopping.findAisle(row[0])).toBe(row[1]);
+      expect(build([[{ quantity: '1', measurement: 'cup', description: row[0] }]]).aisles[0].aisle).toBe(row[1]);
+    });
+  });
+
   it('should have a fixed order, with the items by name', function() {
     var list = build([['xyzzy', 'water', 'salt', 'milk', 'Leeks', 'apples', 'kale'].map(function(name) {
       return { description: name };

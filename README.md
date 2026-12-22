@@ -193,7 +193,7 @@ wedges`, is in `notes`.
   `or butter`.
 - The aisles are, in this order: Produce, Bakery, Meat, Seafood, Dairy, Frozen, Pantry
   and Baking, Canned, Condiments, Spices, Beverages and Other. A table of keywords finds
-  the aisle. The category classifier guesses the aisle of what is not in the table, and
+  the aisle, from the words before `in` or `with`. The category classifier guesses the aisle of what is not in the table, and
   can be wrong. Its first use takes about 0.3 seconds.
 - `pantry` marks what is usually at home. The default is water, cooking spray, pepper,
   black pepper, and plain, kosher, sea and table salt. The option `pantry`, a list of
