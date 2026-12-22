@@ -22,11 +22,9 @@ export const altMeasurementTerms: readonly string[] = [
 /** What a unit measures. Amounts convert only within one kind. */
 export type UnitKind = 'volume' | 'mass' | 'count';
 
-export type UnitSystem = 'us' | 'metric';
-
 interface MeasuredUnit {
   kind: 'volume' | 'mass';
-  system: UnitSystem;
+  system: 'us' | 'metric';
   /** The size in millilitres or grams. */
   size: number;
   aliases: readonly string[];
@@ -261,6 +259,12 @@ function conversionFactor(
   return source.kind === 'volume' ? factor * density : factor / density;
 }
 
+function scale(amount: unknown, factor: number): number | undefined {
+  if (typeof amount !== 'number') return undefined;
+  const result = amount * factor;
+  return Number.isFinite(result) ? result : undefined;
+}
+
 /**
  * Convert an amount to another unit. `from` and `to` are names or aliases of units,
  * such as `cup`, `cups` or `Tbsp.`. Cups, ounces and so on are US units.
@@ -276,7 +280,8 @@ function conversionFactor(
  * convertQuantity(2, 'cups', 'g'); // undefined
  * ```
  *
- * @returns `undefined` for an unknown unit, and for units that do not convert.
+ * @returns `undefined` for an unknown unit, for units that do not convert, and when
+ * the amount or the result is not a finite number.
  */
 export function convertQuantity(
   amount: number,
@@ -302,7 +307,15 @@ export function convertQuantity(
 
   const factor = conversionFactor(source, target, ingredient);
   if (factor === undefined) return undefined;
-  return typeof amount === 'number'
-    ? amount * factor
-    : { min: amount.min * factor, max: amount.max * factor };
+
+  // Callers in JavaScript can pass anything.
+  const input: unknown = amount;
+  if (typeof input === 'number') return scale(input, factor);
+  if (typeof input !== 'object' || input === null) return undefined;
+  const { min, max } = input as { min?: unknown; max?: unknown };
+  const scaledMin = scale(min, factor);
+  const scaledMax = scale(max, factor);
+  return scaledMin === undefined || scaledMax === undefined
+    ? undefined
+    : { min: scaledMin, max: scaledMax };
 }
