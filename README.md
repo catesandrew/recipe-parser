@@ -177,8 +177,10 @@ for (const { aisle, items } of list.aisles) {
   `all-purpose flour` are two items.
 - Amounts are added up in the unit of the first recipe, in the order of the ids. Units
   that do not convert, and cans of different sizes, get an amount each.
-- `notes` holds what `amounts` does not say, such as `to taste` or the heading of a
-  section. `butter or margarine` lists both, with the notes `or margarine` and
+- Compound amounts count in full: `1 lb 4 oz beef` is 1.25 lb. An amount that is not
+  clear, such as `1 cup minus 1 tbsp`, is never added up. Its text is in `notes`.
+- `notes` also holds what else `amounts` does not say, such as `to taste` or the heading
+  of a section. `butter or margarine` lists both, with the notes `or margarine` and
   `or butter`.
 - The aisles are, in this order: Produce, Bakery, Meat, Seafood, Dairy, Frozen, Pantry
   and Baking, Canned, Condiments, Spices, Beverages and Other. A table of keywords finds
