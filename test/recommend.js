@@ -183,7 +183,11 @@ describe('optional ingredients', function() {
     '1 tablespoon chives, optional',
     '1 tablespoon chives (optional)',
     'chives, for garnish',
-    '1 cup cream or milk, optional'
+    '1 cup cream or milk, optional',
+    '1 cup chives, chopped, for garnish',
+    'chives for garnish',
+    '2 limes, cut into wedges for garnish',
+    '1 tablespoon chives, optional but nice'
   ].forEach(function(line) {
     it('should ignore ' + line, function() {
       var result = check(['eggs'], ['2 eggs', line]);
@@ -191,6 +195,31 @@ describe('optional ingredients', function() {
       expect(result.coverage).toBe(1);
       expect(result.have).toStrictEqual(['eggs']);
       expect(result.missing).toStrictEqual([]);
+    });
+  });
+
+  [
+    '1 cup parsley, plus more for garnish',
+    '1 cup parsley, chopped, plus extra, for garnish',
+    '1 cup parsley plus more for garnish',
+    '1 cup parsley, half for garnish',
+    '1 cup garnish mix'
+  ].forEach(function(line) {
+    it('should need ' + line, function() {
+      expect(check(['eggs'], ['2 eggs', line])).toMatchObject({ coverage: 0.5, missingCount: 1 });
+    });
+  });
+
+  it('should ignore a section only if all of its heading says so', function() {
+    var missingUnder = function(heading) {
+      return recommend([], [[{ description: heading, isDivider: true, ingredients: [{ description: 'chives' }] }]])[0].missingCount;
+    };
+
+    ['Garnish', 'garnishes:', 'For the garnish', 'Topping', 'Toppings (optional)', 'Optional'].forEach(function(heading) {
+      expect([heading, missingUnder(heading)]).toStrictEqual([heading, 0]);
+    });
+    ['Soup and Garnish', 'Garnish and sauce', 'Crumb topping', 'Optional sauce and soup', 'Soup'].forEach(function(heading) {
+      expect([heading, missingUnder(heading)]).toStrictEqual([heading, 1]);
     });
   });
 
