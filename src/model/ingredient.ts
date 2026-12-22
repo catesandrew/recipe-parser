@@ -1,3 +1,5 @@
+import type { NormalizedQuantity } from './quantity';
+
 /** One parsed ingredient. The parsers leave a field out when it would be empty. */
 export interface Ingredient {
   /** `1 1/2`, `1 to 2`, `3 (10-ounce)` */
@@ -12,6 +14,8 @@ export interface Ingredient {
   direction?: string;
   /** A second amount, such as `about 2 tablespoons`. */
   alt?: string;
+  /** The amount as numbers. Only `normalizeIngredient` sets this, not the parsers. */
+  normalized?: NormalizedQuantity;
   isDivider?: false;
 }
 

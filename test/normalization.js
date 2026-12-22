@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 
 var createRandom = require('./golden/plist-cases').createRandom,
+    recipeParser = require('../'),
+    quantity = require('../dist/model/quantity'),
     units = require('../dist/parsing/units');
 
 var volumes = ['tsp', 'tbsp', 'fl oz', 'cup', 'pint', 'quart', 'gallon', 'ml', 'cl', 'dl', 'l'],
@@ -91,5 +93,199 @@ describe('convertQuantity', function() {
         expect(units.convertQuantity(1, mass, volume)).toBeUndefined();
       });
     });
+  });
+});
+
+// The expected result without `kind` and `text`, which other tests check.
+var range = function(min, max) { return { min: min, max: max }; };
+
+describe('normalizeQuantity', function() {
+  [
+    // Numbers
+    ['2', { amount: 2 }],
+    ['1.5', { amount: 1.5 }],
+    ['.5 kg', { amount: 0.5, unit: 'kg' }],
+    ['1,000 g', { amount: 1000, unit: 'g' }],
+    ['250ml', { amount: 250, unit: 'ml' }],
+    ['two cups', { amount: 2, unit: 'cup' }],
+    ['a pinch', { amount: 1, unit: 'pinch' }],
+    ['An ounce', { amount: 1, unit: 'oz' }],
+    ['half a dozen', { amount: 0.5, unit: 'dozen' }],
+    ['one-half cup', { amount: 0.5, unit: 'cup' }],
+    // Fractions
+    ['1/2', { amount: 0.5 }],
+    ['1 1/2 cups', { amount: 1.5, unit: 'cup' }],
+    ['1-1/2 cups', { amount: 1.5, unit: 'cup' }],
+    ['1 and 1/2 cups', { amount: 1.5, unit: 'cup' }],
+    ['  1   1/2\tcups ', { amount: 1.5, unit: 'cup' }],
+    ['\u00bd', { amount: 0.5 }],
+    ['1\u00bd cups', { amount: 1.5, unit: 'cup' }],
+    ['1 \u00be T', { amount: 1.75, unit: 'tbsp' }],
+    ['\u215b tsp.', { amount: 0.125, unit: 'tsp' }],
+    ['1\u20442 t', { amount: 0.5, unit: 'tsp' }],
+    // Ranges
+    ['1-2', { amount: range(1, 2) }],
+    ['1 - 2 cups', { amount: range(1, 2), unit: 'cup' }],
+    ['1\u20132 cups', { amount: range(1, 2), unit: 'cup' }],
+    ['1 to 2', { amount: range(1, 2) }],
+    ['3 or 4 cloves', { amount: range(3, 4), unit: 'clove' }],
+    ['one to two cups', { amount: range(1, 2), unit: 'cup' }],
+    ['1 1/2 to 2 lbs', { amount: range(1.5, 2), unit: 'lb' }],
+    ['1 1/2-2 1/2 lbs', { amount: range(1.5, 2.5), unit: 'lb' }],
+    ['\u00bc-\u00bd tsp', { amount: range(0.25, 0.5), unit: 'tsp' }],
+    ['2-1', { amount: range(1, 2) }],
+    ['2-2', { amount: 2 }],
+    // Package sizes and other notes
+    ['2 (14 oz) cans', { amount: 2, unit: 'can', note: '14 oz' }],
+    ['3 (10-ounce) bags', { amount: 3, unit: 'bag', note: '10-ounce' }],
+    ['1 (14 1/2 ounces) can', { amount: 1, unit: 'can', note: '14 1/2 ounces' }],
+    ['1 14-ounce can', { amount: 1, unit: 'can', note: '14-ounce' }],
+    ['3 1/2-inch pieces', { amount: 3, unit: 'piece', note: '1/2-inch' }],
+    ['1 (1- by 3-inch) strip', { amount: 1, unit: 'strip', note: '1- by 3-inch' }],
+    ['8 ounces each', { amount: 8, unit: 'oz', note: 'each' }],
+    ['about 2 tablespoons', { amount: 2, unit: 'tbsp', note: 'about' }],
+    ['1 generous tablespoon', { amount: 1, unit: 'tbsp', note: 'generous' }],
+    ['1 large head', { amount: 1, unit: 'head', note: 'large' }],
+    ['2 medium', { amount: 2, unit: 'each', note: 'medium' }],
+    ['2 blobs', { amount: 2, note: 'blobs' }],
+    ['pinch', { unit: 'pinch' }],
+    // Not an amount, or one that is ambiguous
+    ['to taste', { note: 'to taste' }],
+    ['', {}],
+    ['a few sprigs', { note: 'a few sprigs' }],
+    ['one and a half cups', { note: 'one and a half cups' }],
+    ['1 cup plus 2 tablespoons', { note: '1 cup plus 2 tablespoons' }],
+    ['1 cup to 2 cups', { note: '1 cup to 2 cups' }],
+    ['14-ounce can', { note: '14-ounce can' }],
+    ['1/2 inch thick', { note: '1/2 inch thick' }],
+    ['2% milk', { note: '2% milk' }],
+    ['1/0 cup', { note: '1/0 cup' }],
+    ['1,5 l', { note: '1,5 l' }],
+    ['1.2.3', { note: '1.2.3' }],
+    ['-1 cup', { note: '-1 cup' }],
+    ['constructor', { note: 'constructor' }]
+  ].forEach(function(row) {
+    it('should normalize ' + JSON.stringify(row[0]), function() {
+      var actual = quantity.normalizeQuantity(row[0]),
+          expected = Object.assign({ text: row[0] }, row[1]);
+
+      if (expected.unit) { expected.kind = units.kindOf(expected.unit); }
+      expect(actual).toStrictEqual(expected);
+    });
+  });
+
+  it('should tell the kinds of units apart', function() {
+    expect(['2 cups', '2 g', '2 cans'].map(function(text) {
+      return quantity.normalizeQuantity(text).kind;
+    })).toStrictEqual(['volume', 'mass', 'count']);
+  });
+
+  it('should give a finite amount or none for any text', function() {
+    var random = createRandom(2),
+        pieces = ['1', '2', '0', '10', '/', '-', '\u2013', ' ', ' ', '.', ',', '(', ')', '%', '"', '\u00bd',
+          '\u215b', '\u2044', 'a', 'half', 'one', 'and', 'to', 'or', 'x', 'cup', 'oz', 'fl oz', 'T', 'inch',
+          'large', 'about', 'pinch', 'to taste', '\n', '\u0000', '\ud83c', '\ud83c\udf4b', '$&', '\\', '9'.repeat(400)],
+        check = function(text) {
+          var result = quantity.normalizeQuantity(text),
+              amount = result.amount;
+
+          expect(result.text).toBe(text);
+          if (amount !== undefined) {
+            var bounds = typeof amount === 'number' ? [amount, amount] : [amount.min, amount.max];
+            expect(bounds.every(Number.isFinite), JSON.stringify(text)).toBe(true);
+            expect(bounds[0], JSON.stringify(text)).toBeLessThanOrEqual(bounds[1]);
+          }
+          quantity.normalizeIngredient({ quantity: text, measurement: text, description: text });
+          units.convertQuantity(1, text, 'g', text);
+        };
+
+    for (var i = 0; i < 5000; i++) {
+      check(Array.from({ length: Math.floor(random() * 9) }, function() {
+        return pieces[Math.floor(random() * pieces.length)];
+      }).join(''));
+    }
+  });
+});
+
+describe('normalizeIngredient', function() {
+  [
+    ['no measurement', { quantity: '2', description: 'limes' },
+      { amount: 2, unit: 'each', kind: 'count', text: '2' }],
+    ['an unknown measurement', { quantity: '2', measurement: 'blobs', description: 'jam' },
+      { amount: 2, note: 'blobs', text: '2 blobs' }],
+    ['a package size', { quantity: '2 (14 oz)', measurement: 'cans', description: 'tomatoes' },
+      { amount: 2, unit: 'can', kind: 'count', note: '14 oz', text: '2 (14 oz) cans' }],
+    ['a measurement only', { measurement: 'pinch', description: 'red pepper flakes' },
+      { unit: 'pinch', kind: 'count', text: 'pinch' }],
+    ['a measurement that is no unit', { measurement: 'half', description: '-and-half' }, undefined],
+    ['to taste', { description: 'kosher salt', direction: 'to taste' }, { note: 'to taste', text: 'to taste' }],
+    ['no amount', { description: 'Cooking spray' }, undefined],
+    ['nothing', {}, undefined],
+    // The parsers leave a unicode fraction in the description.
+    ['a fraction after the quantity', { quantity: '1', measurement: 'cups', description: '\u00bd milk' },
+      { amount: 1.5, unit: 'cup', kind: 'volume', text: '1 \u00bd cups' }],
+    ['a fraction without a quantity', { description: '\u00bd lime' },
+      { amount: 0.5, unit: 'each', kind: 'count', text: '\u00bd' }]
+  ].forEach(function(row) {
+    it('should normalize an ingredient with ' + row[0], function() {
+      var input = structuredClone(row[1]),
+          expected = row[2] ? Object.assign({}, row[1], { normalized: row[2] }) : row[1];
+
+      expect(quantity.normalizeIngredient(input)).toStrictEqual(expected);
+      expect(input).toStrictEqual(row[1]);
+    });
+  });
+
+  it('should normalize a list and a group', function() {
+    var lime = { quantity: '1', description: 'lime' },
+        normalized = quantity.normalizeIngredient(lime),
+        group = { description: 'Or', isDivider: true, ingredients: [lime] };
+
+    expect(quantity.normalizeIngredient([lime, lime])).toStrictEqual([normalized, normalized]);
+    expect(quantity.normalizeIngredient(group))
+      .toStrictEqual({ description: 'Or', isDivider: true, ingredients: [normalized] });
+  });
+});
+
+describe('normalization of the corpus', function() {
+  var flatten = function(parsed) {
+    if (Array.isArray(parsed)) { return parsed.flatMap(flatten); }
+    return parsed.isDivider ? parsed.ingredients.flatMap(flatten) : [parsed];
+  };
+
+  // The percentage of the ingredients that get a numeric amount.
+  var percentWithAmount = function(site, lines) {
+    var parser = recipeParser.getParser(site),
+        ingredients = lines.flatMap(function(line) {
+          return flatten(quantity.normalizeIngredient(parser.parseIngredient(line)));
+        }),
+        withAmount = ingredients.filter(function(ingredient) {
+          return ingredient.normalized && ingredient.normalized.amount !== undefined;
+        });
+
+    return 100 * withAmount.length / ingredients.length;
+  };
+
+  var linesOf = function(name) { return require('./data/' + name).flatMap(Object.keys); };
+
+  // Measured: 129 of 136, 94.85%. The rest has no quantity, such as `Table salt`.
+  it("should find the amounts of the Cook's Illustrated lines", function() {
+    expect(percentWithAmount('ci', linesOf('cooks-illustrated'))).toBeGreaterThanOrEqual(94.8);
+  });
+
+  // Measured: 164 of 180, 91.11%. The rest has no quantity.
+  it('should find the amounts of the Serious Eats lines', function() {
+    expect(percentWithAmount('se', linesOf('serious-eats'))).toBeGreaterThanOrEqual(91.1);
+  });
+
+  // Measured: 15 of 6670, 0.22%. This is a list of names, such as `kosher salt`, so
+  // there is hardly an amount to find. The test shows that no name throws.
+  it('should normalize the Good Eats names', function() {
+    var names = Object.values(require('../src/data/good-eats')).flatMap(function(episode) {
+      return episode.ingredients;
+    });
+
+    expect(names.length).toBe(6474);
+    expect(percentWithAmount('se', names)).toBeGreaterThanOrEqual(0.2);
   });
 });
