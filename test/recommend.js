@@ -330,6 +330,18 @@ describe('amounts', function() {
     });
   });
 
+  it('should say that a part of what is there was not compared', function() {
+    ['4 garlic cloves', '4 cloves garlic'].forEach(function(line) {
+      expect(check(['3 garlic cloves', '1 head garlic'], [line])).toMatchObject({
+        coverage: 0.75, have: [], missing: [{ amounts: [{ amount: 1, unit: 'each' }] }],
+        notes: ['garlic cloves: amount not compared']
+      });
+      expect(check(['4 garlic cloves', '1 head garlic'], [line])).toMatchObject({ coverage: 1, notes: [] });
+    });
+    expect(check(['1 (14-ounce) can beans', '1 (28-ounce) can beans'], ['2 (14-ounce) cans beans']))
+      .toMatchObject({ coverage: 0.5, notes: ['beans: amount not compared'] });
+  });
+
   it('should not count one thing for two ingredients', function() {
     var lines = ['1 cup butter', '1 cup butter or margarine'];
 
@@ -476,6 +488,14 @@ describe('limits', function() {
     expect(function() { recommend(new Array(10001).fill('egg'), []); }).toThrow(RangeError);
     expect(function() { recommend([], new Array(100001).fill([])); }).toThrow(RangeError);
     expect(recommend(new Array(10000).fill('egg'), [])).toStrictEqual([]);
+  });
+
+  it('should read only the first 200 characters of a text in `have`', function() {
+    var pad = function(name, length) { return name + ' '.repeat(length - name.length); };
+
+    expect(check([pad('butter', 200) + 'scotch'], ['1 cup butter']).coverage).toBe(1);
+    expect(check([pad('2 eggs', 200) + 'and milk'], ['2 eggs', 'milk']).have).toStrictEqual(['eggs']);
+    expect(check([pad('butter', 194) + 'scotch'], ['1 cup butter']).coverage).toBe(0);
   });
 
   it('should count only the first 300 ingredients, and say so', function() {

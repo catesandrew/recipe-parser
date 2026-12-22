@@ -275,6 +275,8 @@ function match(
       // What is left after the other needs can be a rounding error.
       const available = sum > needed * tolerance ? sum : 0;
       score += available / needed;
+      // '1 head garlic' can be what is missing of '4 garlic cloves', but nobody knows.
+      if (sources.length < stock.amounts.length) isCompared = false;
       const amount = subtract(quantity.amount, available);
       missing.push({ ...quantity, amount });
     }
