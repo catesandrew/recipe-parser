@@ -1,0 +1,547 @@
+{
+  "ci": [
+    {
+      "Pantry and Baking": [
+        "flour | 1.5 cup | no notes | 01 02"
+      ]
+    },
+    {
+      "Pantry and Baking": [
+        "all-purpose flour | 1 cup | no notes | 03",
+        "bread flour | 2 cup | no notes | 04",
+        "flour | 325 g | no notes | 01 02"
+      ]
+    },
+    {
+      "Produce": [
+        "garlic | 1 head | no notes | 03",
+        "garlic cloves | 5 each | minced | 01 04"
+      ],
+      "Spices": [
+        "garlic powder | 1 tsp | no notes | 02"
+      ]
+    },
+    {
+      "Canned": [
+        "crushed tomatoes | 1 can | no notes | 04",
+        "diced tomatoes | 2 can of 14 oz + 2 can of 28 oz | no notes | 01 02 03"
+      ],
+      "Other": [
+        "matoes | 2 each | no notes | 05"
+      ]
+    },
+    {
+      "Dairy": [
+        "butter | 6 tbsp | or margarine | 01 02",
+        "margarine | 2 tbsp | or butter | 01",
+        "unsalted butter | 1 stick | no notes | 03"
+      ]
+    },
+    {
+      "Produce": [
+        "potato | 5 each | no notes | 07 08"
+      ],
+      "Dairy": [
+        "egg | 3 each | no notes | 01 02"
+      ],
+      "Spices": [
+        "bay leaf | 3 each | no notes | 05 06"
+      ],
+      "Other": [
+        "mato | 4 each | no notes | 03 04"
+      ]
+    },
+    {
+      "Produce": [
+        "green onions | 2 each | no notes | 06",
+        "onion | 4 each + 1 cup | large; small; chopped | 01 02 03 05",
+        "red onion | 1 each | no notes | 04",
+        "scallions | 3 each | no notes | 07"
+      ]
+    },
+    {
+      "Produce": [
+        "ginger | 2 tbsp | grated; minced fresh | 06 07",
+        "peas | 1 cup | no notes | 04"
+      ],
+      "Meat": [
+        "beef | 2 lb | no notes | 02",
+        "ground beef | 1 lb | no notes | 01"
+      ],
+      "Frozen": [
+        "frozen peas | 8 oz | no notes | 03"
+      ],
+      "Spices": [
+        "cumin seeds | 1 tsp | no notes | 09",
+        "ground cumin | 1 tsp | no notes | 08",
+        "ground ginger | 1 tsp | no notes | 05"
+      ]
+    },
+    {
+      "Produce": [
+        "basil | 0.25 cup | fresh | 02",
+        "thyme | 2 sprig | no notes | 04"
+      ],
+      "Spices": [
+        "dried basil | 1 tsp | no notes | 01",
+        "dried thyme | 1 tsp | no notes | 03"
+      ]
+    },
+    {
+      "Dairy": [
+        "buttermilk | 1 cup | no notes | 04",
+        "milk | 16.6068467157 oz | no notes | 01 02",
+        "whole milk | 1 cup | no notes | 03"
+      ],
+      "Canned": [
+        "coconut milk | 1 cup | no notes | 05",
+        "sweetened condensed milk | 1 cup | no notes | 06"
+      ]
+    },
+    {
+      "Dairy": [
+        "cheddar cheese | 4 oz + 1 cup | shredded | 01 02",
+        "parmesan | 0.25 cup + 1 oz | grated | 03 04"
+      ]
+    },
+    {
+      "Meat": [
+        "beef | 4.75 to 5.75 lb | no notes | 01 02 03 04"
+      ],
+      "Pantry and Baking": [
+        "minus 1 tbsp sugar | no amount | 1 cup minus 1 tbsp | 05",
+        "sugar | 1 cup | no notes | 06"
+      ]
+    },
+    {
+      "Produce": [
+        "pineapple | 1 each | no notes | 10",
+        "red pepper | 1 each | no notes | 04",
+        "red potatoes | 2 each | small | 13"
+      ],
+      "Seafood": [
+        "medium shrimp | 1 cup | no notes | 19"
+      ],
+      "Frozen": [
+        "crushed ice | 1 cup | no notes | 01"
+      ],
+      "Pantry and Baking": [
+        "almonds | 1 cup | no notes | 12",
+        "brown sugar | 1 cup | packed | 18",
+        "coconut | 1 each | no notes | 08",
+        "melted chocolate | 1 cup | no notes | 20",
+        "shredded coconut | 1 cup | no notes | 07",
+        "sliced almonds | 1 cup | no notes | 11"
+      ],
+      "Canned": [
+        "crushed pineapple | 1 cup | no notes | 09"
+      ],
+      "Condiments": [
+        "sesame oil | 1 tbsp | no notes | 17",
+        "toasted sesame oil | 1 cup | no notes | 16"
+      ],
+      "Spices": [
+        "black pepper | 1 tsp | no notes | 05",
+        "crushed peppercorns | 1 tsp | no notes | 06",
+        "crushed red pepper | 1 tsp | no notes | 03"
+      ],
+      "Beverages": [
+        "ice water | 1 cup | no notes | 02",
+        "warm water | 1 cup | no notes | 15"
+      ],
+      "Other": [
+        "shredded wheat | 2 cup | no notes | 14"
+      ]
+    },
+    {
+      "Produce": [
+        "juice of 1 lemon | no amount | no notes | 04",
+        "lemon | 1 each | no notes | 01",
+        "lemon juice | 2 tbsp | no notes | 02",
+        "lemon zest | 1 tsp | no notes | 03"
+      ],
+      "Meat": [
+        "boneless chicken breasts | 4 each | no notes | 08",
+        "chicken | 1 each | no notes | 06",
+        "chicken breasts | 2 each | no notes | 07"
+      ],
+      "Dairy": [
+        "cream | 1 cup | no notes | 09",
+        "cream cheese | 4 oz | no notes | 12",
+        "heavy cream | 1 cup | no notes | 10",
+        "sour cream | 1 cup | no notes | 11"
+      ],
+      "Canned": [
+        "chicken broth | 1 cup | no notes | 05"
+      ]
+    },
+    {
+      "Produce": [
+        "cherry tomatoes | 1 pint | no notes | 01",
+        "parsley | 1 bunch | no notes | 07"
+      ],
+      "Seafood": [
+        "bass | 1 each | no notes | 11"
+      ],
+      "Dairy": [
+        "egg whites | 6 each | no notes | 10",
+        "eggs | 1.25 dozen | large | 08 09"
+      ],
+      "Pantry and Baking": [
+        "dried cranberries | 1 cup | no notes | 12",
+        "molasses | 1 cup | no notes | 02"
+      ],
+      "Condiments": [
+        "extra-virgin olive oil | 1 cup | no notes | 06",
+        "olive oil | 1 tbsp | no notes | 05",
+        "olives | 1 cup | no notes | 04"
+      ],
+      "Spices": [
+        "kosher salt | 1 tsp | to taste | 13 14 15",
+        "pepper | no amount | no notes | 13"
+      ],
+      "Beverages": [
+        "glass wine | 1 each | no notes | 03"
+      ]
+    },
+    {
+      "Produce": [
+        "black-eyed peas | 1 cup | no notes | 04",
+        "chile | 1 cup | no notes | 02",
+        "chili | 1 each | no notes | 01",
+        "onion | 1 tbsp | minced | 10",
+        "peas | 1 cup | no notes | 03",
+        "sage | 2 leaf | no notes | 05"
+      ],
+      "Bakery": [
+        "sliced bread | 1 cup | no notes | 08"
+      ],
+      "Meat": [
+        "fresh sausages | 2 each | no notes | 16",
+        "ham | 1 cup | minced | 09",
+        "sausages | 2 each | no notes | 17"
+      ],
+      "Seafood": [
+        "fresh tuna | 1 lb | no notes | 22"
+      ],
+      "Dairy": [
+        "fresh mozzarella | 1 lb | no notes | 20",
+        "mozzarella | 1 lb | no notes | 21",
+        "sliced cheese | 1 cup | no notes | 14",
+        "warm milk | 1 cup | no notes | 15"
+      ],
+      "Pantry and Baking": [
+        "fresh pasta | 1 lb | no notes | 18",
+        "fresh yeast | 1 lb | no notes | 24",
+        "ground almonds | 1 cup | no notes | 26",
+        "pasta | 1 lb | no notes | 19",
+        "small pasta | 1 cup | no notes | 11",
+        "yeast | 1 package | no notes | 25"
+      ],
+      "Canned": [
+        "tuna | 1 can | no notes | 23"
+      ],
+      "Condiments": [
+        "medium salsa | 1 cup | no notes | 13"
+      ],
+      "Spices": [
+        "clove | 3 clove | no notes | 06 07"
+      ],
+      "Other": [
+        "small shells | 1 cup | no notes | 12"
+      ]
+    },
+    {
+      "Dairy": [
+        "milk | 2.5 cup | no notes | 01 02",
+        "mozzarella | 1 cup | no notes | 11",
+        "shredded fresh mozzarella | 1 cup | no notes | 10",
+        "skim milk | 1 cup | no notes | 04",
+        "whole milk | 1 cup | no notes | 03"
+      ],
+      "Pantry and Baking": [
+        "-ounce can black beans | no amount | 1 to 14 -ounce can black | 09",
+        "flour | 3 cup | heaping | 05 06",
+        "sugar | 1 cup | no notes | 12"
+      ],
+      "Canned": [
+        "beans | 2 can of 1 lb | no notes | 07 08"
+      ],
+      "Spices": [
+        "salt | 1 pinch | no notes | 12"
+      ]
+    }
+  ],
+  "se": [
+    {
+      "Pantry and Baking": [
+        "all-purpose flour | 1.5 cup | no notes | 01 02"
+      ]
+    },
+    {
+      "Pantry and Baking": [
+        "all-purpose flour | 2 cup | no notes | 02 03",
+        "bread flour | 2 cup | no notes | 04",
+        "flour | 200 g | no notes | 01"
+      ]
+    },
+    {
+      "Produce": [
+        "garlic | 1 head | no notes | 03",
+        "garlic cloves | 5 each | minced | 01 04"
+      ],
+      "Spices": [
+        "garlic powder | 1 tsp | no notes | 02"
+      ]
+    },
+    {
+      "Canned": [
+        "crushed tomatoes | 1 can | no notes | 04",
+        "diced tomatoes | 2 can of 14 oz + 2 can of 28 oz | no notes | 01 02 03"
+      ],
+      "Other": [
+        "matoes | 2 each | no notes | 05"
+      ]
+    },
+    {
+      "Dairy": [
+        "margarine | 2 tbsp | or unsalted butter | 01",
+        "unsalted butter | 6 tbsp + 1 stick | or margarine | 01 02 03"
+      ]
+    },
+    {
+      "Produce": [
+        "potato | 5 each | no notes | 07 08"
+      ],
+      "Dairy": [
+        "egg | 3 each | no notes | 01 02"
+      ],
+      "Spices": [
+        "bay leaf | 3 each | no notes | 05 06"
+      ],
+      "Other": [
+        "mato | 4 each | no notes | 03 04"
+      ]
+    },
+    {
+      "Produce": [
+        "green onions | 2 each | no notes | 06",
+        "onion | 4 each + 1 cup | large; small; chopped | 01 02 03 05",
+        "red onion | 1 each | no notes | 04",
+        "scallions | 3 each | no notes | 07"
+      ]
+    },
+    {
+      "Produce": [
+        "ginger | 2 tbsp | grated; minced fresh | 06 07",
+        "peas | 1 cup | no notes | 04"
+      ],
+      "Meat": [
+        "beef | 2 lb | no notes | 02",
+        "ground beef | 1 lb | no notes | 01"
+      ],
+      "Frozen": [
+        "frozen peas | 8 oz | no notes | 03"
+      ],
+      "Spices": [
+        "cumin seeds | 1 tsp | no notes | 09",
+        "ground cumin | 1 tsp | no notes | 08",
+        "ground ginger | 1 tsp | no notes | 05"
+      ]
+    },
+    {
+      "Produce": [
+        "basil | 0.25 cup | fresh | 02",
+        "thyme | 2 sprig | no notes | 04"
+      ],
+      "Spices": [
+        "dried basil | 1 tsp | no notes | 01",
+        "dried thyme | 1 tsp | no notes | 03"
+      ]
+    },
+    {
+      "Dairy": [
+        "buttermilk | 1 cup | no notes | 04",
+        "milk | 16.6068467157 oz | no notes | 01 02",
+        "whole milk | 1 cup | no notes | 03"
+      ],
+      "Canned": [
+        "coconut milk | 1 cup | no notes | 05",
+        "sweetened condensed milk | 1 cup | no notes | 06"
+      ]
+    },
+    {
+      "Dairy": [
+        "cheddar cheese | 4 oz + 1 cup | shredded | 01 02",
+        "parmesan | 0.25 cup + 1 oz | grated | 03 04"
+      ]
+    },
+    {
+      "Meat": [
+        "beef | 4.75 to 5.75 lb | no notes | 01 02 03 04"
+      ],
+      "Pantry and Baking": [
+        "minus 1 tbsp sugar | no amount | 1 cup minus 1 tbsp | 05",
+        "sugar | 1 cup | no notes | 06"
+      ]
+    },
+    {
+      "Produce": [
+        "pineapple | 1 each | no notes | 10",
+        "red pepper | 1 each | no notes | 04",
+        "red potatoes | 2 each | small | 13"
+      ],
+      "Seafood": [
+        "medium shrimp | 1 cup | no notes | 19"
+      ],
+      "Frozen": [
+        "crushed ice | 1 cup | no notes | 01"
+      ],
+      "Pantry and Baking": [
+        "almonds | 1 cup | no notes | 12",
+        "brown sugar | 1 cup | packed | 18",
+        "coconut | 1 each | no notes | 08",
+        "melted chocolate | 1 cup | no notes | 20",
+        "shredded coconut | 1 cup | no notes | 07",
+        "sliced almonds | 1 cup | no notes | 11"
+      ],
+      "Canned": [
+        "crushed pineapple | 1 cup | no notes | 09"
+      ],
+      "Condiments": [
+        "sesame oil | 1 tbsp | no notes | 17",
+        "toasted sesame oil | 1 cup | no notes | 16"
+      ],
+      "Spices": [
+        "black pepper | 1 tsp | no notes | 05",
+        "crushed peppercorns | 1 tsp | no notes | 06",
+        "crushed red pepper | 1 tsp | no notes | 03"
+      ],
+      "Beverages": [
+        "ice water | 1 cup | no notes | 02",
+        "warm water | 1 cup | no notes | 15"
+      ],
+      "Other": [
+        "shredded wheat | 2 cup | no notes | 14"
+      ]
+    },
+    {
+      "Produce": [
+        "juice of 1 lemon | no amount | no notes | 04",
+        "lemon | 1 each | no notes | 01",
+        "lemon juice | 2 tbsp | no notes | 02",
+        "lemon zest | 1 tsp | no notes | 03"
+      ],
+      "Meat": [
+        "boneless chicken breasts | 4 each | no notes | 08",
+        "chicken | 1 each | no notes | 06",
+        "chicken breasts | 2 each | no notes | 07"
+      ],
+      "Dairy": [
+        "cream | 1 cup | no notes | 09",
+        "cream cheese | 4 oz | no notes | 12",
+        "heavy cream | 1 cup | no notes | 10",
+        "sour cream | 1 cup | no notes | 11"
+      ],
+      "Canned": [
+        "chicken broth | 1 cup | no notes | 05"
+      ]
+    },
+    {
+      "Produce": [
+        "cherry tomatoes | 1 pint | no notes | 01",
+        "parsley | 1 bunch | no notes | 07"
+      ],
+      "Seafood": [
+        "bass | 1 each | no notes | 11"
+      ],
+      "Dairy": [
+        "egg whites | 6 each | no notes | 10",
+        "eggs | 1.25 dozen | large | 08 09"
+      ],
+      "Pantry and Baking": [
+        "dried cranberries | 1 cup | no notes | 12",
+        "molasses | 1 cup | no notes | 02"
+      ],
+      "Condiments": [
+        "extra-virgin olive oil | 1 cup | no notes | 06",
+        "olive oil | 1 tbsp | no notes | 05",
+        "olives | 1 cup | no notes | 04"
+      ],
+      "Spices": [
+        "kosher salt | 1 tsp | to taste | 13 14 15",
+        "pepper | no amount | no notes | 13"
+      ],
+      "Beverages": [
+        "glass wine | 1 each | no notes | 03"
+      ]
+    },
+    {
+      "Produce": [
+        "black-eyed peas | 1 cup | no notes | 04",
+        "chile | 1 cup | no notes | 02",
+        "chili | 1 each | no notes | 01",
+        "onion | 1 tbsp | minced | 10",
+        "peas | 1 cup | no notes | 03",
+        "sage | 2 leaf | no notes | 05"
+      ],
+      "Bakery": [
+        "sliced bread | 1 cup | no notes | 08"
+      ],
+      "Meat": [
+        "fresh sausages | 2 each | no notes | 16",
+        "ham | 1 cup | minced | 09",
+        "sausages | 2 each | no notes | 17"
+      ],
+      "Seafood": [
+        "fresh tuna | 1 lb | no notes | 22"
+      ],
+      "Dairy": [
+        "cheese | 1 cup | sliced | 14",
+        "fresh mozzarella | 1 lb | no notes | 20",
+        "mozzarella | 1 lb | no notes | 21",
+        "warm milk | 1 cup | no notes | 15"
+      ],
+      "Pantry and Baking": [
+        "fresh pasta | 1 lb | no notes | 18",
+        "fresh yeast | 1 lb | no notes | 24",
+        "ground almonds | 1 cup | no notes | 26",
+        "pasta | 1 lb | no notes | 19",
+        "small pasta | 1 cup | no notes | 11",
+        "yeast | 1 package | no notes | 25"
+      ],
+      "Canned": [
+        "tuna | 1 can | no notes | 23"
+      ],
+      "Condiments": [
+        "medium salsa | 1 cup | no notes | 13"
+      ],
+      "Spices": [
+        "clove | 3 clove | no notes | 06 07"
+      ],
+      "Other": [
+        "small shells | 1 cup | no notes | 12"
+      ]
+    },
+    {
+      "Dairy": [
+        "milk | 2.5 cup | no notes | 01 02",
+        "mozzarella | 1 cup | no notes | 11",
+        "shredded fresh mozzarella | 1 cup | no notes | 10",
+        "skim milk | 1 cup | no notes | 04",
+        "whole milk | 1 cup | no notes | 03"
+      ],
+      "Pantry and Baking": [
+        "-ounce can black beans | no amount | 1 to 14 -ounce can black | 09",
+        "flour | 3 cup | heaping | 05 06",
+        "sugar | 1 cup | no notes | 12"
+      ],
+      "Canned": [
+        "beans | 2 can of 1 lb | no notes | 07 08"
+      ],
+      "Spices": [
+        "salt | 1 pinch | no notes | 12"
+      ]
+    }
+  ]
+}

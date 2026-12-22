@@ -13,6 +13,11 @@ function writeJson(name, value) {
 }
 
 writeJson('shopping-list.json', recipeParser.buildShoppingList(inputs.recipes()));
+writeJson('scenarios.json', Object.fromEntries(['ci', 'se'].map(function(site) {
+  return [site, inputs.scenarios.map(function(lines) {
+    return inputs.summarize(recipeParser.buildShoppingList(inputs.scenarioRecipes(site, lines)));
+  })];
+})));
 writeJson('aisles.json', Object.fromEntries(inputs.names.map(function(name) {
   return [name, findAisle(name)];
 })));

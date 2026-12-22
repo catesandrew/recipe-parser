@@ -74,7 +74,7 @@ const keywords: Record<Exclude<Aisle, 'Other'>, string> = {
     powder, cinnamon, clove, coriander, cumin, curry powder, dry mustard, fennel seed,
     garlic powder, garlic salt, ginger powder, ground ginger, ground mustard, juniper
     berry, mustard powder, mustard seed, nutmeg, onion flake, onion powder, oregano,
-    paprika, pepper, pepper flake, peppercorn, pie spice, poppy seed, saffron, salt, seasoning, spice,
+    paprika, pepper, pepper flake, peppercorn, pie spice, poppy seed, crushed red pepper, saffron, salt, seasoning, spice,
     star anise, turmeric`,
   Beverages: `apple cider, beer, bourbon, brandy, champagne, club soda, coconut water,
     coffee, cognac, espresso, gin, ginger ale, juice, rum, sake, sherry, soda, tea,

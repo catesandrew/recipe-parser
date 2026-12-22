@@ -268,13 +268,20 @@ export function addVariants(
   remarks: readonly string[],
 ): { name: string; rest: string[] } {
   const words = shorten(name).toLowerCase().split(/\s+/);
+  const namesVariant = (word: string) =>
+    variants.has(word) ||
+    ((choices.has(word) || preparations.has(word)) &&
+      !work.has(word) &&
+      isProduct([word, ...words]));
+  // 'skim', or 'shredded fresh' before 'mozzarella'.
   const isVariant = (remark: string) => {
-    const word = remark.toLowerCase();
+    const parts = remark.toLowerCase().split(' ', maxProductWords + 1);
     return (
-      variants.has(word) ||
-      ((choices.has(word) || preparations.has(word)) &&
-        !work.has(word) &&
-        isProduct([word, ...words]))
+      parts.some(namesVariant) &&
+      parts.every(
+        (word) =>
+          variants.has(word) || choices.has(word) || preparations.has(word),
+      )
     );
   };
   // The parser can leave the word in the name too.

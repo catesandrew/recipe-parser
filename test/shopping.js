@@ -11,6 +11,7 @@ var fs = require('fs'),
     nameParts = require('../dist/shopping/names'),
     inputs = require('./golden/shopping/recipes'),
     listGolden = require('./golden/shopping/shopping-list.json'),
+    scenariosGolden = require('./golden/shopping/scenarios.json'),
     aislesGolden = require('./golden/shopping/aisles.json');
 
 var build = recipeParser.buildShoppingList;
@@ -41,6 +42,18 @@ describe('shopping list golden', function() {
   it('should match for five recipes', function() {
     expect(inputs.recipes()).toHaveLength(5);
     expect(build(inputs.recipes())).toStrictEqual(listGolden);
+  });
+
+  ['ci', 'se'].forEach(function(site) {
+    it('should match for the scenarios with the parser ' + site, function() {
+      expect(inputs.scenarios).toHaveLength(scenariosGolden[site].length);
+      inputs.scenarios.forEach(function(lines, i) {
+        var recipes = inputs.scenarioRecipes(site, lines);
+
+        expect(inputs.summarize(build(recipes))).toStrictEqual(scenariosGolden[site][i]);
+        expect(inputs.summarize(build(recipes.slice().reverse()))).toStrictEqual(scenariosGolden[site][i]);
+      });
+    });
   });
 
   it('should not depend on the order of the recipes', function() {
@@ -180,7 +193,7 @@ describe('merging', function() {
     ['fresh yeast', 'yeast'], ['medium grain rice', 'rice'], ['medium-grain rice', 'rice'],
     ['cold brew coffee', 'coffee'], ['fresh mozzarella', 'mozzarella'], ['fresh tuna', 'tuna'],
     ['fresh chorizo', 'chorizo'], ['fresh bread crumbs', 'bread crumbs'], ['small shells', 'shells'],
-    ['sliced almonds', 'almonds'], ['shredded wheat', 'wheat'], ['diced green chiles', 'green chiles'],
+    ['sliced almonds', 'almonds'], ['shredded fresh mozzarella', 'mozzarella'], ['shredded wheat', 'wheat'], ['diced green chiles', 'green chiles'],
     ['finely ground cornmeal', 'ground cornmeal'], ['cooked rice', 'rice'], ['smoked paprika', 'paprika'],
     ['milk (whole)', 'milk (skim)'], ['milk (whole)', 'milk'], ['milk (2%)', 'milk'], ['milk, whole', 'milk, skim'],
     ['chicken broth (low-sodium)', 'chicken broth'], ['peanuts (salted)', 'peanuts (unsalted)']
@@ -387,7 +400,7 @@ describe('aisles', function() {
     ['hot dog buns', 'Bakery'], ['water chestnuts', 'Canned'], ['cream of mushroom soup', 'Canned'],
     ['tuna in oil', 'Canned'], ['Tuna in olive oil', 'Canned'], ['potato chips', 'Pantry and Baking'],
     ['pumpkin pie spice', 'Spices'], ['lemon extract', 'Pantry and Baking'], ['apple butter', 'Condiments'],
-    ['canned tomatoes', 'Canned'], ['crushed pineapple', 'Canned'], ['tomatoes with garlic salt', 'Produce'],
+    ['canned tomatoes', 'Canned'], ['crushed red pepper', 'Spices'], ['crushed pineapple', 'Canned'], ['tomatoes with garlic salt', 'Produce'],
     ['mozzarella in water', 'Dairy'], ['frozen corn with butter', 'Frozen']
   ].forEach(function(row) {
     it('should find ' + row[0] + ' in ' + row[1], function() {
