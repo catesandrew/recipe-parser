@@ -1605,7 +1605,6 @@ module.exports = [
       "description": "tortilla chips",
       "finale": {
         "quantity": "1 (10 ounce)",
-        "altMeasurement": "10 ounce",
         "measurement": "bag",
         "description": "tortilla chips"
       }

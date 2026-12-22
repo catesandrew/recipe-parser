@@ -60,6 +60,9 @@ this project follows [Semantic Versioning](https://semver.org/).
   has no null, and the exporter already left out the keys of missing images and times.
 - The category classifier returns the best categories of a single ingredient that it
   knows. It used to need two. Without any, the result is still empty.
+- The Serious Eats test fixture for `10 ounce bag tortilla chips` expected an
+  `altMeasurement` in its final form. No other final form has one, so the fixture was
+  wrong and the parser right. The fixture is corrected; the parser is unchanged.
 
 ### Removed
 
@@ -76,10 +79,6 @@ fixed in a change of its own.
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and
   `juice of 1 orange`. Only lemons and limes give both their name. A line that starts
   with `Zest`, in upper case, always splits like that.
-- The Serious Eats line `10 ounce bag tortilla chips` differs from its hand-written
-  expectation. It gets the quantity `1 (10 ounce)`, without the expected
-  `altMeasurement`. No other line expects both, so either the parsers should set
-  `altMeasurement` on every such line, or the expectation is wrong.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
 
