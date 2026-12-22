@@ -76,13 +76,20 @@ describe('generic scraper', function() {
   });
 
   it('should keep the lines that a parser throws on', async function() {
+    var parser = recipeParser.getParser('generic');
     var recipe = (await scrape(
-      { name: 'Test', recipeIngredient: ['1 cup sugar (organic)', '2 limes'] },
-      recipeParser.getParser('se')
+      { name: 'Test', recipeIngredient: ['1 cup sugar', 'bad line', '2 limes'] },
+      {
+        parseIngredient: function(text) {
+          if (text === 'bad line') { throw new TypeError('Cannot parse'); }
+          return parser.parseIngredient(text);
+        }
+      }
     ))[0];
 
     expect(recipe.ingredients).toStrictEqual([
-      { description: '1 cup sugar (organic)' },
+      { quantity: '1', measurement: 'cup', description: 'sugar' },
+      { description: 'bad line' },
       { quantity: '2', description: 'limes' }
     ]);
   });

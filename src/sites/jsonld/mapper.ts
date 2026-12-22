@@ -71,7 +71,7 @@ function mapImage(src: string | undefined, base: string): Recipe['image'] {
 }
 
 // A line that `parser` throws on is kept as a description. Otherwise it would end
-// the list, because the parsers of the other sites throw on some lines.
+// the list. The caller can pass any parser, so it may throw.
 function keepLines(parser: IngredientParser): IngredientParser {
   return {
     parseIngredient(text) {

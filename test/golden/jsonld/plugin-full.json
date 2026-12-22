@@ -50,7 +50,20 @@
         }
       }
     ],
-    "categories": [],
+    "categories": [
+      {
+        "id": 45,
+        "name": "Brownies"
+      },
+      {
+        "id": 34,
+        "name": "Muffins"
+      },
+      {
+        "id": 65,
+        "name": "Macaroni"
+      }
+    ],
     "procedures": [
       {
         "text": "Step one text."
