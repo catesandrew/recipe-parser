@@ -623,6 +623,48 @@ function countsThings(quantity: string, description: string): boolean {
   return /^one$|half|third|quarter/i.test(quantity) || plural(last) === last;
 }
 
+const extraAmount = new RegExp(`(?<!\\S)(?:plus |\\+ ?)(?=${number})`, 'gi');
+
+// Whether the amount at the start of `text` is of the same food as `name`: '2 tablespoons',
+// '2 tablespoons more', '2 tablespoons melted' or '2 tablespoons butter', after 'butter'.
+function isSameFood(text: string, name: string): boolean {
+  const parsed = parseAmount(text);
+  if (!parsed) return true;
+  const rest = findLeadingUnit(parsed.rest)?.rest ?? parsed.rest;
+  const [other = ''] = rest.split(
+    /[,;(+]|(?<!\S)(?:as|for|if|plus|to)(?!\S)/i,
+    1,
+  );
+  const lastWord = (words: string) =>
+    trimPunctuation(words.trim()).split(' ').at(-1)?.toLowerCase() ?? '';
+  const last = lastWord(other);
+  return (
+    /^$|^(?:additional|extra|more)$|[^e]ed$/.test(last) ||
+    plural(last) === plural(lastWord(name))
+  );
+}
+
+// '1 cup milk plus 2 tablespoons' and '1 cup sugar, plus 2 tablespoons for dusting' need more
+// than the 1 cup. The amount of another food, as in '2 eggs plus 1 yolk', changes nothing. The
+// 'plus' of '1 cup plus 2 tablespoons milk' is already in the amount.
+function checkExtra(
+  normalized: NormalizedQuantity,
+  { description = '', direction = '' }: Ingredient,
+): NormalizedQuantity {
+  if (normalized.amount === undefined) return normalized;
+  const name = cleanText(description);
+  const line = cleanText(`${name} ${direction}`);
+  const known = cleanText(normalized.text).match(extraAmount)?.length ?? 0;
+  const extras = [...line.matchAll(extraAmount)].slice(known);
+  const food = name.slice(0, extras[0]?.index);
+  const extra = extras.find(({ index, 0: plus }) =>
+    isSameFood(line.slice(index + plus.length), food),
+  );
+  return extra
+    ? unclear(`${normalized.text} ${start(line.slice(extra.index))}`)
+    : normalized;
+}
+
 function normalizeOne(ingredient: Ingredient): Ingredient {
   const {
     quantity,
@@ -633,7 +675,10 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
 
   if (quantity || /^[\u00bc-\u00be\u2150-\u215e]/.test(description)) {
     const { text, isClear } = findAmountText(ingredient);
-    const normalized = isClear ? normalizeQuantity(text) : unclear(text);
+    const normalized = checkExtra(
+      isClear ? normalizeQuantity(text) : unclear(text),
+      ingredient,
+    );
     const isCount =
       normalized.amount !== undefined && !normalized.unit && !measurement;
     return {
@@ -649,7 +694,10 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
   const worded = findWordNumber(ingredient);
   if (worded) {
     const { text, isClear } = findAmountText(worded);
-    const normalized = isClear ? normalizeQuantity(text) : unclear(text);
+    const normalized = checkExtra(
+      isClear ? normalizeQuantity(text) : unclear(text),
+      worded,
+    );
     const { quantity: number = '', description: name = '' } = worded;
     if (normalized.unit || normalized.uncertain) {
       return { ...ingredient, normalized };
