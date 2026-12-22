@@ -483,7 +483,9 @@ describe('aisles', function() {
     ['tuna in oil', 'Canned'], ['Tuna in olive oil', 'Canned'], ['potato chips', 'Pantry and Baking'],
     ['pumpkin pie spice', 'Spices'], ['lemon extract', 'Pantry and Baking'], ['apple butter', 'Condiments'],
     ['canned tomatoes', 'Canned'], ['crushed red pepper', 'Spices'], ['crushed pineapple', 'Canned'], ['tomatoes with garlic salt', 'Produce'],
-    ['mozzarella in water', 'Dairy'], ['frozen corn with butter', 'Frozen']
+    ['mozzarella in water', 'Dairy'], ['frozen corn with butter', 'Frozen'],
+    ['chili flakes', 'Spices'], ['red chili flakes', 'Spices'], ['granulated garlic', 'Spices'], ['powdered ginger', 'Spices'],
+    ['dried minced onion', 'Spices'], ['chili paste', 'Condiments'], ['hot pepper sauce', 'Condiments'], ['coconut cream', 'Canned']
   ].forEach(function(row) {
     it('should find ' + row[0] + ' in ' + row[1], function() {
       expect(shopping.findAisle(row[0])).toBe(row[1]);
@@ -675,6 +677,106 @@ describe('names with two meanings', function() {
     expect(itemsFor(['1 teaspoon pepper', '2 peppers']).map(function(item) { return [item.name, item.pantry]; }))
       .toStrictEqual([['peppers', false], ['pepper', true]]);
   });
+});
+
+describe('spoons and whole food', function() {
+  // The last words of the names that are one product in both. A longer list needs a reason.
+  var same = /\b(?:butter|cream|flour|honey|jam|juice|milk|oil|salt|sauce|sugar|syrup|vinegar|water|wine)s?$/i;
+
+  // The lines that are merged, for each item.
+  var groupsOf = function(site, lines) {
+    return itemsOf(build(lines.map(function(line, i) {
+      return { id: 'r' + i, ingredients: typeof line === 'string' ? recipeParser.parseIngredient(site, line) : [line] };
+    }))).map(function(item) {
+      return item.sources.map(function(source) { return lines[source.slice(1)]; });
+    });
+  };
+
+  ['ci', 'se'].forEach(function(site) {
+    [
+      [['2 red peppers'], ['red pepper to taste', 'pinch of red pepper', '1 teaspoon red pepper']],
+      [['1 bunch coriander', '1 cup coriander'], ['1 teaspoon coriander', '1 pinch coriander', 'coriander to taste']],
+      [['1 bulb fennel', '2 fennel'], ['1 teaspoon fennel', '2 tablespoons fennel']],
+      [['2 limes', '1 pound limes'], ['limes for serving', 'limes as needed', 'limes, for serving']],
+      [['4 cloves'], ['1 teaspoon cloves', '1 dash cloves', 'a pinch of cloves']],
+      [['1 bunch parsley', '2 sprigs parsley'], ['1 splash parsley', '3 drops parsley', 'pinch parsley']],
+      [['2 chilies'], ['chili to taste', 'pinch of chili', '1 teaspoon chili']]
+    ].forEach(function(groups) {
+      it('should keep ' + groups[0].join(', ') + ' and ' + groups[1].join(', ') + ' apart with the parser ' + site, function() {
+        expect(groupsOf(site, groups.flat()).sort()).toStrictEqual(groups.slice().sort());
+      });
+    });
+
+    it('should merge both forms of the names in the list with the parser ' + site, function() {
+      [
+        ['2 tablespoons butter', '1 stick butter'], ['1 tablespoon sugar', '1 cup sugar'], ['1 teaspoon olive oil', '1 bottle olive oil'],
+        ['2 tablespoons soy sauce', '1 cup soy sauce'], ['1 pinch salt', '1 box salt', 'salt to taste']
+      ].forEach(function(lines) {
+        expect(groupsOf(site, lines)).toStrictEqual([lines]);
+      });
+    });
+
+    it('should let a line without an amount join what is there with the parser ' + site, function() {
+      expect(groupsOf(site, ['coriander', '1 teaspoon coriander'])).toStrictEqual([['coriander', '1 teaspoon coriander']]);
+      expect(groupsOf(site, ['1 bunch coriander', 'coriander'])).toStrictEqual([['1 bunch coriander', 'coriander']]);
+      [['coriander', '1 teaspoon coriander', '1 bunch coriander'], ['1 bunch coriander', '1 teaspoon coriander', 'coriander']]
+        .forEach(function(lines) {
+          expect(groupsOf(site, lines)).toContainEqual(['1 teaspoon coriander']);
+        });
+    });
+
+    it('should read the turns of a mill and a smidgen with the parser ' + site, function() {
+      var recipes = ['3 turns pepper', '2 grinds of pepper', '1 turn of the mill pepper', '1 smidgen pepper', '2 turnips']
+        .map(function(line, i) { return { id: 'r' + i, ingredients: recipeParser.parseIngredient(site, line) }; });
+
+      expect(itemsOf(build(recipes)).map(function(item) { return [item.name, item.amounts, item.notes]; })).toStrictEqual([
+        ['turnips', [{ amount: 2, unit: 'each' }], []], ['pepper', [{ amount: 6, unit: 'grind' }], ['1 smidgen']]
+      ]);
+    });
+  });
+
+  it('should find the form of an amount that is not clear in its text', function() {
+    var lines = [
+      ['2', 'blobs'], ['1 cup minus 2', 'tablespoons'], ['1 teaspoon minus 1', 'pinch'], [undefined, 'pinch']
+    ].map(function(row) { return { quantity: row[0], measurement: row[1], description: 'fennel' }; });
+
+    expect(groupsOf('ci', lines)).toStrictEqual([lines.slice(0, 2), lines.slice(2)]);
+  });
+
+  it('should not leave "of" in a name', function() {
+    expect(itemsFor(['pinch of red pepper'])[0].name).toBe('red pepper');
+  });
+
+  it('should have the list that the README has', function() {
+    var readme = fs.readFileSync(path.join(import.meta.dirname, '..', 'README.md'), 'utf8').replace(/\s+/g, ' '),
+        words = nameParts.sameInBothForms;
+
+    expect(words).toHaveLength(15);
+    words.forEach(function(word) { expect('red ' + word).toMatch(same); });
+    expect(readme).toContain(words.slice(0, -1).join(', ') + ' and ' + words.at(-1));
+  });
+
+  it('should merge the two forms of a name in the test data only when it is in the list', function() {
+    var names = [...new Set(['cooks-illustrated', 'serious-eats'].flatMap(function(file) {
+          return require('./data/' + file).flatMap(function(entry) {
+            return Object.values(entry).flat().map(function(parsed) { return parsed.description; });
+          });
+        }).concat(inputs.names))].filter(function(name) { return name && !/^\d/.test(name); }), // one starts with its amount
+        spoons = [{ quantity: '1', measurement: 'teaspoon' }, { quantity: '1', measurement: 'pinch' }, { direction: 'to taste' }],
+        wholes = [{ quantity: '2' }, { quantity: '1', measurement: 'bunch' }, { quantity: '1', measurement: 'cup' }],
+        isMerged = function(name) {
+          return spoons.some(function(spoon) {
+            return wholes.some(function(whole) {
+              return groupsOf('ci', [spoon, whole].map(function(amount) {
+                return Object.assign({ description: name }, amount);
+              })).some(function(group) { return group.length > 1; });
+            });
+          });
+        };
+
+    expect(names.length).toBeGreaterThanOrEqual(200);
+    expect(names.filter(isMerged)).toStrictEqual(names.filter(function(name) { return same.test(nameParts.baseName(name)); }));
+  }, 60000);
 });
 
 describe('recipes', function() {

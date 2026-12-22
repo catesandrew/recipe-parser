@@ -198,12 +198,22 @@ wedges`, is in `notes`.
   `or butter`. Of more than 21 alternatives, a note names 20 and counts the rest.
 - The aisles are, in this order: Produce, Bakery, Meat, Seafood, Dairy, Frozen, Pantry
   and Baking, Canned, Condiments, Spices, Beverages and Other. A table of keywords finds
-  the aisle, from the words before `in` or `with`. The category classifier guesses the aisle of what is not in the table, and
-  can be wrong. Its first use takes about 0.3 seconds.
+  the aisle, from the words before `in` or `with`. The category classifier guesses the aisle of
+  what is not in the table. Its first use takes about 0.3 seconds. An aisle is only a suggestion
+  and may be wrong: `1 bunch coriander` is in Spices, for example.
 - `pantry` marks what is usually at home. The default is water, cooking spray, pepper,
   black pepper, ground pepper, and plain, kosher, sea and table salt. The option `pantry`, a
   list of names, replaces the default. Pepper, salt, water and oil do not match when they are
   counted. An item is a staple only if all of its lines are.
+- The amount decides the form of a line. Spoons, pinches, dashes, drops, splashes and turns of
+  the mill are one form, and so are `to taste`, `as needed` and `for serving` without an amount.
+  What is counted, weighed or in cups is the other form. The two are never merged:
+  `1 teaspoon coriander` and `1 bunch coriander` are two items, and so are `1 tablespoon parsley`
+  and `1 bunch parsley`. A wrong merge is worse than a missing one.
+- The exceptions are the same product in both forms. They are the names that end in butter,
+  cream, flour, honey, jam, juice, milk, oil, salt, sauce, sugar, syrup, vinegar, water and wine.
+- A name without any amount, such as `coriander`, joins the form that the list has. If it has
+  both, that is the counted one.
 - Pepper is two things. In spoons, pinches and the like, or without an amount, as in
   `pepper to taste`, it is the spice. Counted, in another unit, in the plural, or with a word
   such as `chopped` or `large`, it is a vegetable: `2 peppers` and `1 cup chopped peppers` are

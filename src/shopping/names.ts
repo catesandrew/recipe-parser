@@ -1,5 +1,5 @@
 import { plural } from '../parsing/inflect';
-import type { Unit } from '../parsing/units';
+import { findUnit, type Unit } from '../parsing/units';
 
 const adverbs: ReadonlySet<string> = new Set([
   'coarsely',
@@ -359,15 +359,97 @@ export function nameWords(name: string): string[] {
     .map(plural);
 }
 
-// Of a food with two meanings, only the spice comes in these units.
-const spiceUnits: ReadonlySet<Unit> = new Set<Unit>([
+/**
+ * How a recipe measures an ingredient. The amount decides it, not the name: `spoon` for
+ * spoons, pinches and `to taste`, and `whole` for what is counted, weighed or in cups.
+ */
+export type Form = 'spoon' | 'whole';
+
+const spoonUnits: ReadonlySet<Unit> = new Set<Unit>([
   'tsp',
   'tbsp',
   'dash',
+  'drop',
   'grind',
   'pinch',
+  'splash',
   'sprinkle',
 ]);
+const seasoning = /\b(?:as needed|for serving|to taste)\b/i;
+
+function formOfUnit(unit: Unit): Form {
+  return spoonUnits.has(unit) ? 'spoon' : 'whole';
+}
+
+/**
+ * Find the form of a line. `amountText` is the amount as the recipe has it, which counts
+ * when it has no clear `unit`. A line such as `cilantro` says nothing, so it has no form.
+ */
+export function findForm(
+  unit: Unit | undefined,
+  amountText: string,
+  remarks: readonly string[],
+): Form | undefined {
+  if (unit) return formOfUnit(unit);
+  // A single letter is rarely a unit: '2 T bone steaks'.
+  const named = amountText
+    .split(/\s+/)
+    .map((word) => (word.length > 1 ? findUnit(word) : undefined))
+    .find((found) => found !== undefined);
+  if (named) return formOfUnit(named);
+  if (/\d/.test(amountText)) return 'whole';
+  return remarks.some((remark) => seasoning.test(remark)) ? 'spoon' : undefined;
+}
+
+/**
+ * The last words of the names that are one product in both forms: 2 tablespoons and 2
+ * sticks of butter. Any other name is two items, because `1 teaspoon coriander` is a
+ * spice and `1 bunch coriander` an herb. A wrong merge is worse than a missing one.
+ */
+export const sameInBothForms: readonly string[] = [
+  'butter',
+  'cream',
+  'flour',
+  'honey',
+  'jam',
+  'juice',
+  'milk',
+  'oil',
+  'salt',
+  'sauce',
+  'sugar',
+  'syrup',
+  'vinegar',
+  'water',
+  'wine',
+];
+const lastWords: ReadonlySet<string> = new Set(sameInBothForms.map(plural));
+
+/**
+ * The keys that a line can have, by which lines are merged. `nameKey` is the key of its
+ * name. A line without a form can have the key of either form.
+ */
+export function formKeys(nameKey: string, form: Form | undefined): string[] {
+  if (lastWords.has(nameKey.slice(nameKey.lastIndexOf(' ') + 1))) {
+    return [nameKey];
+  }
+  // A name key has no parentheses.
+  const spoonKey = `${nameKey} (spoon)`;
+  if (!form) return [nameKey, spoonKey];
+  return [form === 'spoon' ? spoonKey : nameKey];
+}
+
+/**
+ * Choose one key for each line. One without a form joins the form that other lines have,
+ * and the whole food if they have both.
+ */
+export function chooseKeys(lines: readonly (readonly string[])[]): string[] {
+  const known = new Set(
+    lines.filter((keys) => keys.length === 1).map(([key]) => key),
+  );
+  return lines.map((keys) => keys.find((key) => known.has(key)) ?? keys[0]);
+}
+
 // Work that is only done to a vegetable, and types of peppers.
 const vegetableText =
   /\b(?:bell|chopped|cored|cubed|diced|halved|julienned|minced|quartered|seeded|sliced|stemmed|strips|sweet)\b/i;
@@ -377,24 +459,25 @@ const sizedVegetable = /^(?:extra-)?(?:large|medium|small)(?: peppers?)?$/i;
 interface Described {
   name: string;
   quantity?: { unit: Unit } | undefined;
+  form?: Form | undefined;
   notes: readonly string[];
 }
 
-function isVegetable({ name, quantity, notes }: Described): boolean {
+function isVegetable({ name, quantity, form, notes }: Described): boolean {
   if ([name, ...notes].some((text) => vegetableText.test(text))) return true;
-  if (quantity) return !spiceUnits.has(quantity.unit);
+  if (quantity) return form !== 'spoon';
   // A note that starts with a number is an amount that is not clear.
   return (
     /peppers$/i.test(name) ||
     [name, ...notes].some((text) => sizedVegetable.test(text)) ||
-    notes.some((note) => /^\d/.test(note))
+    (form !== 'spoon' && notes.some((note) => /^\d/.test(note)))
   );
 }
 
 // '1 teaspoon chile', but not '1 teaspoon chiles' or '1 teaspoon fresh chile'
 function isGroundChili(line: Described): boolean {
   return (
-    line.quantity !== undefined &&
+    line.form === 'spoon' &&
     !isVegetable(line) &&
     !/s$/i.test(line.name) &&
     ![line.name, ...line.notes].some((text) => /\bfresh\b/i.test(text))
@@ -410,7 +493,7 @@ export function findProduct(line: Described): string {
     case 'pepper':
       return isVegetable(line) ? 'vegetable pepper' : 'pepper';
     case 'red pepper':
-      return line.quantity && !isVegetable(line)
+      return line.form === 'spoon' && !isVegetable(line)
         ? 'ground red pepper'
         : line.name;
     case 'chile':

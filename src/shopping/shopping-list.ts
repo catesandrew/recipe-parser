@@ -16,8 +16,12 @@ import { type Aisle, aisles, findAisle } from './aisles';
 import {
   addVariants,
   baseName,
+  chooseKeys,
   findChoices,
+  findForm,
   findProduct,
+  type Form,
+  formKeys,
   nameWords,
   shorten,
 } from './names';
@@ -107,6 +111,8 @@ interface Line {
   name: string;
   /** What to buy, by which lines are merged. See `findProduct`. */
   product: string;
+  /** Lines of two forms are two items. Without an amount, there is none. */
+  form?: Form;
   quantity?: Quantity;
   notes: string[];
 }
@@ -200,7 +206,8 @@ function splitName(ingredient: Ingredient): { name: string; alt?: string } {
     normalized.text;
 
   const name = removeStart(whole, fraction + taken);
-  if (name) return { name: taken ? name.replace(/^of /i, '') : name, alt };
+  if (name)
+    return { name: name.replace(/^(?:of the mill )?(?:of )?/i, ''), alt };
   const rest = alt && removeStart(`${whole} ${alt}`, fraction + taken);
   // In '2 cloves' the unit is also the name.
   return rest && rest !== alt ? { name: rest } : { name: whole, alt };
@@ -246,6 +253,9 @@ function joinPercentage(ingredient: Ingredient): Ingredient {
   return { ...others, description: quantity + description };
 }
 
+// Units that the normalization takes for the name: '3 turns of the mill pepper'.
+const unknownUnit = /^(turn|smidg[ei]n)s?(?: of the mill)? (?:of )?(?=\S)/i;
+
 function toLine(parsed: Ingredient, labels: readonly string[]): Line {
   const original = joinPercentage(parsed);
   // The check also copies a range, so that the list shares nothing with the argument.
@@ -254,7 +264,10 @@ function toLine(parsed: Ingredient, labels: readonly string[]): Line {
     : normalizeIngredient(original);
   const { amount, unit, kind, note, text, uncertain } =
     ingredient.normalized ?? {};
-  const { name: fullName, alt } = splitName(ingredient);
+  const { name: nameWithUnit, alt } = splitName(ingredient);
+  const [start = '', unitName = ''] =
+    (unit === 'each' && unknownUnit.exec(nameWithUnit)) || [];
+  const fullName = nameWithUnit.slice(start.length);
   const withoutRemarks = fullName.replace(/\([^()]*\)/g, ' ').trim();
   const nameWithTail = withoutRemarks.replace(/\s+/g, ' ') || fullName;
   const ending = tail.exec(nameWithTail)?.[0] ?? '';
@@ -269,7 +282,12 @@ function toLine(parsed: Ingredient, labels: readonly string[]): Line {
   let quantity: Quantity | undefined;
   // Without a unit a number says too little, so keep all of the text.
   let remark = uncertain ? note : text;
-  if (!uncertain && amount !== undefined && unit) {
+  if (unitName && !/^turn$/i.test(unitName)) {
+    remark = `${text} ${unitName.toLowerCase()}`; // of no agreed size
+  } else if (unitName && amount !== undefined) {
+    quantity = { amount, unit: 'grind' };
+    remark = note;
+  } else if (!uncertain && amount !== undefined && unit) {
     const size = kind === 'count' && note ? parseSize(note) : undefined;
     quantity = { amount, unit, ...(size && { size }) };
     remark = size ? undefined : note;
@@ -278,13 +296,15 @@ function toLine(parsed: Ingredient, labels: readonly string[]): Line {
   const notes = [remark, ...rest, ...labels].filter((item): item is string =>
     Boolean(item),
   );
+  const form = unitName ? 'spoon' : findForm(quantity?.unit, text ?? '', rest);
   // The normalization drops the 'large' of 'large pepper', which has no number.
   const product = findProduct({
     name,
     quantity,
+    form,
     notes: [...notes, ingredient.measurement ?? ''],
   });
-  return { name, product, quantity, notes };
+  return { name, product, form, quantity, notes };
 }
 
 // `Array.isArray` alone does not know a read-only array.
@@ -436,8 +456,10 @@ function positionalId(
  * Make one shopping list for some recipes, by aisle of the store.
  *
  * Ingredients with the same name are one item. The case, plurals and words such as
- * `fresh` or `chopped` do not matter. `1 teaspoon pepper` and `2 peppers` are a spice and a
- * vegetable, so they are two items. Amounts are added up when their units convert into
+ * `fresh` or `chopped` do not matter. But what is measured in spoons or pinches, or `to
+ * taste`, is not merged with what is counted, weighed or in cups: `1 teaspoon coriander` and
+ * `1 bunch coriander` are two items. Only a few names, such as butter and flour, are the
+ * same in both. Amounts are added up when their units convert into
  * each other, in the unit of the first one. Other amounts stay apart.
  *
  * The recipes are read in the order of their ids. So the order of the argument does not
@@ -481,35 +503,44 @@ export function buildShoppingList(
         compare(JSON.stringify(a.ingredients), JSON.stringify(b.ingredients)),
     );
 
-  for (const { source, ingredients } of sorted) {
-    for (const line of toLines(ingredients)) {
-      const { name, product, quantity, notes } = line;
-      const key = keyOf(product);
-      if (!key) continue; // nothing to buy
+  const lines = sorted
+    .flatMap(({ source, ingredients }) =>
+      toLines(ingredients).map((line) => ({
+        source,
+        line,
+        nameKey: keyOf(line.product),
+      })),
+    )
+    .filter(({ nameKey }) => nameKey); // or else there is nothing to buy
+  const keys = chooseKeys(
+    lines.map(({ line, nameKey }) => formKeys(nameKey, line.form)),
+  );
 
-      let item = items.get(key);
-      if (!item) {
-        item = {
-          name,
-          product,
-          amounts: [],
-          bySize: new Map(),
-          notes: new Set(),
-          sources: new Set(),
-          pantry: true,
-        };
-        items.set(key, item);
-      }
-      item.pantry &&= isStaple(line, pantry.get(key));
-
-      const shown = item.name.toLowerCase();
-      for (const word of findChoices(name)) {
-        if (!shown.includes(word)) item.notes.add(word);
-      }
-      for (const note of notes) item.notes.add(note);
-      item.sources.add(source);
-      if (quantity) addQuantity(item, quantity, baseName(name));
+  for (const [index, { source, line, nameKey }] of lines.entries()) {
+    const { name, product, quantity, notes } = line;
+    const key = keys[index];
+    let item = items.get(key);
+    if (!item) {
+      item = {
+        name,
+        product,
+        amounts: [],
+        bySize: new Map(),
+        notes: new Set(),
+        sources: new Set(),
+        pantry: true,
+      };
+      items.set(key, item);
     }
+    item.pantry &&= isStaple(line, pantry.get(nameKey));
+
+    const shown = item.name.toLowerCase();
+    for (const word of findChoices(name)) {
+      if (!shown.includes(word)) item.notes.add(word);
+    }
+    for (const note of notes) item.notes.add(note);
+    item.sources.add(source);
+    if (quantity) addQuantity(item, quantity, baseName(name));
   }
 
   // Two items of one aisle differ in more than the case of their names.
