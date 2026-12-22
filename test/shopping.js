@@ -518,6 +518,64 @@ describe('pantry', function() {
     expect(itemsOf(build([names.map(function(name) { return { description: name }; })]))).toHaveLength(6);
   });
 
+  ['ci', 'se'].forEach(function(site) {
+    // The items of a line, each with whether it is a staple.
+    var check = function(line, options) {
+      var ingredients = recipeParser.parseIngredient(site, line);
+      return itemsOf(build([{ id: 'a', ingredients: ingredients }], options)).map(function(item) { return item.pantry; });
+    };
+
+    [
+      'salt to taste', 'pepper to taste', 'kosher salt, to taste', 'black pepper to taste', 'salt as needed',
+      'water as needed', 'pepper for serving', '1 teaspoon salt, plus more to taste', 'salt plus more for serving',
+      'pepper', 'ground pepper', 'freshly ground pepper', 'freshly ground black pepper', '1 teaspoon pepper',
+      '1/4 teaspoon freshly ground black pepper', '1 tablespoon ground pepper', 'a pinch of pepper', 'pinch pepper',
+      '1 teaspoon salt', '2 cups water', '8 ounces water', '1/2 cup kosher salt'
+    ].forEach(function(line) {
+      it('should mark ' + line + ' with the parser ' + site, function() {
+        expect(check(line)).toStrictEqual([true]);
+      });
+    });
+
+    ['salt and pepper to taste', 'Salt and freshly ground black pepper to taste'].forEach(function(line) {
+      it('should mark both of ' + line + ' with the parser ' + site, function() {
+        expect(check(line)).toStrictEqual([true, true]);
+      });
+    });
+
+    // Vegetables, other products, and what nobody counts.
+    [
+      '1 pepper', '2 peppers', '1 large pepper', 'peppers', '2 to 3 peppers', '1 dozen peppers', '1 cup chopped pepper',
+      '1 cup pepper, diced', '1 pound pepper', '2 cups peppers', 'pepper, sliced', '1 bell pepper', '2 peppers, to taste',
+      '1 water chestnut', '1 water', '2 salts', 'olive oil', '1 oil', 'oil for serving', 'salt cod to taste'
+    ].forEach(function(line) {
+      it('should not mark ' + line + ' with the parser ' + site, function() {
+        expect(check(line)).toStrictEqual([false]);
+      });
+    });
+
+    it('should count what is on the list of the caller with the parser ' + site, function() {
+      expect(check('2 eggs', { pantry: ['egg'] })).toStrictEqual([true]);
+      expect(check('2 peppers', { pantry: ['peppers'] })).toStrictEqual([true]);
+      expect(check('2 peppers', { pantry: ['pepper'] })).toStrictEqual([false]);
+      expect(check('1 tablespoon oil', { pantry: ['oil'] })).toStrictEqual([true]);
+      expect(check('1 oil', { pantry: ['oil'] })).toStrictEqual([false]);
+    });
+  });
+
+  it('should not mark an item that is a vegetable in one of the recipes', function() {
+    [['1 teaspoon pepper', '2 peppers'], ['2 peppers', '1 teaspoon pepper']].forEach(function(lines) {
+      expect(itemsFor(lines).map(function(item) { return item.pantry; })).toStrictEqual([false]);
+    });
+  });
+
+  it('should move what is not the name to the notes', function() {
+    expect(itemsFor(['pepper', 'pepper to taste']).map(function(item) { return [item.name, item.notes]; }))
+      .toStrictEqual([['pepper', ['to taste']]]);
+    expect(itemsFor(['1 cup chives plus more for serving', 'to taste']).map(function(item) { return [item.name, item.notes]; }))
+      .toStrictEqual([['chives', ['plus more for serving']], ['to taste', ['to taste']]]);
+  });
+
   it('should take other staples', function() {
     expect(staples(names, { pantry: ['Flours'] })).toStrictEqual(['flour']);
     expect(staples(names, { pantry: [] })).toStrictEqual([]);

@@ -201,8 +201,11 @@ wedges`, is in `notes`.
   the aisle, from the words before `in` or `with`. The category classifier guesses the aisle of what is not in the table, and
   can be wrong. Its first use takes about 0.3 seconds.
 - `pantry` marks what is usually at home. The default is water, cooking spray, pepper,
-  black pepper, and plain, kosher, sea and table salt. The option `pantry`, a list of
-  names, replaces the default.
+  black pepper, ground pepper, and plain, kosher, sea and table salt. The option `pantry`, a
+  list of names, replaces the default. Pepper, salt, water and oil do not match when they are
+  counted: `2 peppers` are vegetables. So is pepper in the plural, chopped, or in another unit
+  than spoons, pinches and the like. An item is a staple only if all of its lines are.
+- `to taste`, `as needed` and `for serving` after a name are notes: `salt to taste` is `salt`.
 
 ## Other exports
 
