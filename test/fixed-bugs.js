@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 
-var parseIngredient = require('../').parseIngredient;
+var parseIngredient = require('../').parseIngredient,
+    mapTimes = require('../dist/sites/mapping').mapTimes;
 
 // One block for each bug that 1.0.0 fixed.
 
@@ -211,5 +212,49 @@ describe('categories of a single known ingredient', function() {
   it('should be empty when no ingredient is known', function() {
     expect(guess([])).toStrictEqual([]);
     expect(guess(['unknownium', 'xyzzy'])).toStrictEqual([]);
+  });
+});
+
+describe('decimals with three or more digits', function() {
+  ['fn', 'ci', 'se'].forEach(function(site) {
+    [
+      ['1.125 cups milk', '1.125', 'cups', 'milk'],
+      ['2.125 cups milk', '2.125', 'cups', 'milk'],
+      ['0.333 cup milk', '0.333', 'cup', 'milk'],
+      ['3.14159 pounds beef', '3.14159', 'pounds', 'beef'],
+      ['1.125 to 2.375 cups milk', '1.125 to 2.375', 'cups', 'milk'],
+      ['1.5 cups milk', '1.5', 'cups', 'milk'],
+      ['1.25 to 2 cups milk', '1.25 to 2', 'cups', 'milk']
+    ].forEach(function([line, quantity, measurement, description]) {
+      it('should read `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual({ quantity, measurement, description });
+      });
+    });
+
+    it('should read `10.125 oz milk` for ' + site, function() {
+      // `oz` is not a known measurement.
+      expect(parseIngredient(site, '10.125 oz milk')).toStrictEqual({
+        quantity: '10.125', description: 'oz milk'
+      });
+    });
+
+    it('should read 100,000 digits in less than 200 ms of CPU time for ' + site, function() {
+      ['9'.repeat(100000), '1.' + '9'.repeat(100000)].forEach(function(number) {
+        var start = process.cpuUsage();
+        var parsed = parseIngredient(site, number + ' cups milk');
+        var used = process.cpuUsage(start);
+
+        expect(parsed.quantity === number).toBe(true);
+        expect((used.user + used.system) / 1000).toBeLessThan(200);
+      });
+    });
+  });
+
+  it('should be read in the times of a page', function() {
+    expect(mapTimes({ prepTime: '1.125 hours', totalTime: '90.125 minutes' })).toStrictEqual([
+      { kind: 9, hours: 1, minutes: 7 },
+      { kind: 30, hours: 1, minutes: 30 }
+    ]);
+    expect(mapTimes({ prepTime: '1.25 hours' })).toStrictEqual([{ kind: 9, hours: 1, minutes: 15 }]);
   });
 });

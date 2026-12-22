@@ -94,8 +94,8 @@ export function mapIngredients(
 }
 
 // Each matches an optional whole number and an optional fraction.
-const hoursRe = /(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *hours?.*$/;
-const minutesRe = /(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *minutes?.*$/;
+const hoursRe = /(\d+(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)? *hours?.*$/;
+const minutesRe = /(\d+(?:\.\d+)?(?! *\/))? *(\d+ *\/ *\d+)? *minutes?.*$/;
 
 // '1 1/2 hours 5 minutes' --> 95
 function parseMinutes(text: string): number {
