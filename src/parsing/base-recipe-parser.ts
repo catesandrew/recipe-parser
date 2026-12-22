@@ -329,7 +329,8 @@ abstract class BaseRecipeParser implements IngredientParser {
     // if first word contained in parentheses is `or` then split
     // think of it as an alternate ingredient.
     //   ex, (or cracked white peppercorns) vs (sweet or bittersweet)
-    if (parentheses && parentheses.startsWith('or')) {
+    // `(organic)` is a note.
+    if (parentheses && /^or\s/.test(parentheses)) {
       descriptions.push(this.splitOr(parentheses)[1]);
       const ors = this.adjustOrSplit(descriptions, parentheses);
       if (ors) {

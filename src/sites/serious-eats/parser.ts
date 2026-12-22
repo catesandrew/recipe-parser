@@ -313,8 +313,6 @@ class SeriousEatsParser extends BaseRecipeParser {
         ];
       }
     } else if (descriptions.length > 1) {
-      // FROZEN BUG: parentheses such as `(organic)` start with `or` but do not split,
-      // so the second description is undefined and regexIndexOf throws.
       if (regexIndexOf(second, /^minced\s+to\s+paste$/) >= 0) {
         // eg: 'medium clove garlic pressed through a garlic press or minced to paste'
         // [ 'clove garlic pressed through a garlic press', 'minced to paste' ]
