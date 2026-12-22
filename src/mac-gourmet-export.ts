@@ -37,7 +37,7 @@ function exportIngredient(ingredient: Ingredient): ExportedIngredient {
   }
 
   return {
-    DESCRIPTION: ingredient.description,
+    DESCRIPTION: ingredient.description || '',
     DIRECTION: substituteDegree(substituteFraction(direction)),
     INCLUDED_RECIPE_ID: -1,
     IS_DIVIDER: false,
@@ -115,7 +115,7 @@ class MacGourmetExport {
       INGREDIENTS_TREE: exportIngredients(item.ingredients),
       KEYWORDS: item.tags ? item.tags.join(', ') : '',
       MEASUREMENT_SYSTEM: 0, // US Standard
-      NAME: item.title,
+      NAME: item.title || '',
       NOTE: '',
       NOTES_LIST: (item.notes || []).map(({ text, image, order, kind }, i) => ({
         NOTE_TEXT: text,

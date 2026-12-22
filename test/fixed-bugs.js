@@ -133,6 +133,31 @@ describe('missing values in a plist', function() {
   });
 });
 
+describe('missing names in the MacGourmet file', function() {
+  var recipe = {
+    ingredients: [
+      { quantity: '1', measurement: 'cup' },
+      { description: 'Garnish', isDivider: true, ingredients: [{ direction: 'chopped' }] }
+    ],
+    parsedUrl: {}
+  };
+  var exported = require('../').getExporter('mgd').exportRecipe(recipe, 'Serious Eats');
+
+  it('should be empty, like the other missing texts', function() {
+    expect(exported.NAME).toBe('');
+    expect(exported.INGREDIENTS_TREE[0]).toMatchObject({ DESCRIPTION: '', DIRECTION: '', QUANTITY: '1' });
+    expect(exported.INGREDIENTS_TREE[1].INGREDIENTS[0]).toMatchObject({ DESCRIPTION: '', DIRECTION: 'chopped' });
+  });
+
+  it('should keep their keys in the plist, unlike missing optional values', function() {
+    var plist = require('../dist/export/plist').stringify(exported);
+
+    expect(plist).toContain('<key>NAME</key>\n<string></string>');
+    expect(plist).toContain('<key>DESCRIPTION</key>\n<string></string>');
+    expect(plist).not.toMatch(/PUBLICATION_PAGE|YIELD/);
+  });
+});
+
 describe('categories of a single known ingredient', function() {
   var CategoryClassifier = require('../dist/category-classifier'),
       guess = function(ingredients) { return new CategoryClassifier().guessCategories(ingredients); };
