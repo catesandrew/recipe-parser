@@ -174,7 +174,19 @@ describe('options', function() {
     ['pepper', '1 cup chopped peppers', false], ['peppers', 'pepper to taste', false],
     ['3 peppers', '1 pepper', true], ['peppers', '1 cup chopped peppers', true], ['pepper', '1 teaspoon pepper', true],
     ['2 chiles', '1 teaspoon chile', false], ['1 teaspoon cinnamon', '1 stick cinnamon', false],
-    ['cinnamon sticks', '1 stick cinnamon', true], ['salt', '1 teaspoon salt', true], ['salt', '1 teaspoon sea salt', false]
+    ['cinnamon sticks', '1 stick cinnamon', true], ['salt', '1 teaspoon salt', true], ['salt', '1 teaspoon sea salt', false],
+    // Spoons are not the whole food, and the other way around.
+    ['red pepper to taste', '2 red peppers', false], ['2 red peppers', 'red pepper to taste', false],
+    ['red pepper flakes', '2 red peppers', false], ['2 red peppers', '1 teaspoon red pepper flakes', false],
+    ['2 red peppers', 'pinch of red pepper', false], ['1 teaspoon red pepper', '2 red peppers', false],
+    ['1 bunch coriander', '1 teaspoon coriander', false], ['1 teaspoon coriander', '1 bunch coriander', false],
+    ['1 bulb fennel', '1 teaspoon fennel', false], ['1 teaspoon fennel', '1 bulb fennel', false],
+    ['1 teaspoon coriander', '1 pinch coriander', true], ['1 bunch coriander', '1 cup coriander', true],
+    // One product in both.
+    ['1 stick unsalted butter', '1 tablespoon unsalted butter', true], ['1 bottle olive oil', '1 tablespoon olive oil', true],
+    // Only a name is both.
+    ['coriander', '1 teaspoon coriander', true], ['coriander', '1 bunch coriander', true],
+    ['1 teaspoon coriander', 'coriander', true], ['1 bunch coriander', 'coriander', true]
   ].forEach(function(row) {
     it('should ' + (row[2] ? '' : 'not ') + 'take ' + row[0] + ' for ' + row[1], function() {
       ['ci', 'se'].forEach(function(site) {
@@ -183,6 +195,19 @@ describe('options', function() {
         expect([result.have.length, result.missingCount]).toStrictEqual(row[2] ? [1, 0] : [0, 1]);
       });
     });
+  });
+
+  it('should need both forms of a name', function() {
+    var lines = ['1 bunch coriander', '1 teaspoon coriander', 'coriander'];
+
+    expect(check([], lines).missing.map(function(item) { return item.amounts; }))
+      .toStrictEqual([[{ amount: 1, unit: 'bunch' }], [{ amount: 1, unit: 'tsp' }]]);
+    expect(check(['2 teaspoons coriander'], lines)).toMatchObject({ coverage: 0.5, missingCount: 1 });
+    expect(check(['1 bunch coriander', '2 teaspoons coriander'], lines).coverage).toBe(1);
+    // The line without an amount is the one spice.
+    expect(check(['1 bunch coriander'], ['coriander', '1 teaspoon coriander'])).toMatchObject({ coverage: 0, missingCount: 1 });
+    expect(check(['1 lemon', '1 teaspoon lemon'], ['zest of 1 lemon']).have).toStrictEqual(['lemon']);
+    expect(check(['1 teaspoon lemon'], ['zest of 1 lemon']).have).toStrictEqual([]);
   });
 
   it('should tell pepper the spice from peppers', function() {

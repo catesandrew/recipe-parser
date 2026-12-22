@@ -1,7 +1,7 @@
 import CooksIllustratedParser from '../cooks-illustrated-parser';
 import type { IngredientParser } from '../model/ingredient';
 import { type Amount, convertQuantity } from '../parsing/units';
-import { baseName, findProduct } from '../shopping/names';
+import { baseName, chooseKeys, findProduct, formKeys } from '../shopping/names';
 import {
   addQuantity,
   compare,
@@ -75,7 +75,8 @@ interface Stock extends Sums {
 
 /** An ingredient that a recipe needs. */
 interface Need {
-  key: string;
+  /** The keys of the stock that can be it. See `formKeys`. */
+  keys: readonly string[];
   name: string;
   amounts: Quantity[];
   notes: string[];
@@ -104,7 +105,7 @@ interface Source {
   available: number;
 }
 
-/** The key and the base name of an ingredient. */
+/** The key of the name and the base name of an ingredient. */
 interface NameFinder {
   findKey: (name: string) => string;
   findBase: (name: string) => string;
@@ -149,16 +150,17 @@ function toWhole(line: Line, parser: IngredientParser): Line {
 
   const [fruit, ...others] = parseHave(whole.replace(/^an? /i, '1 '), parser);
   if (others.length > 0 || fruit?.quantity?.unit !== 'each') return line;
-  const { name, product, quantity, notes } = fruit;
+  const { name, product, form, quantity, notes } = fruit;
   return part.toLowerCase() === 'juice'
     ? {
         ...line,
         name,
         product,
+        form,
         quantity,
         notes: ['juice only', ...notes, ...line.notes],
       }
-    : { ...line, name, product, notes: [line.name, ...line.notes] };
+    : { ...line, name, product, form, notes: [line.name, ...line.notes] };
 }
 
 function takeStock(
@@ -172,29 +174,33 @@ function takeStock(
     .sort(compare)
     .flatMap((text) => parseHave(text, parser));
 
-  for (const { name, product, quantity, notes } of lines) {
-    const key = findKey(product);
-    if (!key || quantity?.amount === 0) continue;
+  for (const { name, product, form, quantity, notes } of lines) {
+    const nameKey = findKey(product);
+    if (!nameKey || quantity?.amount === 0) continue;
 
-    const stock = stocks.get(key) ?? {
-      amounts: [],
-      bySize: new Map(),
-      notes: new Set(),
-      isClear: true,
-      hasAmount: false,
-    };
-    if (quantity) addQuantity(stock, quantity, findBase(name));
-    stocks.set(key, {
-      ...stock,
-      isClear: stock.isClear && quantity !== undefined,
-      hasAmount: stock.hasAmount || quantity !== undefined || notes.length > 0,
-    });
+    // Only a name is enough for both forms.
+    for (const key of formKeys(nameKey, form)) {
+      const stock = stocks.get(key) ?? {
+        amounts: [],
+        bySize: new Map(),
+        notes: new Set(),
+        isClear: true,
+        hasAmount: false,
+      };
+      if (quantity) addQuantity(stock, quantity, findBase(name));
+      stocks.set(key, {
+        ...stock,
+        isClear: stock.isClear && quantity !== undefined,
+        hasAmount:
+          stock.hasAmount || quantity !== undefined || notes.length > 0,
+      });
+    }
   }
   return stocks;
 }
 
 function toNeed(
-  key: string,
+  keys: readonly string[],
   lines: readonly Line[],
   { findBase }: NameFinder,
 ): Need {
@@ -208,7 +214,7 @@ function toNeed(
     if (quantity) addQuantity(sums, { ...quantity }, findBase(name));
   }
   return {
-    key,
+    keys,
     name,
     amounts: sums.amounts,
     notes: [...sums.notes],
@@ -218,16 +224,33 @@ function toNeed(
 
 // The needs of a recipe. Each is a list of alternatives, mostly of only one.
 function findNeeds(lines: readonly Line[], names: NameFinder): Need[][] {
-  const { findKey } = names;
+  const keysOfLines = lines.map((line) =>
+    formKeys(names.findKey(line.product), line.form),
+  );
+  const chosen = chooseKeys(keysOfLines);
   const groups = Map.groupBy(
-    lines,
-    (line) => line.choice ?? findKey(line.product),
+    lines.map((line, index) => ({
+      line,
+      keys: keysOfLines[index],
+      key: chosen[index],
+    })),
+    ({ line, key }) => line.choice ?? key,
   );
-  return [...groups].map(([group, members]) =>
-    typeof group === 'string'
-      ? [toNeed(group, members, names)]
-      : members.map((line) => toNeed(findKey(line.product), [line], names)),
-  );
+  return [...groups].map(([group, members]) => {
+    if (typeof group !== 'string') {
+      return members.map(({ line, keys }) => toNeed(keys, [line], names));
+    }
+    // One line with a form is enough to know the form of all.
+    const { keys } =
+      members.find((member) => member.keys.length === 1) ?? members[0];
+    return [
+      toNeed(
+        keys,
+        members.map(({ line }) => line),
+        names,
+      ),
+    ];
+  });
 }
 
 // Conversions and sums have rounding errors: 16 teaspoons are a little less than 1/3 cup.
@@ -322,7 +345,10 @@ function matchAll(
     ...needs.filter((need) => !isSingle(need)),
   ]) {
     const best = alternatives
-      .map((need) => match(need, stocks.get(need.key), used, names))
+      .map((need) => {
+        const key = need.keys.find((candidate) => stocks.has(candidate));
+        return match(need, key ? stocks.get(key) : undefined, used, names);
+      })
       .reduce((first, other) => (other.part > first.part ? other : first));
     for (const [quantity, amount] of best.taken) {
       used.set(quantity, (used.get(quantity) ?? 0) + amount);
@@ -390,7 +416,8 @@ function rate(
  * Rank recipes by how many of their ingredients are there.
  *
  * `have` holds names, such as `flour`, or amounts and names, such as `2 eggs`. Names match
- * as in `buildShoppingList`: `2 peppers` are not `1 teaspoon pepper`. A table adds synonyms,
+ * as in `buildShoppingList`: `1 bunch coriander` is not `1 teaspoon coriander`. A name
+ * without an amount is both. A table adds synonyms,
  * such as `scallion` and `green onion`.
  *
  * Each ingredient has the weight 1. Staples and ingredients that are optional or a garnish
