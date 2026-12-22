@@ -119,6 +119,9 @@ describe('merging', function() {
     ['one and a half cups milk', [['milk', [{ amount: 1.5, unit: 'cup' }], []]]],
     ['1 or 2 cups milk', [['milk', [{ amount: { min: 1, max: 2 }, unit: 'cup' }], []]]],
     ['1 and 2 cups milk', [['milk', [], ['1 and 2']]]],
+    ['1 cup and 2 tablespoons milk', [['milk', [{ amount: 1.125, unit: 'cup' }], []]]],
+    ['1 pound and 4 ounces beef', [['beef', [{ amount: 1.25, unit: 'lb' }], []]]],
+    ['1 pound and 450 grams beef', [['beef', [], ['1 pound and 450 grams']]]],
     ['1 or 1/2 cup milk', [['milk', [], ['1 or 1/2']]]],
     ['1 cup sugar and a pinch of salt',
       [['sugar', [{ amount: 1, unit: 'cup' }], []], ['salt', [{ amount: 1, unit: 'pinch' }], []]]]
@@ -293,6 +296,29 @@ describe('notes', function() {
     it('should not guess the amount of ' + row[0], function() {
       expect(notesFor([recipeParser.parseIngredient('ci', row[0])])).toStrictEqual(row[1]);
     });
+  });
+
+  it('should not count an ingredient that lost its unit in a flat list', function() {
+    ['ci', 'se'].forEach(function(site) {
+      var parse = function(line) { return recipeParser.parseIngredient(site, line); },
+          beef = ['beef', [{ amount: 2, unit: 'lb' }], []],
+          pork = ['pork', [], ['2']];
+
+      expect(notesFor(parse('2 lb beef and pork'))).toStrictEqual([beef, pork]);
+      expect(notesFor([parse('2 lb beef and pork')])).toStrictEqual([beef, pork]);
+      expect(notesFor([parse('1 cup milk'), parse('2 lb beef and pork')].flat()))
+        .toStrictEqual([beef, pork, ['milk', [{ amount: 1, unit: 'cup' }], []]]);
+      expect(notesFor([parse('1 cup milk'), parse('2 lb beef and pork and veal')].flat()).slice(0, 3))
+        .toStrictEqual([beef, pork, ['veal', [], ['2']]]);
+    });
+  });
+
+  it('should count the next line of a flat list', function() {
+    expect(notesFor(['1 cup milk', '2 lb beef', '2 onions', '1 lb pork', '1 egg'].map(function(line) {
+      return recipeParser.parseIngredient('ci', line);
+    })).map(function(row) { return [row[0], row[1][0].amount, row[1][0].unit]; })).toStrictEqual([
+      ['onions', 2, 'each'], ['beef', 2, 'lb'], ['pork', 1, 'lb'], ['egg', 1, 'each'], ['milk', 1, 'cup']
+    ]);
   });
 
   it('should keep the headings of sections', function() {
