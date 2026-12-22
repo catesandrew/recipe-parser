@@ -103,7 +103,8 @@ export function getParser(site: SiteId): IngredientParser {
 /**
  * Get the scraper of a site.
  *
- * @experimental The scrapers select the HTML that the sites used in 2014.
+ * @experimental The scrapers were checked on one page per site at most. See
+ * docs/scraper-status.md in the repository.
  * @throws {@link UnknownIdError} if `site` is not a {@link SiteId}.
  */
 export function getScraper(site: SiteId): Scraper {

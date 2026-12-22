@@ -20,7 +20,8 @@ export function substituteFraction(str?: string | null): string {
   if (!str) return '';
 
   return str.replace(
-    /((?:\d+) )?((?:\d)\/(?:\d))/g,
+    // Without a limit on the digits, a very long number takes quadratic time.
+    /((?:\d{1,4}) )?((?:\d)\/(?:\d))/g,
     (_match, whole: string | undefined, part: string) => {
       // '15 1/2, 6 3/4 1/2 andrew' -->
       // ["15 1/2", "15 ", "1/2"]

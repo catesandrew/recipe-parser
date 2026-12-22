@@ -5,7 +5,9 @@ import { decodeFractions, substituteFraction } from '../../parsing/fractions';
 import { trim } from '../../util/collections';
 import { fulltext, text } from '../../util/dom';
 import { linefeed } from '../../util/text';
+import { type JsonLdRecipe, readJsonLdRecipe } from '../json-ld';
 import {
+  choosePage,
   type ExtractedImage,
   type IngredientLine,
   loadPage,
@@ -81,8 +83,27 @@ function extractProcedures($: CheerioAPI): SeriousEatsPage['procedures'] {
   return procedures;
 }
 
-export function extract(html: string): SeriousEatsPage {
-  const $ = loadPage(html);
+// JSON-LD has no group headings, no step images and no alt text.
+function fromJsonLd(recipe: JsonLdRecipe): SeriousEatsPage {
+  const { title, datePublished, description, servings, image } = recipe;
+  const { ingredients, steps, prepTime, totalTime, tags } = recipe;
+
+  return {
+    title,
+    datePublished,
+    servings: servings && substituteFraction(servings),
+    image,
+    summaries: description ? [prettify(description)] : [],
+    ingredients: ingredients.map((line) => ({ text: decodeFractions(line) })),
+    procedures: steps.map((step) => ({ text: prettify(step), image: {} })),
+    prepTime,
+    totalTime,
+    tags,
+  };
+}
+
+// The markup of 2014.
+function fromMarkup($: CheerioAPI): SeriousEatsPage {
   const about = '.hrecipe .recipe-about td span';
   const published = $('footer.metadata > time').last();
   const servings = ownText($(`${about}.yield`).last());
@@ -104,4 +125,10 @@ export function extract(html: string): SeriousEatsPage {
       .toArray()
       .map((tag) => trim(fulltext(tag))),
   };
+}
+
+export function extract(html: string): SeriousEatsPage {
+  const $ = loadPage(html);
+  const recipe = readJsonLdRecipe($);
+  return choosePage(recipe && fromJsonLd(recipe), () => fromMarkup($));
 }

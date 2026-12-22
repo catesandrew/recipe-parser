@@ -1,0 +1,66 @@
+{
+  "title": "Test Soup",
+  "servings": "4 servings",
+  "image": {
+    "src": "https://example.com/soup-1x1.jpg"
+  },
+  "ingredients": [
+    {
+      "text": "2 cups red lentils, rinsed"
+    },
+    {
+      "text": "Sea salt and white pepper"
+    },
+    {
+      "text": "3 tablespoons olive oil"
+    },
+    {
+      "text": "1 teaspoon ground cumin"
+    },
+    {
+      "text": "1/2 cup diced carrot"
+    },
+    {
+      "text": "1/2 teaspoon paprika plus 1 teaspoon sugar"
+    },
+    {
+      "text": "4 teaspoons chopped mint"
+    }
+  ],
+  "tags": [
+    "Soup",
+    "Lentil",
+    "Tag 3",
+    "Tag 4",
+    "Tag 5",
+    "Tag 6",
+    "Tag 7",
+    "Tag 8",
+    "Tag 9",
+    "Tag 10",
+    "Tag 11"
+  ],
+  "summaries": [
+    "Invented soup, served at 140°F."
+  ],
+  "procedures": [
+    {
+      "text": "Step one: rinse.",
+      "image": {}
+    },
+    {
+      "text": "Step two: heat to 200°F.",
+      "image": {}
+    },
+    {
+      "text": "Step three: simmer.",
+      "image": {}
+    },
+    {
+      "text": "Step four: serve.",
+      "image": {}
+    }
+  ],
+  "prepTime": "20 minutes",
+  "totalTime": "1 hour 30 minutes"
+}

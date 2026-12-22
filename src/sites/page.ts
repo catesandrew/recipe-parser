@@ -48,6 +48,25 @@ export function prettify(str: string): string {
   return substituteDegree(substituteFraction(str));
 }
 
+interface PageContents {
+  ingredients: readonly unknown[];
+  procedures?: readonly unknown[];
+}
+
+function hasContents({ ingredients, procedures = [] }: PageContents): boolean {
+  return ingredients.length > 0 || procedures.length > 0;
+}
+
+// Prefer JSON-LD, unless only the markup has ingredients or directions.
+export function choosePage<T extends PageContents>(
+  jsonLd: T | undefined,
+  readMarkup: () => T,
+): T {
+  if (jsonLd && hasContents(jsonLd)) return jsonLd;
+  const markup = readMarkup();
+  return jsonLd && !hasContents(markup) ? jsonLd : markup;
+}
+
 export function removeEndingColon(str: string): string {
   return str.match(/([^:]*):$/)?.[1] ?? str;
 }

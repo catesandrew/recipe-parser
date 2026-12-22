@@ -117,9 +117,20 @@ none for Food Network. Without it, `--save` exports the recipe and prints a warn
 
 ## Scrapers are experimental
 
-The scrapers select the HTML that these sites used in 2014. Sites change, so expect
-missing fields or empty recipes, and use them at your own risk. The tests run on
-hand-made pages in `test/fixtures/` and never contact a site.
+| Site                                       | Scraper | Status on 2026-12-22                                           |
+| ------------------------------------------ | ------- | -------------------------------------------------------------- |
+| Serious Eats                               | `se`    | Works on the one page checked                                  |
+| Food Network                               | `fn`    | Works on the one page checked, but its ingredient parser fails |
+| Cook's Illustrated, America's Test Kitchen | `ci`    | Unverified: the site is paywalled. Selects the HTML of 2014    |
+
+The `se` and `fn` scrapers read the schema.org `Recipe` in the JSON-LD of a page. It has
+no headings for groups of ingredients. The `fn` parser throws on every ingredient, so
+use `getParser('se')` with the `fn` scraper.
+
+The pages were saved from a browser. Whether the sites answer the request of a scraper
+was not checked. The tests run on pages in `test/fixtures/` and never contact a site.
+[docs/scraper-status.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/scraper-status.md)
+has the details. Read the terms of a site before you scrape it.
 
 ```ts
 import { getParser, getScraper } from 'recipe-parser';

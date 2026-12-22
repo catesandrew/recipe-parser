@@ -1,5 +1,10 @@
 import type { IngredientParser } from '../../model/ingredient';
-import { mapIngredients, mapUrl, type ScrapedRecipe } from '../mapping';
+import {
+  mapIngredients,
+  mapTimes,
+  mapUrl,
+  type ScrapedRecipe,
+} from '../mapping';
 import type { FoodNetworkPage } from './extractor';
 
 export function mapPage(
@@ -13,6 +18,9 @@ export function mapPage(
     image: page.image,
     ...mapIngredients(page.ingredients, parser),
     tags: page.tags,
+    summaries: page.summaries,
+    procedures: page.procedures,
+    times: page.prepTime || page.totalTime ? mapTimes(page) : undefined,
     parsedUrl: mapUrl(url),
   };
 }
