@@ -1,0 +1,82 @@
+[
+  {
+    "title": "Rice Pudding",
+    "authors": [],
+    "summaries": [],
+    "ingredients": [
+      {
+        "quantity": "1",
+        "measurement": "cup",
+        "description": "rice"
+      },
+      {
+        "quantity": "4",
+        "measurement": "cups",
+        "description": "milk"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "1 cup rice": {
+          "quantity": "1",
+          "measurement": "cup",
+          "description": "rice"
+        }
+      },
+      {
+        "4 cups milk": {
+          "quantity": "4",
+          "measurement": "cups",
+          "description": "milk"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": 181,
+        "name": "Meats"
+      },
+      {
+        "id": 44,
+        "name": "Desserts"
+      },
+      {
+        "id": 21,
+        "name": "Side Dishes"
+      },
+      {
+        "id": 59,
+        "name": "Chicken"
+      },
+      {
+        "id": 196,
+        "name": "Snacks"
+      },
+      {
+        "id": 3,
+        "name": "Baked Goods"
+      }
+    ],
+    "procedures": [
+      {
+        "text": "Simmer gently."
+      }
+    ],
+    "notes": [],
+    "times": [],
+    "tags": [],
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/malformed-then-valid",
+      "path": "/recipes/malformed-then-valid?ref=1",
+      "href": "https://example.com/recipes/malformed-then-valid?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/malformed-then-valid'></a></li></ul>"
+  }
+]

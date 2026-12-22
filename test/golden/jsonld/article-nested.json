@@ -1,0 +1,59 @@
+[
+  {
+    "title": "Bean Dip",
+    "authors": [],
+    "summaries": [],
+    "ingredients": [
+      {
+        "quantity": "1 (15 ounces)",
+        "measurement": "can",
+        "description": "white beans",
+        "direction": "drained"
+      },
+      {
+        "quantity": "2",
+        "description": "cloves garlic",
+        "direction": "minced"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "1 can (15 ounces) white beans, drained": {
+          "quantity": "1 (15 ounces)",
+          "measurement": "can",
+          "description": "white beans",
+          "direction": "drained"
+        }
+      },
+      {
+        "2 cloves garlic, minced": {
+          "quantity": "2",
+          "description": "cloves garlic",
+          "direction": "minced"
+        }
+      }
+    ],
+    "categories": [],
+    "procedures": [
+      {
+        "text": "Blend until smooth."
+      }
+    ],
+    "notes": [],
+    "times": [],
+    "tags": [],
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/article-nested",
+      "path": "/recipes/article-nested?ref=1",
+      "href": "https://example.com/recipes/article-nested?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/article-nested'></a></li></ul>"
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "title": "Iced Tea",
+    "authors": [],
+    "servings": "8",
+    "summaries": [],
+    "ingredients": [
+      {
+        "quantity": "8",
+        "measurement": "cups",
+        "description": "water"
+      },
+      {
+        "quantity": "6",
+        "description": "tea bags"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "8 cups water": {
+          "quantity": "8",
+          "measurement": "cups",
+          "description": "water"
+        }
+      },
+      {
+        "6 tea bags": {
+          "quantity": "6",
+          "description": "tea bags"
+        }
+      }
+    ],
+    "categories": [],
+    "procedures": [
+      {
+        "text": "Steep the tea."
+      }
+    ],
+    "notes": [],
+    "times": [],
+    "tags": [],
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/main-entity-of-page",
+      "path": "/recipes/main-entity-of-page?ref=1",
+      "href": "https://example.com/recipes/main-entity-of-page?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/main-entity-of-page'></a></li></ul>"
+  }
+]

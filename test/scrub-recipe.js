@@ -82,6 +82,28 @@ describe('scrub-recipe program', function() {
     expect([calls.saved, calls.justSaved, calls.questions, calls.opened]).toStrictEqual([[], [], [], []]);
   });
 
+  it('should export a page of any site with -P generic', async function() {
+    var calls = await runWith(['-u', pageUrl, '-P', 'generic'], {
+      respond: function(url) {
+        return new Response(url === pageUrl ? fixture('jsonld/bare-object') : 'IMG');
+      }
+    });
+
+    expect(calls.fetched).toStrictEqual([pageUrl, 'https://img.example.com/soup.jpg']);
+    expect(calls.plists[0].NAME).toBe('Lemon Lentil Soup');
+    expect(calls.plists[0].SOURCE).toBe('example.com');
+  });
+
+  it('should reject, and export nothing, when a page has no recipe', async function() {
+    var plists = [];
+
+    await expect(run(['-u', pageUrl, '-P', 'generic'], {
+      fetch: async function() { return new Response(fixture('jsonld/no-recipe')); },
+      savePlist: function(recipe) { plists.push(recipe); }
+    })).rejects.toThrow('has no schema.org Recipe');
+    expect(plists).toStrictEqual([]);
+  });
+
   it('should save the ingredients only with --save', async function() {
     var calls = await runWith(['-u', pageUrl, '-s'], { respond: respond });
 
@@ -283,7 +305,8 @@ describe('scrub-recipe launcher', { timeout: 20000 }, function() {
       'fn - foodnetwork.com',
       'ci - cooksillustrated.com',
       'atk - americastestkitchen.com',
-      'cc - cookscountry.com'
+      'cc - cookscountry.com',
+      'generic - any site with a schema.org Recipe'
     ]);
     expect(list('--exporters')).toStrictEqual(['mgd - MacGourmet Deluxe']);
   });

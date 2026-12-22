@@ -14,6 +14,7 @@ import type {
   Recipe,
   RecipeTime,
 } from '../model/recipe';
+import type { Nutrition, Rating } from './jsonld/extractor';
 import type { IngredientLine } from './page';
 
 /** A recipe, plus what only the CLI and the report use. */
@@ -23,6 +24,14 @@ export interface ScrapedRecipe extends Recipe {
   totalTime?: string;
   /** Each ingredient line and its result. */
   saveIngredients: Record<string, ParsedIngredient>[];
+
+  // Only the `generic` scraper sets these.
+  authors?: string[];
+  /** `PT45M` */
+  cookTime?: string;
+  videoUrl?: string;
+  nutrition?: Nutrition;
+  rating?: Rating;
 }
 
 const classifier = new CategoryClassifier();

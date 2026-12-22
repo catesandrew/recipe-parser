@@ -11,6 +11,8 @@ var recipeParser = require('../'),
     cooksIllustratedScraper = require('../dist/scrub-cooks-illustrated'),
     seriousEatsScraper = require('../dist/scrub-serious-eats'),
     foodNetworkScraper = require('../dist/scrub-food-network'),
+    GenericParser = require('../dist/sites/jsonld/parser'),
+    genericScraper = require('../dist/sites/jsonld/scrape'),
     pkg = require('../package.json');
 
 var UnknownIdError = recipeParser.UnknownIdError;
@@ -21,7 +23,8 @@ describe('public api', function() {
     ['ci', CooksIllustratedParser, cooksIllustratedScraper],
     ['atk', CooksIllustratedParser, cooksIllustratedScraper],
     ['cc', CooksIllustratedParser, cooksIllustratedScraper],
-    ['fn', FoodNetworkParser, foodNetworkScraper]
+    ['fn', FoodNetworkParser, foodNetworkScraper],
+    ['generic', GenericParser, genericScraper]
   ];
 
   aliases.forEach(function(alias) {
@@ -80,6 +83,8 @@ describe('public api', function() {
     expect(Object.keys(recipeParser).sort()).toStrictEqual([
       'UnknownIdError', 'buildShoppingList', 'convertQuantity', 'getExporter', 'getParser',
       'getScraper', 'normalizeIngredient', 'normalizeQuantity', 'parseIngredient', 'recommend',
+      // A caller with only a URL needs the scraper, and the id to get its parser.
+      'scraperForUrl', 'siteForUrl',
       'version'
     ]);
     expect(recipeParser.version).toBe(pkg.version);

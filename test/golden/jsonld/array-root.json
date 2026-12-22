@@ -1,0 +1,102 @@
+[
+  {
+    "title": "Oat Bars",
+    "authors": [
+      "Pat Example",
+      "Sam Sample"
+    ],
+    "servings": "12 bars",
+    "image": {
+      "src": "https://example.com/images/bars-1x1.jpg"
+    },
+    "summaries": [],
+    "ingredients": [
+      {
+        "quantity": "2",
+        "measurement": "cups",
+        "description": "rolled oats"
+      },
+      {
+        "quantity": "1/2",
+        "measurement": "cup",
+        "description": "honey"
+      },
+      {
+        "quantity": "1 1/2",
+        "measurement": "cups",
+        "description": "peanut butter"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "2 cups rolled oats": {
+          "quantity": "2",
+          "measurement": "cups",
+          "description": "rolled oats"
+        }
+      },
+      {
+        "½ cup honey": {
+          "quantity": "1/2",
+          "measurement": "cup",
+          "description": "honey"
+        }
+      },
+      {
+        "1½ cups peanut butter": {
+          "quantity": "1 1/2",
+          "measurement": "cups",
+          "description": "peanut butter"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": 196,
+        "name": "Snacks"
+      },
+      {
+        "id": 44,
+        "name": "Desserts"
+      }
+    ],
+    "course": {
+      "id": 8,
+      "name": "Snack"
+    },
+    "procedures": [
+      {
+        "text": "Line a pan."
+      },
+      {
+        "text": "Mix everything."
+      },
+      {
+        "text": "Chill for 2 hours."
+      }
+    ],
+    "notes": [],
+    "times": [],
+    "tags": [
+      "oats",
+      "no bake",
+      "Snack",
+      "Dessert",
+      "American",
+      "British"
+    ],
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/array-root",
+      "path": "/recipes/array-root?ref=1",
+      "href": "https://example.com/recipes/array-root?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/array-root'></a></li></ul>"
+  }
+]

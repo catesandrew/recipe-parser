@@ -12,6 +12,7 @@ import log from '../log';
 import type { IngredientNode } from '../model/recipe';
 import { substituteFraction } from '../parsing/fractions';
 import { substituteDegree } from '../parsing/units';
+import { siteHosts } from '../sites/hosts';
 import type { ScrapedRecipe } from '../sites/mapping';
 import type { Fetch } from '../util/fetch';
 import {
@@ -61,11 +62,12 @@ const defaultEffects: Effects = {
 };
 
 const parsers: Readonly<Record<SiteId, { name: string; site: string }>> = {
-  se: { name: 'Serious Eats', site: 'seriouseats.com' },
-  fn: { name: 'Food Network', site: 'foodnetwork.com' },
-  ci: { name: 'Cooks Illustrated', site: 'cooksillustrated.com' },
-  atk: { name: "America's Test Kitchen", site: 'americastestkitchen.com' },
-  cc: { name: "Cook's Country", site: 'cookscountry.com' },
+  se: { name: 'Serious Eats', site: siteHosts.se },
+  fn: { name: 'Food Network', site: siteHosts.fn },
+  ci: { name: 'Cooks Illustrated', site: siteHosts.ci },
+  atk: { name: "America's Test Kitchen", site: siteHosts.atk },
+  cc: { name: "Cook's Country", site: siteHosts.cc },
+  generic: { name: 'Generic', site: 'any site with a schema.org Recipe' },
 };
 
 const exporters = { mgd: 'MacGourmet Deluxe' };
@@ -78,6 +80,7 @@ const dataFiles: Readonly<Record<SiteId, string>> = {
   ci: 'cooks-illustrated.js',
   atk: 'cooks-illustrated.js',
   cc: 'cooks-illustrated.js',
+  generic: 'generic.js',
 };
 
 function hasKey<T extends object>(obj: T, key: PropertyKey): key is keyof T {
@@ -214,10 +217,14 @@ export async function run(
 
   const scrapeAndExport = async (url: string) => {
     const recipes = await scraper.scrape(url, parser, effects);
+    if (!recipes.length) throw new Error(`${url} has no schema.org Recipe`);
+    // The name of an unknown site is its host.
+    const source =
+      site === 'generic' ? new URL(url).hostname : parsers[site].name;
     await downloadAllImages(collateAllImages(recipes), effects);
 
     for (const recipe of recipes) {
-      await savePlist(exporter.exportRecipe(recipe, parsers[site].name));
+      await savePlist(exporter.exportRecipe(recipe, source));
       log.ok('Recipe Title:' + recipe.title);
       if (options.ingredients) await checkIngredients(recipe);
     }

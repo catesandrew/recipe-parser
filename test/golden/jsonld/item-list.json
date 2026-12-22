@@ -1,0 +1,60 @@
+[
+  {
+    "title": "Flatbread",
+    "authors": [],
+    "summaries": [],
+    "ingredients": [
+      {
+        "quantity": "3",
+        "measurement": "cups",
+        "description": "flour"
+      },
+      {
+        "quantity": "1",
+        "measurement": "teaspoon",
+        "description": "salt"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "3 cups flour": {
+          "quantity": "3",
+          "measurement": "cups",
+          "description": "flour"
+        }
+      },
+      {
+        "1 teaspoon salt": {
+          "quantity": "1",
+          "measurement": "teaspoon",
+          "description": "salt"
+        }
+      }
+    ],
+    "categories": [],
+    "procedures": [
+      {
+        "text": "Knead."
+      },
+      {
+        "text": "Grill."
+      }
+    ],
+    "notes": [],
+    "times": [],
+    "tags": [],
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/item-list",
+      "path": "/recipes/item-list?ref=1",
+      "href": "https://example.com/recipes/item-list?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/item-list'></a></li></ul>"
+  }
+]

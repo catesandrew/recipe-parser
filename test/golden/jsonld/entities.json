@@ -1,0 +1,77 @@
+[
+  {
+    "title": "Mac & Cheese – Grandma's",
+    "authors": [],
+    "summaries": [
+      "Creamy & quick.",
+      "Serves a crowd."
+    ],
+    "ingredients": [
+      {
+        "quantity": "1 1/2",
+        "measurement": "cups",
+        "description": "macaroni"
+      },
+      {
+        "quantity": "1/2",
+        "measurement": "cup",
+        "description": "milk"
+      },
+      {
+        "quantity": "8",
+        "measurement": "oz",
+        "description": "cheddar",
+        "direction": "shredded"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "1 1/2 cups macaroni": {
+          "quantity": "1 1/2",
+          "measurement": "cups",
+          "description": "macaroni"
+        }
+      },
+      {
+        "½ cup milk": {
+          "quantity": "1/2",
+          "measurement": "cup",
+          "description": "milk"
+        }
+      },
+      {
+        "8 oz cheddar (shredded)": {
+          "quantity": "8",
+          "measurement": "oz",
+          "description": "cheddar",
+          "direction": "shredded"
+        }
+      }
+    ],
+    "categories": [],
+    "procedures": [
+      {
+        "text": "Boil at 212°F."
+      },
+      {
+        "text": "Stir in the cheese slowly."
+      }
+    ],
+    "notes": [],
+    "times": [],
+    "tags": [],
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/entities",
+      "path": "/recipes/entities?ref=1",
+      "href": "https://example.com/recipes/entities?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/entities'></a></li></ul>"
+  }
+]

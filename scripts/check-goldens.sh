@@ -5,10 +5,11 @@
 # After an intended change, run this in the directory of the file, test/golden/,
 # test/golden/shopping/ or test/golden/recommend/. Leave out *.plist where there is none:
 #   shasum -a 256 *.json *.plist > GOLDEN.sha256
+# For jsonld/, regen-jsonld.js writes the file.
 set -eu
 cd "$(dirname "$0")/../test/golden"
 
-for dir in . shopping recommend; do
+for dir in . jsonld shopping recommend; do
   (
     cd "$dir"
     shasum -a 256 -c GOLDEN.sha256
