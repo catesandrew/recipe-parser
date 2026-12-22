@@ -60,6 +60,17 @@ describe('convertQuantity', function() {
     });
   });
 
+  [
+    [NaN, 'g', 'kg'], [Infinity, 'g', 'kg'], [1e308, 'gallon', 'ml'], ['2', 'cup', 'ml'],
+    [undefined, 'cup', 'ml'], [null, 'cup', 'ml'], [{}, 'cup', 'ml'], [NaN, 'cup', 'cup'],
+    [{ min: 1, max: 1e308 }, 'gallon', 'ml'], [{ min: NaN, max: 2 }, 'cup', 'ml'],
+    [{ min: 1, max: '2' }, 'cup', 'ml']
+  ].forEach(function(args) {
+    it('should not convert the amount ' + util.inspect(args), function() {
+      expect(units.convertQuantity.apply(null, args)).toBeUndefined();
+    });
+  });
+
   // The approximate grams of a US cup.
   [
     ['water', 237], ['milk', 244], ['butter', 227], ['Olive Oil', 216], ['honey', 339],
