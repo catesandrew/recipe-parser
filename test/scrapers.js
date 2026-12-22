@@ -87,6 +87,10 @@ Object.keys(sites).forEach(function(name) {
       expect(page.ingredients).toStrictEqual([]);
     });
 
+    it('should not throw on very deep nesting', { timeout: 60000 }, function() {
+      expect(extract('<div>'.repeat(5000) + 'x').ingredients).toStrictEqual([]);
+    });
+
     it('should map the fixture to a recipe', async function() {
       var recipe = await scrape(name, new Response(html));
 
@@ -261,6 +265,13 @@ describe('scraped recipes', function() {
     var recipe = await scrape('food-network', new Response(read('food-network.html')));
 
     expect(recipe.tags).toStrictEqual(['Pie', 'Mac & Cheese', 'Thanksgiving']);
+  });
+
+  it('should leave out text with very deep nesting', { timeout: 60000 }, function() {
+    var extract = require('../dist/sites/food-network/extractor').extract,
+        page = extract('<div class="ingredients"><ul><li itemprop="ingredients">1 egg' + '<b>'.repeat(10000) + 'x');
+
+    expect(page.ingredients).toStrictEqual([{ text: '1 egg' }]);
   });
 
   it('should group food network ingredients when the parser accepts them', async function() {

@@ -15,18 +15,22 @@ export interface ExtractedImage {
 
 export type PageNode = DomNode & { attribs?: Record<string, string> };
 
-function normalize(node: PageNode): void {
-  const { attribs, children } = node;
+// Without recursion, because a page can have any depth of nesting.
+function normalize(root: PageNode): void {
+  const stack = [root];
+  for (let node = stack.pop(); node; node = stack.pop()) {
+    const { attribs, children } = node;
 
-  if (node.type === 'text') {
-    node.data = node.data?.replace(/\s+/g, ' ');
-  }
-  if (attribs) {
-    for (const name of Object.keys(attribs)) {
-      attribs[name] = decodeHTMLAttribute(attribs[name]);
+    if (node.type === 'text') {
+      node.data = node.data?.replace(/\s+/g, ' ');
     }
+    if (attribs) {
+      for (const name of Object.keys(attribs)) {
+        attribs[name] = decodeHTMLAttribute(attribs[name]);
+      }
+    }
+    for (const child of children ?? []) stack.push(child);
   }
-  children?.forEach(normalize);
 }
 
 // The extractors expect what cheerio 0.13 gave them: each run of whitespace in a
@@ -34,7 +38,9 @@ function normalize(node: PageNode): void {
 // util/dom.ts decode text.
 export function loadPage(html: string): CheerioAPI {
   const $ = load(html, { xml: { xmlMode: false, decodeEntities: false } });
-  $.root().toArray().forEach(normalize);
+  $.root()
+    .toArray()
+    .forEach((root) => normalize(root));
   return $;
 }
 

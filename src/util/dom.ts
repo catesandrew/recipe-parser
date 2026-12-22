@@ -8,6 +8,10 @@ export interface DomNode {
   children?: DomNode[]; // text and comments have none
 }
 
+// Nested elements that text is read from. Text that is deeper is left out, because a
+// page with enough nesting would overflow the stack. Browsers nest no deeper either.
+const maxDepth = 512;
+
 // A cheerio selection. Only its first element is read.
 export interface DomSelection {
   [index: number]: DomNode;
@@ -59,14 +63,15 @@ export function text(elem: DomNode | DomSelection): string {
 }
 
 // same as rawtext, but also includes text inside nested elems
-export function striptags(elem: DomNode | DomSelection): string {
+export function striptags(elem: DomNode | DomSelection, depth = 0): string {
+  if (depth > maxDepth) return '';
   let result = '';
 
   for (const child of childrenOf(elem)) {
     if (child.type === 'text') {
       result += child.data;
     } else if (child.type === 'tag') {
-      result += striptags(child);
+      result += striptags(child, depth + 1);
     }
   }
   return result;
@@ -80,7 +85,8 @@ export function striptags(elem: DomNode | DomSelection): string {
 //
 // outputs the text inside the tag including the text inside of each nested
 // tag. BR's replaced with \n, and entities decoded;
-export function fulltext(elem: DomNode | DomSelection): string {
+export function fulltext(elem: DomNode | DomSelection, depth = 0): string {
+  if (depth > maxDepth) return '';
   let result = '';
 
   for (const child of childrenOf(elem)) {
@@ -89,7 +95,7 @@ export function fulltext(elem: DomNode | DomSelection): string {
     } else if (child.name === 'br') {
       result += linefeed;
     } else if (child.type === 'tag') {
-      result += fulltext(child);
+      result += fulltext(child, depth + 1);
     }
   }
   return decode(result);
