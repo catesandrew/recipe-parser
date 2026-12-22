@@ -1,5 +1,5 @@
-// The helpers under one name, for the modules that are still JavaScript, the CLI
-// and the public `RecipeParser.util`. Typed code imports the focused modules.
+// The helpers under one name, for the public `RecipeParser.util`. Typed
+// code imports the focused modules.
 import { decodeFractions, substituteFraction } from './parsing/fractions';
 import { altMeasurementTerms, substituteDegree } from './parsing/units';
 import * as collections from './util/collections';

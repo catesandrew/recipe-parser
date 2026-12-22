@@ -2,8 +2,7 @@
 // keep the underscore behavior that callers depend on: a missing list is empty,
 // and lists can be arrays, array-likes or plain objects.
 //
-// util.ts exposes this module as `util._` for the modules that are still
-// JavaScript, and for the tests. Typed code uses native methods where it can.
+// util.ts exposes this module as `util._`, which the tests use. Typed code uses native methods where it can.
 
 type List<T> = ArrayLike<T> | Readonly<Record<string, T>> | null | undefined;
 type Visitor<T, R> = (value: T, key: number & string, list: List<T>) => R;

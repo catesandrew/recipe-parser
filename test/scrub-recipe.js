@@ -1,0 +1,192 @@
+import { createRequire } from 'node:module';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
+var execFileSync = require('child_process').execFileSync,
+    fs = require('fs'),
+    path = require('path'),
+    PassThrough = require('stream').PassThrough,
+    log = require('../dist/log'),
+    createConfirm = require('../dist/cli/confirm').createConfirm,
+    nodeArguments = require('../dist/cli/launch').nodeArguments,
+    run = require('../dist/cli/program').run;
+
+var root = path.join(import.meta.dirname, '..'),
+    pageUrl = 'http://example.com/recipe';
+
+var fixture = function(name) {
+  return fs.readFileSync(path.join(root, 'test', 'fixtures', name + '.html'), 'utf8');
+};
+
+// Run the CLI with every effect replaced, so nothing is fetched or written.
+// `answers` are the replies to its questions.
+var runWith = async function(args, options) {
+  var calls = { fetched: [], plists: [], saved: [], justSaved: [], opened: [], questions: [], closed: 0 },
+      answers = (options.answers || []).slice();
+
+  await run(args, {
+    fetch: async function(url) {
+      calls.fetched.push(url);
+      return options.respond(url);
+    },
+    createConfirm: function() {
+      return Object.assign(async function(question) {
+        calls.questions.push(question);
+        return answers.shift();
+      }, { close: function() { calls.closed++; } });
+    },
+    savePlist: function(recipe) { calls.plists.push(recipe); },
+    saveIngredients: function(items, file) { calls.saved.push([items, file]); },
+    saveJustIngredients: async function(items, file) { calls.justSaved.push([items, file]); },
+    openInBrowser: function(url) { calls.opened.push(url); }
+  });
+  return calls;
+};
+
+var respond = function(url) {
+  return url === pageUrl ?
+    new Response(fixture('serious-eats')) :
+    new Response('IMG');
+};
+
+describe('scrub-recipe program', function() {
+  beforeAll(function() {
+    log.muted = true;
+    vi.spyOn(console, 'log').mockImplementation(function() {});
+    vi.spyOn(console, 'error').mockImplementation(function() {});
+  });
+  afterAll(function() {
+    log.muted = false;
+    vi.restoreAllMocks();
+  });
+
+  it('should export a recipe with its images, and save nothing else', async function() {
+    var calls = await runWith(['--url', pageUrl], { respond: respond });
+
+    expect(calls.fetched).toStrictEqual([
+      pageUrl,
+      'http://example.com/images/chili.jpg?w=500&h=300',
+      'http://example.com/images/step-1.jpg'
+    ]);
+    expect(calls.plists).toHaveLength(1);
+    expect(calls.plists[0].NAME).toBe('Skillet Chicken & Tortilla Chili');
+    expect(calls.plists[0].SOURCE).toBe('Serious Eats');
+    expect(calls.plists[0].IMAGE).toBe(Buffer.from('IMG').toString('base64'));
+    expect([calls.saved, calls.justSaved, calls.questions, calls.opened]).toStrictEqual([[], [], [], []]);
+  });
+
+  it('should save the ingredients only with --save', async function() {
+    var calls = await runWith(['-u', pageUrl, '-s'], { respond: respond });
+
+    expect(calls.saved).toHaveLength(1);
+    expect(calls.saved[0][0][0].saveIngredients).toHaveLength(7);
+    expect(calls.saved[0][1]).toBe(path.join(root, 'test', 'data', 'serious-eats.js'));
+    expect(calls.justSaved).toStrictEqual([]);
+  });
+
+  it('should save each confirmed ingredient with --ingredients', async function() {
+    var calls = await runWith(['-u', pageUrl, '-i'], {
+      respond: respond,
+      answers: [false, true, false, true, false, false, false]
+    });
+
+    expect(calls.questions).toHaveLength(7);
+    expect(calls.closed).toBe(1);
+    expect(calls.saved).toStrictEqual([]);
+    expect(calls.justSaved.map(function(call) { return call[0]; })).toStrictEqual([
+      [{ '2 tablespoons vegetable oil, divided':
+        { quantity: '2', measurement: 'tablespoons', description: 'vegetable oil', direction: 'divided' } }],
+      // An 'Or' group is saved in a list.
+      [{ '1/2 cup sour cream or Mexican crema': [{
+        description: 'Or',
+        isDivider: true,
+        ingredients: [
+          { quantity: '1/2', measurement: 'cup', description: 'sour cream' },
+          { quantity: '1/2', measurement: 'cup', description: 'Mexican crema' }
+        ]
+      }] }]
+    ]);
+  });
+
+  it('should still export when an image cannot be downloaded', async function() {
+    var calls = await runWith(['-u', pageUrl], {
+      respond: function(url) {
+        return url === pageUrl ? respond(url) : new Response('', { status: 500 });
+      }
+    });
+
+    expect(calls.plists).toHaveLength(1);
+    expect(calls.plists[0]).not.toHaveProperty('IMAGE');
+  });
+
+  it('should reject, and export nothing, when the page cannot be fetched', async function() {
+    var plists = [];
+
+    await expect(run(['-u', pageUrl], {
+      fetch: async function() { return new Response('', { status: 500 }); },
+      savePlist: function(recipe) { plists.push(recipe); }
+    })).rejects.toThrow('returned status 500');
+    expect(plists).toStrictEqual([]);
+  });
+
+  it('should skip failed pages and stop on no with --loop', async function() {
+    var calls = await runWith(['--loop', '-P', 'ci'], {
+      respond: function(url) {
+        if (url.includes('recipe-112')) { return new Response('', { status: 404 }); }
+        return new Response(url.includes('/recipe-') ? fixture('cooks-illustrated') : 'IMG');
+      },
+      answers: [true, false]
+    });
+
+    expect(calls.fetched.filter(function(url) { return url.includes('/recipe-'); })).toStrictEqual([
+      'http://mako.dev/cooksillustrated/recipes/recipe-112.html',
+      'http://mako.dev/cooksillustrated/recipes/recipe-113.html',
+      'http://mako.dev/cooksillustrated/recipes/recipe-114.html'
+    ]);
+    expect(calls.plists).toHaveLength(2);
+    expect(calls.opened).toHaveLength(4);
+    expect(calls.opened[1]).toBe('http://mako.dev/cooksillustrated/recipes/recipe-113.html');
+    expect(calls.closed).toBe(1);
+  });
+});
+
+describe('scrub-recipe confirm', function() {
+  it('should ask again, and use the default for blank lines and at the end', async function() {
+    var input = new PassThrough(),
+        output = new PassThrough(),
+        confirm = createConfirm(input, output),
+        answers = [];
+
+    input.end('maybe\nYES\nn\n\n');
+    for (var i = 0; i < 4; i++) { answers.push(await confirm('Save?', true)); }
+    confirm.close();
+
+    expect(answers).toStrictEqual([true, false, true, true]);
+    expect(output.read().toString().match(/Must respond/g)).toHaveLength(1);
+  });
+});
+
+describe('scrub-recipe launcher', { timeout: 20000 }, function() {
+  it('should pass node flags to node and the rest to the script', function() {
+    expect(nodeArguments(['-d', '--url', 'x', '--debug-brk=9230', '-gc', '--trace-warnings'], 'script'))
+      .toStrictEqual(['--trace-warnings', '--expose-gc', '--inspect-brk=9230', 'script', '-d', '--url', 'x']);
+  });
+
+  it('should list the parsers and exporters', function() {
+    var bin = path.join(root, 'bin', 'scrub-recipe'),
+        list = function(flag) {
+          return execFileSync(process.execPath, [bin, flag], { encoding: 'utf8' })
+            .match(/\S+ - \S.*/g);
+        };
+
+    expect(list('--parsers')).toStrictEqual([
+      'se - seriouseats.com',
+      'fn - foodnetwork.com',
+      'ci - cooksillustrated.com',
+      'atk - americastestkitchen.com',
+      'cc - cookscountry.com'
+    ]);
+    expect(list('--exporters')).toStrictEqual(['mgd - MacGourmet Deluxe']);
+  });
+});

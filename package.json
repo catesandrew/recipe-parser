@@ -30,17 +30,14 @@
     "url": "https://github.com/catesandrew/recipe-parser"
   },
   "dependencies": {
-    "async": "~0.2.9",
     "change-case": "~1.0.4",
     "cheerio": "^1.2.0",
     "colors": "~0.6.2",
-    "commander": "~2.1.0",
+    "commander": "^15.1.0",
     "entities": "^7.0.1",
     "natural": "~0.1.25",
     "plist": "git://github.com/catesandrew/node-plist.git",
-    "pluralize": "0.0.6",
-    "prompt": "~0.2.12",
-    "request": "~2.31.0"
+    "pluralize": "0.0.6"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

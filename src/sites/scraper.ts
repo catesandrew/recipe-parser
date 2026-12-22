@@ -1,8 +1,7 @@
 import type BaseRecipeParser from '../parsing/base-recipe-parser';
+import { type Fetch, fetchOk } from '../util/fetch';
 import type { IngredientParser, ScrapedRecipe } from './mapping';
 import { reportRecipe } from './report';
-
-export type Fetch = (url: string) => Promise<Response>;
 
 export interface Scraper {
   // Rejects when the page cannot be fetched.
@@ -19,11 +18,7 @@ export function createScraper<Page>(
 ): Scraper {
   return {
     async scrape(url, parser, { fetch = globalThis.fetch } = {}) {
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`${url} returned status ${response.status}`);
-      }
-
+      const response = await fetchOk(url, fetch);
       const recipe = map(extract(await response.text()), parser, url);
       reportRecipe(recipe);
       return [recipe];

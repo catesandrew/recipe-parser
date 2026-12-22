@@ -1,0 +1,224 @@
+import { spawn } from 'node:child_process';
+import { promisify } from 'node:util';
+import { Command } from 'commander';
+import log from '../log';
+import type { IngredientNode } from '../model/recipe';
+import { substituteFraction } from '../parsing/fractions';
+import { substituteDegree } from '../parsing/units';
+import RecipeParser from '../recipe-parser';
+import type { ScrapedRecipe } from '../sites/mapping';
+import type { Fetch } from '../util/fetch';
+import { saveIngredients, saveJustIngredients } from '../util/fixtures';
+import { collateAllImages, downloadAllImages } from '../util/images';
+import { savePlistToFile } from '../util/plist';
+import { repeat } from '../util/text';
+import { type Confirm, createConfirm } from './confirm';
+
+interface Options {
+  url?: string;
+  parser: string;
+  exporter: string;
+  save?: boolean;
+  ingredients?: boolean;
+  verbose?: boolean;
+  debugLog?: boolean;
+  loop?: boolean;
+  parsers?: boolean;
+  exporters?: boolean;
+}
+
+// What the CLI does to the outside world. Tests replace all of it.
+export interface Effects {
+  fetch: Fetch;
+  createConfirm: () => Confirm;
+  savePlist: (recipe: unknown) => void;
+  saveIngredients: typeof saveIngredients;
+  saveJustIngredients: (
+    ingredients: readonly unknown[],
+    fileName: string,
+  ) => Promise<void>;
+  openInBrowser: (url: string) => void;
+}
+
+const defaultEffects: Effects = {
+  fetch: globalThis.fetch,
+  createConfirm,
+  savePlist: savePlistToFile,
+  saveIngredients,
+  saveJustIngredients: promisify(saveJustIngredients),
+  openInBrowser(url) {
+    spawn('python', ['-mwebbrowser', url]).on('error', (err) => log.error(err));
+  },
+};
+
+const parsers: Readonly<Record<string, { name: string; site: string }>> = {
+  se: { name: 'Serious Eats', site: 'seriouseats.com' },
+  fn: { name: 'Food Network', site: 'foodnetwork.com' },
+  ci: { name: 'Cooks Illustrated', site: 'cooksillustrated.com' },
+  atk: { name: "America's Test Kitchen", site: 'americastestkitchen.com' },
+  cc: { name: "Cook's Country", site: 'cookscountry.com' },
+};
+
+const exporters = { mgd: 'MacGourmet Deluxe' };
+
+function createProgram(): Command {
+  return new Command('scrub-recipe')
+    .version(RecipeParser.version)
+    .description('Scrub a recipe.')
+    .option('-u, --url <url>', 'url of recipe to scrub from.')
+    .option('-P, --parser <name>', 'specify the parser to use', 'se')
+    .option('-E, --exporter <name>', 'specify the exporter to use', 'mgd')
+    .option('-s, --save', 'save scrubbed ingredients? (used for regression)')
+    .option('-i, --ingredients', 'just parse the ingredients interactively.')
+    .option('-v, --verbose', 'verbose messages')
+    .option('-d, --debug-log', 'output extra debug logging')
+    .option('--loop', 'loop through a list of urls (experimental)')
+    .option('--debug-brk', "enable node's debugger breaking on the first line")
+    .option('--parsers', 'display available parsers')
+    .option('--exporters', 'display available exporters');
+}
+
+function printChoices(choices: [id: string, name: string][]): void {
+  const lines = choices.map(([id, name]) => `    ${id} - ${name}`);
+  console.log(['', ...lines, ''].join('\n'));
+}
+
+function reportIngredient(node: IngredientNode): void {
+  if (Array.isArray(node)) {
+    node.forEach(reportIngredient);
+    return;
+  }
+  if (node.isDivider) {
+    log.writelns(node.description);
+    reportIngredient(node.ingredients);
+    return;
+  }
+
+  const withAlt = (text = '', alt?: string) =>
+    substituteDegree(substituteFraction(alt ? `${text} (${alt})` : text));
+  const rows = [
+    ['quantity', withAlt(node.quantity, node.altMeasurement) || '[empty]'],
+    ['measurement', node.measurement || '[empty]'],
+    ['description', node.description || '[empty]'],
+    ['direction', withAlt(node.direction, node.alt)],
+  ];
+  rows.forEach((row) => log.writetableln([14, 66], row));
+}
+
+// Run the CLI. `args` are the arguments after the script name.
+export async function run(
+  args: readonly string[],
+  overrides: Partial<Effects> = {},
+): Promise<void> {
+  const effects = { ...defaultEffects, ...overrides };
+  const program = createProgram().parse(args, { from: 'user' });
+  const options = program.opts<Options>();
+
+  if (options.parsers) {
+    printChoices(Object.entries(parsers).map(([id, { site }]) => [id, site]));
+    return;
+  }
+  if (options.exporters) {
+    printChoices(Object.entries(exporters));
+    return;
+  }
+  if (!options.loop && !options.url) {
+    log.writelns(program.description());
+    log.writelns('version: ' + program.version());
+    log.writelns(program.helpInformation());
+    return;
+  }
+
+  const recipeParser = new RecipeParser({
+    debug: options.debugLog,
+    verbose: options.verbose,
+  });
+  const parser = recipeParser.getParser(options.parser);
+  const scraper = recipeParser.getScraper(options.parser);
+  const exporter = recipeParser.getExporter(options.exporter);
+  if (!parser || !scraper) {
+    return program.error(`error: unknown parser '${options.parser}'`);
+  }
+  if (!exporter) {
+    return program.error(`error: unknown exporter '${options.exporter}'`);
+  }
+
+  // Every site parser sets it.
+  const dataFile = parser.get('dataFile') as string;
+  let confirm: Confirm | undefined;
+  const ask = (question: string, defaultAnswer: boolean) =>
+    (confirm ??= effects.createConfirm())(question, defaultAnswer);
+
+  // Show each parsed ingredient, and ask whether to add it to the data file.
+  const checkIngredients = async (recipe: ScrapedRecipe) => {
+    log.subhead(repeat(80, '-'));
+    log.writetableln([40, 40], ['qty', 'measurement']);
+    log.writetableln([40, 40], ['description', 'direction']);
+
+    for (const saved of recipe.saveIngredients) {
+      for (const [line, parsed] of Object.entries(saved)) {
+        log.header(line);
+        reportIngredient(parsed);
+
+        if (await ask('Save this ingredient?', false)) {
+          const isGroup = !Array.isArray(parsed) && parsed.isDivider;
+          await effects.saveJustIngredients(
+            [{ [line]: isGroup ? [parsed] : parsed }],
+            dataFile,
+          );
+        }
+      }
+    }
+  };
+
+  const scrapeAndExport = async (url: string) => {
+    const recipes = await scraper.scrape(url, parser, effects);
+    if (options.save) {
+      effects.saveIngredients(recipes, dataFile);
+    }
+    await downloadAllImages(collateAllImages(recipes), effects);
+
+    for (const recipe of recipes) {
+      effects.savePlist(
+        exporter.exportRecipe(recipe, parsers[options.parser].name),
+      );
+      log.ok('Recipe Title:' + recipe.title);
+      if (options.ingredients) await checkIngredients(recipe);
+    }
+    return recipes;
+  };
+
+  try {
+    if (!options.loop) {
+      await scrapeAndExport(options.url as string);
+      return;
+    }
+
+    // A fixed list of pages on a development server.
+    for (let number = 112; number < 121; number++) {
+      const url = `http://mako.dev/cooksillustrated/recipes/recipe-${number}.html`;
+      try {
+        for (const { title } of await scrapeAndExport(url)) {
+          const query = encodeURIComponent(String(title));
+          effects.openInBrowser(
+            `http://images.google.com/search?tbm=isch&q=${query}`,
+          );
+          effects.openInBrowser(url);
+        }
+      } catch (err) {
+        log.error(err);
+        continue;
+      }
+      if (!(await ask('Continue?', true))) return;
+    }
+  } finally {
+    confirm?.close();
+  }
+}
+
+export function main(): void {
+  run(process.argv.slice(2)).catch((err: unknown) => {
+    log.error(err);
+    process.exitCode = 1;
+  });
+}

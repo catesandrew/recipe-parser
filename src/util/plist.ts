@@ -33,8 +33,10 @@ export function expandHomeDir(dir?: string): string {
   return dir.startsWith('~') ? process.env.HOME + dir.split('~')[1] : dir;
 }
 
-export function savePlistToFile(obj: unknown): void {
-  const plistFile = expandHomeDir('~/Desktop/recipe.mgourmet4');
+export function savePlistToFile(
+  obj: unknown,
+  file = '~/Desktop/recipe.mgourmet4',
+): void {
   writePlist(
     (err) => {
       if (err) {
@@ -42,6 +44,6 @@ export function savePlistToFile(obj: unknown): void {
       }
     },
     [obj],
-    plistFile,
+    expandHomeDir(file),
   );
 }

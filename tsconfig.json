@@ -5,8 +5,7 @@
     "module": "nodenext",
     "types": ["node"],
     "strict": true,
-    // The legacy JavaScript is parsed but not type-checked. `strict` applies to
-    // the TypeScript files that replace it.
+    // data/good-eats.js is parsed for its type, but not checked.
     "allowJs": true,
     "checkJs": false,
     "skipLibCheck": true,

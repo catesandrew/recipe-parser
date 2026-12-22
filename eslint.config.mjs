@@ -11,12 +11,7 @@ export default defineConfig([
     extends: [tseslint.configs.recommended],
   },
   {
-    files: [
-      'bin/{_,}scrub-recipe',
-      'data/**/*.js',
-      'src/**/*.js',
-      'test/{data,golden}/*.js',
-    ],
+    files: ['bin/{_,}scrub-recipe', 'data/**/*.js', 'test/{data,golden}/*.js'],
     languageOptions: { sourceType: 'commonjs', globals: globals.node },
   },
   {
@@ -24,8 +19,8 @@ export default defineConfig([
     languageOptions: { sourceType: 'module', globals: globals.node },
   },
   {
-    // Legacy ES5 code. These recommended rules warn until the port: burn down in P5.
-    files: ['bin/{_,}scrub-recipe', 'src/**/*.js', 'test/**/*.js'],
+    // Legacy ES5 tests.
+    files: ['test/**/*.js'],
     rules: {
       'no-cond-assign': 'warn',
       'no-constant-condition': 'warn',

@@ -1,6 +1,4 @@
-import http from 'node:http';
-import url from 'node:url';
-import async from 'async';
+import { type Fetch, fetchOk } from './fetch';
 
 export interface RecipeImage {
   src?: string;
@@ -16,35 +14,14 @@ interface RecipeImages extends WithImage {
   procedures?: WithImage[];
 }
 
-export function downloadImage(
+// Returns the image in base64.
+export async function downloadImage(
   src: string,
-  callback: (err: Error | null, base64: string) => void,
-): void {
-  if (src.startsWith('//')) {
-    src = src.replace('//', 'http://');
-  }
-  const { hostname, pathname } = url.parse(src);
-  const request = http.request({
-    port: 80,
-    host: hostname,
-    method: 'GET',
-    path: pathname,
-  });
-
-  request.end();
-  request.on('response', (response) => {
-    let body = '';
-
-    response.setEncoding('binary');
-    response.on('end', () => {
-      callback(null, Buffer.from(body, 'binary').toString('base64'));
-    });
-    response.on('data', (chunk: string) => {
-      if (response.statusCode === 200) {
-        body += chunk;
-      }
-    });
-  });
+  fetch: Fetch = globalThis.fetch,
+): Promise<string> {
+  const url = src.startsWith('//') ? 'http:' + src : src;
+  const response = await fetchOk(url, fetch);
+  return Buffer.from(await response.arrayBuffer()).toString('base64');
 }
 
 // collate all images
@@ -60,26 +37,21 @@ export function collateAllImages(
     .flatMap(({ image }) => (image && image.src ? [image] : []));
 }
 
-// download all images
-export function downloadAllImages(
+// Set `data` of each image. An image that cannot be downloaded is reported and
+// left without `data`, because the recipe is still useful.
+export async function downloadAllImages(
   images: readonly RecipeImage[],
-  callback?: (err?: unknown) => void,
-): void {
-  async.forEach(
-    images,
-    (image, done) => {
-      if (!image.src) {
-        done();
-        return;
+  { fetch = globalThis.fetch }: { fetch?: Fetch } = {},
+): Promise<void> {
+  await Promise.all(
+    images.map(async (image) => {
+      if (!image.src) return;
+      try {
+        image.data = await downloadImage(image.src, fetch);
+        console.log('Downloaded: ' + image.src);
+      } catch (err) {
+        console.error(`Could not download ${image.src}: ${err}`);
       }
-      downloadImage(image.src, (err, base64) => {
-        if (!err) {
-          console.log('Downloaded: ' + image.src);
-        }
-        image.data = base64;
-        done();
-      });
-    },
-    callback,
+    }),
   );
 }

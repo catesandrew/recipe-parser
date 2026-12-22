@@ -23,8 +23,7 @@ describe('scrub-recipe cli', { timeout: 20000 }, function() {
   it('should print help', async function() {
     var stdout = await run('--help');
 
-    // The wrapper's child process name leaks into the usage line.
-    expect(stdout).toContain('Usage: _scrub-recipe [options]');
+    expect(stdout).toContain('Usage: scrub-recipe [options]');
     ['--url <url>', '--parser <name>', '--exporter <name>', '--save', '--ingredients',
       '--parsers', '--exporters'].forEach(function(option) {
       expect(stdout).toContain(option);
