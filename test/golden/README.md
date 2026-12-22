@@ -9,6 +9,8 @@ them unchanged.
 
 - `capture-normalized.js` does both for `normalized-ingredients.json`, the output of
   `normalizeIngredient`. Run it by hand to rewrite that file.
+- `shopping/` holds the goldens of the shopping list, with its own `recipes.js` (inputs),
+  `regen.js` and `GOLDEN.sha256`.
 - `plist-cases.js` holds the inputs of the plist serializer, and `plist-cases.json`
   what the node-plist fork wrote for them. The fork is no longer a dependency, so
   `regen.js` does not write this file. The serializer now differs from it on purpose:
