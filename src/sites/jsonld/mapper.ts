@@ -1,15 +1,15 @@
 import { constants } from '../../mac-gourmet-constants';
 import type { IngredientParser } from '../../model/ingredient';
-import type { Category, Recipe, RecipeTime } from '../../model/recipe';
+import type { Category, Recipe } from '../../model/recipe';
 import {
   mapIngredients,
   mapPublicationPage,
+  mapTimes,
   mapUrl,
   type ScrapedRecipe,
   toCategory,
 } from '../mapping';
 import type { JsonLdPage } from './extractor';
-import type { Duration } from './values';
 
 type CourseName = keyof typeof constants.COURSES;
 
@@ -52,12 +52,6 @@ function unique(texts: readonly string[]): string[] {
     if (!byKey.has(key)) byKey.set(key, text);
   }
   return [...byKey.values()];
-}
-
-function mapTime(duration: Duration | undefined, kind: number): RecipeTime[] {
-  if (!duration) return [];
-  const { minutes } = duration;
-  return [{ kind, hours: Math.floor(minutes / 60), minutes: minutes % 60 }];
 }
 
 // The address of a picture or video, if it is one that can be fetched.
@@ -112,8 +106,7 @@ export function mapPage(
       image: mapImage(image, url),
     })),
     notes: [],
-    // MacGourmet's kinds: 9 is prep, 30 is total.
-    times: [...mapTime(page.prepTime, 9), ...mapTime(page.totalTime, 30)],
+    times: mapTimes(page),
     cookTime: page.cookTime?.text,
     totalTime: page.totalTime?.text,
     tags: unique([...page.keywords, ...page.categories, ...page.cuisines]),

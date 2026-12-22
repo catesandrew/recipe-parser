@@ -148,7 +148,8 @@ fixed in a change of its own.
 - The Serious Eats and Food Network scrapers were checked on one page each. The Cook's
   Illustrated scraper is unverified, because the site is paywalled. See
   [docs/scraper-status.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/scraper-status.md).
-- The scrapers that read JSON-LD lose the headings of ingredient groups.
+- The scrapers that read JSON-LD lose the headings of ingredient groups, except a line
+  that ends in a colon.
 - `1 14-ounce can black beans` gets the quantity `1 to 14` and the description
   `-ounce can black beans`. Its normalized amount is `uncertain`. So is that
   of `2 12 oz steaks`, which gets the quantity `2 to 12`, and of any other range of a

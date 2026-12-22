@@ -5,7 +5,9 @@ import { decodeFractions, substituteFraction } from '../../parsing/fractions';
 import { trim } from '../../util/collections';
 import { fulltext, text } from '../../util/dom';
 import { linefeed } from '../../util/text';
-import { type JsonLdRecipe, readJsonLdRecipe } from '../json-ld';
+import { extractJsonLd } from '../jsonld/extractor';
+import { toSitePage } from '../jsonld/site-page';
+import type { Duration } from '../jsonld/values';
 import {
   choosePage,
   type ExtractedImage,
@@ -24,8 +26,8 @@ export interface SeriousEatsPage {
   summaries: string[];
   ingredients: IngredientLine[];
   procedures: { header?: string; text: string; image: ExtractedImage }[];
-  prepTime?: string; // '1 1/2 hours'
-  totalTime?: string;
+  prepTime?: string | Duration; // '1 1/2 hours', or from JSON-LD
+  totalTime?: string | Duration;
   tags: string[];
 }
 
@@ -83,22 +85,17 @@ function extractProcedures($: CheerioAPI): SeriousEatsPage['procedures'] {
   return procedures;
 }
 
-// JSON-LD has no group headings, no step images and no alt text.
-function fromJsonLd(recipe: JsonLdRecipe): SeriousEatsPage {
-  const { title, datePublished, description, servings, image } = recipe;
-  const { ingredients, steps, prepTime, totalTime, tags } = recipe;
+function fromJsonLd(html: string): SeriousEatsPage | undefined {
+  const page = extractJsonLd(html);
+  if (!page) return undefined;
 
   return {
-    title,
-    datePublished,
-    servings: servings && substituteFraction(servings),
-    image,
-    summaries: description ? [prettify(description)] : [],
-    ingredients: ingredients.map((line) => ({ text: decodeFractions(line) })),
-    procedures: steps.map((step) => ({ text: prettify(step), image: {} })),
-    prepTime,
-    totalTime,
-    tags,
+    ...toSitePage(page),
+    // Without the time of day.
+    datePublished: page.datePublished?.replace(/T\d.*$/, ''),
+    ingredients: page.ingredients.map((line) =>
+      'text' in line ? { text: decodeFractions(line.text) } : line,
+    ),
   };
 }
 
@@ -128,7 +125,5 @@ function fromMarkup($: CheerioAPI): SeriousEatsPage {
 }
 
 export function extract(html: string): SeriousEatsPage {
-  const $ = loadPage(html);
-  const recipe = readJsonLdRecipe($);
-  return choosePage(recipe && fromJsonLd(recipe), () => fromMarkup($));
+  return choosePage(fromJsonLd(html), () => fromMarkup(loadPage(html)));
 }

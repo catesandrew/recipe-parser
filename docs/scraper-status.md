@@ -35,8 +35,8 @@ What is still missing:
 
 - **Food Network ingredient lines.** The `fn` parser no longer throws, so all 7 lines of
   the page are parsed. Some lines parse poorly; see the known issues in the changelog.
-- **Group headings.** `recipeIngredient` is a flat list. If a recipe has groups, its
-  lines are kept but the headings are lost. Neither page had groups, so their markup is
+- **Group headings.** `recipeIngredient` is a flat list. A line that ends in a colon
+  becomes a heading. Otherwise the lines of a group are kept, but its heading is lost. Neither page had groups, so their markup is
   not known.
 - **Cook time, category and cuisine.** Both pages have all three. The extractors do not
   read them.
@@ -72,9 +72,10 @@ A duration can also be in seconds, fractions or weeks: `PT5400S`, `PT1.5H`, `P1W
 week counts as 7 days, and a day as 24 hours. Years and months have no fixed length, so a
 duration with one of them is left out, unless it is zero.
 
-`src/sites/json-ld.ts` reads these shapes. It does not read `@graph`, `HowToSection`,
-instructions or images that are plain strings, or a yield that is a number or an array.
-A generic JSON-LD scraper needs those too.
+`src/sites/jsonld/extractor.ts` reads the JSON-LD for these two scrapers and for the
+`generic` one. It also reads shapes that neither page has, such as `@graph`,
+`HowToSection`, instructions and images that are plain strings, and a yield that is a
+number or an array.
 
 ## What the tests show
 

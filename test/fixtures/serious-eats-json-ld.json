@@ -84,8 +84,14 @@
       "image": {}
     }
   ],
-  "prepTime": "5 minutes",
-  "totalTime": "1 hour 5 minutes",
+  "prepTime": {
+    "text": "PT5M",
+    "minutes": 5
+  },
+  "totalTime": {
+    "text": "PT65M",
+    "minutes": 65
+  },
   "tags": [
     "Test Bread Recipe",
     "Test Bread",
