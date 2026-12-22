@@ -58,6 +58,7 @@
     "prepack": "npm run build",
     "pretest": "npm run build",
     "test": "vitest run",
+    "smoke:pack": "node scripts/smoke-pack.mjs",
     "precoverage": "npm run build",
     "coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",

@@ -19,6 +19,10 @@ export default defineConfig([
     languageOptions: { sourceType: 'module', globals: globals.node },
   },
   {
+    files: ['scripts/*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     // Legacy ES5 tests.
     files: ['test/**/*.js'],
     rules: {
