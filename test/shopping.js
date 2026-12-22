@@ -627,6 +627,19 @@ describe('names with two meanings', function() {
     });
   });
 
+  // The parsers write `kosher salt` for `salt`, but leave `salt to taste` alone.
+  it('should merge salt, whatever the parser calls it', function() {
+    ['ci', 'se'].forEach(function(site) {
+      expect(itemsBySite(site, ['salt to taste', '1 teaspoon salt', 'salt', 'salt, to taste']))
+        .toStrictEqual(['Spices | salt | 1 tsp | to taste']);
+      expect(itemsBySite(site, ['1 teaspoon salt', '1 teaspoon sea salt', '1 teaspoon table salt'])).toStrictEqual([
+        'Spices | kosher salt | 1 tsp | no notes', 'Spices | sea salt | 1 tsp | no notes', 'Spices | table salt | 1 tsp | no notes'
+      ]);
+    });
+    expect(itemsOf(build([[{ description: 'salt' }, { description: 'Kosher salt' }]])).map(function(item) { return [item.name, item.pantry]; }))
+      .toStrictEqual([['salt', true]]);
+  });
+
   it('should mark only the spice as a staple', function() {
     expect(itemsFor(['1 teaspoon pepper', '2 peppers']).map(function(item) { return [item.name, item.pantry]; }))
       .toStrictEqual([['peppers', false], ['pepper', true]]);

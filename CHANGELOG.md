@@ -54,7 +54,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - `buildShoppingList(recipes, options)`, which merges the ingredients of some recipes,
   adds up their amounts and sorts them by aisle. It marks pantry staples, also
   in `salt to taste`, but not the vegetables in `2 peppers`,
-  which are an item of their own in Produce. An amount that
+  which are an item of their own in Produce. `salt` and `kosher salt` are one item,
+  because the parsers do not tell them apart. An amount that
   is flagged as `uncertain` is not added up, but kept as a note. So is the `2` of the pork in
   `2 lb beef and pork`, also when the list of the parser is all of the `ingredients`. Variants, such as `whole`
   and `skim` milk or fresh and dried pasta, stay apart. `2% milk` is a name, not an amount. The notes name at most 20 alternatives. The types accept read-only recipes, and `undefined` with
