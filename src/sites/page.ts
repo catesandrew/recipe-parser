@@ -1,7 +1,7 @@
 import { load, type Cheerio, type CheerioAPI } from 'cheerio';
 import { selectAll } from 'css-select';
 import { decodeHTMLAttribute } from 'entities';
-import { Parser } from 'htmlparser2';
+import { DomHandler, Parser } from 'htmlparser2';
 import { substituteFraction } from '../parsing/fractions';
 import { substituteDegree } from '../parsing/units';
 import { trim } from '../util/collections';
@@ -45,96 +45,98 @@ function normalize(root: PageNode): void {
 
 const parserOptions = { xmlMode: false, decodeEntities: false };
 
-// Runs the parser that cheerio uses, without building a tree. Returns the page without the
-// texts, comments and attributes that are too long, or '' for a page that is over another
-// limit, where it stops as soon as it can. Counting tags in the text would not do: the
-// parser ignores a stray `</b>`, and closes some elements by itself.
-function limitPage(html: string): string {
-  let depth = 0;
-  let nodes = 0;
-  let nestedText = 0;
-  let isCode = false;
-  let overLimit = false;
+// Builds the tree that cheerio would, and counts what is in it. A text, comment or
+// attribute that is too long stays out of the tree. Leaving it out of the HTML instead
+// would need a second parse, which can read what is around the gap in another way.
+class PageHandler extends DomHandler {
+  isOverLimit = false;
+  private depth = 0;
+  private nodes = 0;
+  private nestedText = 0;
+  private isCode = false;
+  // The parser reports one text in parts.
+  private pendingText = '';
 
-  // The parser reports one text in parts, and leaves out a stray `</b>` between them.
-  let textStart = 0;
-  let textEnd = 0;
-  let textLength = 0;
-
-  // What is kept, up to `keptEnd`.
-  let kept = '';
-  let keptEnd = 0;
-
-  const replace = (start: number, end: number, replacement = '') => {
-    kept += html.slice(keptEnd, start) + replacement;
-    keptEnd = end;
-  };
-  const check = () => {
-    if (
-      depth > MAX_NESTING ||
-      nodes > MAX_ELEMENTS ||
-      nestedText > MAX_NESTED_TEXT
-    ) {
-      overLimit = true;
-      parser.pause();
-    }
-  };
-  const endText = () => {
-    if (textLength > MAX_NODE_LENGTH) {
-      replace(textStart, textEnd);
-    } else if (!isCode) {
-      nestedText += textLength * depth ** 2;
-      check();
-    }
-    textLength = 0;
-  };
-  const countComment = () => {
-    endText();
-    nodes++;
-    check();
-    const { startIndex, endIndex } = parser;
-    if (endIndex - startIndex >= MAX_NODE_LENGTH) {
-      // An empty comment, because `<` before it and `b>` after it must not become a tag.
-      replace(startIndex, endIndex + 1, '<!---->');
-    }
-  };
-  const parser = new Parser(
-    {
-      onopentagname(name) {
-        endText();
-        depth++;
-        nodes++;
-        isCode = name === 'script' || name === 'style';
-        check();
-      },
-      onattribute() {
-        const { startIndex, endIndex } = parser;
-        if (endIndex - startIndex > MAX_NODE_LENGTH) {
-          replace(startIndex, endIndex);
-        }
-      },
-      onclosetag() {
-        endText();
-        depth--;
-        isCode = false;
-      },
-      oncomment: countComment,
-      onprocessinginstruction: countComment,
-      ontext(data) {
-        if (!textLength) textStart = parser.startIndex;
-        textEnd = parser.endIndex + 1;
-        textLength += data.length;
-      },
-    },
-    parserOptions,
-  );
-  parser.write(html);
-  if (!overLimit) {
-    parser.end();
-    // Text at the end of the page.
-    endText();
+  constructor(private readonly stop: () => void) {
+    super();
   }
-  return overLimit ? '' : kept + html.slice(keptEnd);
+
+  private check(): void {
+    if (
+      this.depth > MAX_NESTING ||
+      this.nodes > MAX_ELEMENTS ||
+      this.nestedText > MAX_NESTED_TEXT
+    ) {
+      this.isOverLimit = true;
+      this.stop();
+    }
+  }
+
+  private endText(): void {
+    const data = this.pendingText;
+    this.pendingText = '';
+    if (!data || data.length > MAX_NODE_LENGTH) return;
+    if (!this.isCode) this.nestedText += data.length * this.depth ** 2;
+    this.check();
+    super.ontext(data);
+  }
+
+  private countNode(): void {
+    this.nodes++;
+    this.check();
+  }
+
+  override ontext(data: string): void {
+    this.pendingText += data;
+  }
+
+  override onopentag(name: string, attribs: Record<string, string>): void {
+    this.endText();
+    this.depth++;
+    this.isCode = name === 'script' || name === 'style';
+    this.countNode();
+    for (const [key, value] of Object.entries(attribs)) {
+      if (key.length + value.length > MAX_NODE_LENGTH) delete attribs[key];
+    }
+    super.onopentag(name, attribs);
+  }
+
+  override onclosetag(): void {
+    this.endText();
+    this.depth--;
+    this.isCode = false;
+    super.onclosetag();
+  }
+
+  override oncomment(data: string): void {
+    this.endText();
+    this.countNode();
+    if (data.length <= MAX_NODE_LENGTH) super.oncomment(data);
+  }
+
+  override onprocessinginstruction(name: string, data: string): void {
+    this.endText();
+    this.countNode();
+    if (data.length <= MAX_NODE_LENGTH) {
+      super.onprocessinginstruction(name, data);
+    }
+  }
+
+  override onend(): void {
+    this.endText();
+    super.onend();
+  }
+}
+
+// Uses the parser of cheerio, and stops it as soon as the page is over a limit. Counting
+// tags in the text would not do: the parser ignores a stray `</b>`, and closes some
+// elements by itself.
+function parsePage(html: string): DomHandler['root'] | undefined {
+  const handler = new PageHandler(() => parser.pause());
+  const parser = new Parser(handler, parserOptions);
+  parser.write(html);
+  if (!handler.isOverLimit) parser.end();
+  return handler.isOverLimit ? undefined : handler.root;
 }
 
 type PageDocument = ReturnType<CheerioAPI['root']>[number];
@@ -153,7 +155,7 @@ export type PageQuery = (
 // text node is one space, attributes are decoded, and text is not. The helpers in
 // util/dom.ts decode text. A page that is over a limit gives an empty document.
 export function loadPage(html: string): PageQuery {
-  const $ = load(limitPage(html), { xml: parserOptions });
+  const $ = load(parsePage(html) ?? '', { xml: parserOptions });
   const [root] = $.root().toArray();
   normalize(root);
 
