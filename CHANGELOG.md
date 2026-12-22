@@ -63,6 +63,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - The MacGourmet file leaves out a missing value, such as the servings, together with its
   key. It used to contain the bare text `undefined`, which is not a valid plist. A plist
   has no null, and the exporter already left out the keys of missing images and times.
+  A missing recipe name or ingredient description is written as an empty text instead,
+  like a missing measurement or quantity.
 - The category classifier returns categories when it can use only one of the
   ingredients. It used to need two. Without any, the result is still empty.
   Behavior note: one ingredient is a weak signal, so it gives at most 3 categories, and
