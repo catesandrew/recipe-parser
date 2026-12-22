@@ -1,6 +1,5 @@
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
-import { promisify } from 'node:util';
 import { Command } from 'commander';
 import {
   getExporter,
@@ -45,10 +44,7 @@ export interface Effects {
   savePlist: typeof savePlistToFile;
   checkFixture: typeof checkFixture;
   saveIngredients: typeof saveIngredients;
-  saveJustIngredients: (
-    ingredients: readonly unknown[],
-    fileName: string,
-  ) => Promise<void>;
+  saveJustIngredients: typeof saveJustIngredients;
   openInBrowser: (url: string) => void;
 }
 
@@ -58,7 +54,7 @@ const defaultEffects: Effects = {
   savePlist: savePlistToFile,
   checkFixture,
   saveIngredients,
-  saveJustIngredients: promisify(saveJustIngredients),
+  saveJustIngredients,
   openInBrowser(url) {
     spawn('python', ['-mwebbrowser', url]).on('error', (err) => log.error(err));
   },
@@ -194,7 +190,7 @@ export async function run(
 
         if (await ask('Save this ingredient?', false)) {
           const isGroup = !Array.isArray(parsed) && parsed.isDivider;
-          await effects.saveJustIngredients(
+          effects.saveJustIngredients(
             [{ [line]: isGroup ? [parsed] : parsed }],
             dataFile,
           );

@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { dirname } from 'node:path';
 
 // saveIngredients and saveJustIngredients append scraped ingredients to the
 // regression fixture of a site under test/data/, which only a checkout has. They
-// rewrite that file in place, so they only run when the CLI user opts in with
+// rewrite that file, so they only run when the CLI user opts in with
 // `--save`, or answers yes to a prompt under `--ingredients`. Tests must never
 // call them against test/data/. The classifier corpus in src/data/ is never written.
 
@@ -14,6 +15,8 @@ export function checkFixture(fileName: string): boolean {
   if (!fs.existsSync(fileName)) return false;
   try {
     fs.accessSync(fileName, fs.constants.R_OK | fs.constants.W_OK);
+    // writeFixture adds a file next to it.
+    fs.accessSync(dirname(fileName), fs.constants.W_OK);
   } catch (cause) {
     throw new Error(`cannot save ingredients: ${fileName} is not writable`, {
       cause,
@@ -25,8 +28,19 @@ export function checkFixture(fileName: string): boolean {
   return true;
 }
 
-function serialize(data: unknown[]): string {
-  return 'module.exports = ' + JSON.stringify(data, null, 2) + ';';
+// Write a new file and rename it, so that a failed write leaves the fixture whole.
+function writeFixture(fileName: string, data: unknown[]): void {
+  const temporary = `${fileName}.${process.pid}.tmp`;
+  try {
+    fs.writeFileSync(
+      temporary,
+      'module.exports = ' + JSON.stringify(data, null, 2) + ';',
+    );
+    fs.renameSync(temporary, fileName);
+  } catch (err) {
+    fs.rmSync(temporary, { force: true });
+    throw err;
+  }
 }
 
 export function saveIngredients(
@@ -37,16 +51,15 @@ export function saveIngredients(
   const data = load(fileName) as unknown[];
   for (const item of items || []) {
     data.push(...(item.saveIngredients || []));
-    fs.writeFileSync(fileName, serialize(data));
+    writeFixture(fileName, data);
   }
 }
 
 export function saveJustIngredients(
   ingredients: readonly unknown[],
   fileName: string,
-  callback: (err: Error | null) => void,
 ): void {
   const data = load(fileName) as unknown[];
   data.push(...ingredients);
-  fs.writeFile(fileName, serialize(data), callback);
+  writeFixture(fileName, data);
 }

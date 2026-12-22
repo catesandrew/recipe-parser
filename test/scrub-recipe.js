@@ -44,7 +44,7 @@ var runWith = async function(args, options) {
     },
     checkFixture: options.checkFixture || function() { return true; },
     saveIngredients: function(items, file) { calls.saved.push([items, file]); },
-    saveJustIngredients: async function(items, file) { calls.justSaved.push([items, file]); },
+    saveJustIngredients: function(items, file) { calls.justSaved.push([items, file]); },
     openInBrowser: function(url) { calls.opened.push(url); }
   });
   return calls;
@@ -196,7 +196,7 @@ describe('scrub-recipe program', function() {
   });
 });
 
-describe('checkFixture', function() {
+describe('fixtures', function() {
   var dir;
 
   beforeAll(function() { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-parser-')); });
@@ -215,6 +215,37 @@ describe('checkFixture', function() {
     expect(fixtures.checkFixture(good)).toBe(true);
     expect(function() { fixtures.checkFixture(readOnly); }).toThrow('is not writable');
     expect(function() { fixtures.checkFixture(noList); }).toThrow('has no list');
+  });
+
+  it('should add ingredients to a fixture', function() {
+    var file = path.join(dir, 'saved.js');
+
+    fs.writeFileSync(file, 'module.exports = [1];');
+    fixtures.saveIngredients([{ saveIngredients: [2] }, {}], file);
+    fixtures.saveJustIngredients([3], file);
+
+    expect(fs.readFileSync(file, 'utf8')).toBe('module.exports = [\n  1,\n  2,\n  3\n];');
+    expect(fs.readdirSync(dir).filter(function(name) { return name.endsWith('.tmp'); })).toStrictEqual([]);
+  });
+
+  it('should leave the fixture whole when a write fails', function() {
+    var file = path.join(dir, 'whole.js'),
+        writeFileSync = fs.writeFileSync;
+
+    fs.writeFileSync(file, 'module.exports = [1];');
+    // Like a full disk: part of the file is written.
+    fs.writeFileSync = function(name, data) {
+      writeFileSync(name, data.slice(0, 5));
+      throw new Error('disk full');
+    };
+    try {
+      expect(function() { fixtures.saveJustIngredients([2], file); }).toThrow('disk full');
+    } finally {
+      fs.writeFileSync = writeFileSync;
+    }
+
+    expect(fs.readFileSync(file, 'utf8')).toBe('module.exports = [1];');
+    expect(fs.readdirSync(dir).filter(function(name) { return name.endsWith('.tmp'); })).toStrictEqual([]);
   });
 });
 
