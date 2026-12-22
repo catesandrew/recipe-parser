@@ -47,6 +47,7 @@ describe('convertQuantity', function() {
     [[1, 'cup', 'g'], undefined],
     [[1, 'oz', 'fl oz'], undefined],
     [[1, 'cup', 'g', 'kosher salt'], undefined],
+    [[1, 'cup', 'g', 'oats'], undefined],
     [[1, 'cup', 'g', 'constructor'], undefined],
     // A density does not help to count.
     [[1, 'stick', 'g', 'butter'], undefined],
@@ -74,7 +75,8 @@ describe('convertQuantity', function() {
   // The approximate grams of a US cup.
   [
     ['water', 237], ['milk', 244], ['butter', 227], ['Olive Oil', 216], ['honey', 339],
-    ['all-purpose flour', 125], ['sugar', 200], ['salt', 292], ['rice', 185], ['oats', 81]
+    ['all-purpose flour', 125], ['sugar', 200], ['salt', 292], ['rice', 185],
+    ['old-fashioned rolled oats', 89], ['rolled oats', 89], ['cornstarch', 112], ['vegetable oil', 198]
   ].forEach(function(row) {
     it('should convert a cup of ' + row[0] + ' to grams and back', function() {
       expect(units.convertQuantity(1, 'cup', 'g', row[0])).toBeCloseTo(row[1], 9);
