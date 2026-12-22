@@ -285,7 +285,10 @@ garnish`, or under a heading that is just `Garnish`, `Topping` or `Optional`. A 
 - Names match as in a shopping list, so `flour` is not `all-purpose flour`. The Serious
   Eats parser writes `all-purpose flour` for `flour`. A table of about 45 synonyms adds
   pairs such as `scallion` and `green onion`.
-- Of `butter or margarine`, one is enough.
+- Of `butter or margarine`, one is enough. What one ingredient of a recipe takes is not
+  there for the others: `1 cup butter` is not enough for `1 cup butter` and `1 cup butter or
+margarine`. Alternatives come last, in the order of the recipe, and take the first of what
+  is there most.
 - The options are `minCoverage`, `maxMissing`, `limit` and `pantry`, which replaces the
   default staples of the shopping list. An option that is `undefined` has its default.
 - Only the first 300 ingredients of a recipe count. More than 100,000 recipes, or 10,000

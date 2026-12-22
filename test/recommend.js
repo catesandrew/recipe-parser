@@ -330,6 +330,29 @@ describe('amounts', function() {
     });
   });
 
+  it('should not count one thing for two ingredients', function() {
+    var lines = ['1 cup butter', '1 cup butter or margarine'];
+
+    [lines, lines.slice().reverse()].forEach(function(order) {
+      expect(check(['1 cup butter'], order)).toMatchObject({
+        have: ['butter'], score: 1, coverage: 0.5,
+        missing: [{ name: 'butter', amounts: [{ amount: 1, unit: 'cup' }], notes: ['or margarine'] }]
+      });
+      expect(check(['1 1/2 cups butter'], order).score).toBe(1.5);
+      expect(check(['2 cups butter'], order)).toMatchObject({ have: ['butter', 'butter'], coverage: 1 });
+      expect(check(['32 tablespoons butter'], order).coverage).toBe(1);
+      expect(check(['1 cup butter', '1 cup margarine'], order).coverage).toBe(1);
+      expect(check(['butter'], order).coverage).toBe(1);
+    });
+    // Nothing is left for the second one, up to rounding errors.
+    expect(check(['1/3 cup butter'], ['16 teaspoons butter', '1/3 cup butter or margarine']).score).toBe(1);
+    expect(check(['1/3 cup butter'], ['16 teaspoons butter', '1/3 cup butter or margarine']).missing[0].amounts[0].amount)
+      .toBeCloseTo(1 / 3, 9);
+    // Each recipe can use all of it.
+    expect(recommend(['1 cup butter'], [recipe('a', ['1 cup butter']), recipe('b', ['1 cup butter'])])
+      .map(function(result) { return result.coverage; })).toStrictEqual([1, 1]);
+  });
+
   it('should assume that a name without an amount is enough', function() {
     var result = check(['flour'], ['20 cups flour']);
 

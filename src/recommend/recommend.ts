@@ -88,6 +88,19 @@ interface Match {
   part: number;
   missing: Quantity[];
   isCompared: boolean;
+  /** What it takes from the stock, in the unit of the stock. */
+  taken: [Quantity, number][];
+}
+
+/** How much of the stock the other needs of the recipe take. */
+type Used = ReadonlyMap<Quantity, number>;
+
+/** What is left of one amount in the stock. */
+interface Source {
+  quantity: Quantity;
+  left: number;
+  /** The same in the unit of the recipe. */
+  available: number;
 }
 
 /** The key and the base name of an ingredient. */
@@ -198,20 +211,27 @@ function findNeeds(lines: readonly Line[], names: NameFinder): Need[][] {
 // Conversions and sums have rounding errors: 16 teaspoons are a little less than 1/3 cup.
 const tolerance = 1e-9;
 
-// How much there is of what a recipe needs, in its unit.
-function findAvailable(
+// What there is of what a recipe needs.
+function findSources(
   { unit, size }: Quantity,
   stock: Stock,
+  used: Used,
   base: string,
-): number | undefined {
-  const found = (stock.bySize.get(sizeKey(size)) ?? [])
-    .map((quantity) =>
-      convertQuantity(minOf(quantity.amount), quantity.unit, unit, base),
-    )
-    .filter((amount) => amount !== undefined);
-  return found.length > 0
-    ? found.reduce((sum, amount) => sum + amount, 0)
-    : undefined;
+): Source[] {
+  return (stock.bySize.get(sizeKey(size)) ?? []).flatMap((quantity) => {
+    const left = minOf(quantity.amount) - (used.get(quantity) ?? 0);
+    const available = convertQuantity(left, quantity.unit, unit, base);
+    return available === undefined ? [] : [{ quantity, left, available }];
+  });
+}
+
+function take(sources: readonly Source[], needed: number): Match['taken'] {
+  let rest = needed;
+  return sources.map(({ quantity, left, available }) => {
+    const part = available > rest ? rest / available : 1;
+    rest -= available * part;
+    return [quantity, left * part];
+  });
 }
 
 function subtract(amount: Amount, available: number): Amount {
@@ -226,32 +246,66 @@ function subtract(amount: Amount, available: number): Amount {
 function match(
   need: Need,
   stock: Stock | undefined,
+  used: Used,
   { findBase }: NameFinder,
 ): Match {
+  const taken: Match['taken'] = [];
   if (!stock) {
-    return { need, part: 0, missing: need.amounts, isCompared: true };
+    return { need, part: 0, missing: need.amounts, isCompared: true, taken };
   }
   if (!stock.isClear) {
-    return { need, part: 1, missing: [], isCompared: !stock.hasAmount };
+    const isCompared = !stock.hasAmount;
+    return { need, part: 1, missing: [], isCompared, taken };
   }
 
   let isCompared = need.isClear;
-  let sum = 0;
+  let score = 0;
   const missing: Quantity[] = [];
   for (const quantity of need.amounts) {
-    const available = findAvailable(quantity, stock, findBase(need.name));
+    const sources = findSources(quantity, stock, used, findBase(need.name));
     const needed = minOf(quantity.amount);
-    if (available === undefined) isCompared = false;
-    if (available === undefined || available >= needed * (1 - tolerance)) {
-      sum += 1;
+    taken.push(...take(sources, needed));
+    const sum = sources.reduce((total, source) => total + source.available, 0);
+    if (sources.length === 0) {
+      isCompared = false;
+      score += 1;
+    } else if (sum >= needed * (1 - tolerance)) {
+      score += 1;
     } else {
-      sum += available / needed;
+      // What is left after the other needs can be a rounding error.
+      const available = sum > needed * tolerance ? sum : 0;
+      score += available / needed;
       const amount = subtract(quantity.amount, available);
       missing.push({ ...quantity, amount });
     }
   }
-  const part = missing.length > 0 ? sum / need.amounts.length : 1;
-  return { need, part, missing, isCompared };
+  const part = missing.length > 0 ? score / need.amounts.length : 1;
+  return { need, part, missing, isCompared, taken };
+}
+
+// Match the needs of a recipe one after the other, so that nothing in the stock counts
+// twice. Those with alternatives come last, because they can take something else.
+function matchAll(
+  needs: readonly Need[][],
+  stocks: ReadonlyMap<string, Stock>,
+  names: NameFinder,
+): Match[] {
+  const used = new Map<Quantity, number>();
+  const found = new Map<Need[], Match>();
+  const isSingle = (alternatives: Need[]) => alternatives.length === 1;
+  for (const alternatives of [
+    ...needs.filter(isSingle),
+    ...needs.filter((need) => !isSingle(need)),
+  ]) {
+    const best = alternatives
+      .map((need) => match(need, stocks.get(need.key), used, names))
+      .reduce((first, other) => (other.part > first.part ? other : first));
+    for (const [quantity, amount] of best.taken) {
+      used.set(quantity, (used.get(quantity) ?? 0) + amount);
+    }
+    found.set(alternatives, best);
+  }
+  return needs.flatMap((alternatives) => found.get(alternatives) ?? []);
 }
 
 function rate(
@@ -266,13 +320,10 @@ function rate(
     .slice(0, maxIngredients)
     .filter((line) => findKey(line.name));
   const required = lines.filter((line) => !line.isOptional);
-  const matches = findNeeds(required, names)
-    .filter((needs) => !needs.some(({ key }) => pantry.has(key)))
-    .map((needs) =>
-      needs
-        .map((need) => match(need, stocks.get(need.key), names))
-        .reduce((best, other) => (other.part > best.part ? other : best)),
-    );
+  const needs = findNeeds(required, names).filter(
+    (alternatives) => !alternatives.some(({ key }) => pantry.has(key)),
+  );
+  const matches = matchAll(needs, stocks, names);
 
   const score = round(matches.reduce((sum, { part }) => sum + part, 0));
   const missing = matches
@@ -316,7 +367,8 @@ function rate(
  *
  * Amounts are compared if `have` has one and its unit converts to that of the recipe.
  * Otherwise the ingredient counts as there. If `have` has an amount, `notes` then says
- * that it was not compared.
+ * that it was not compared. What one ingredient of a recipe takes is not there for the
+ * others: `1 cup butter` is not enough for `1 cup butter` and `1 cup butter or margarine`.
  *
  * Only the first 300 ingredients of a recipe count, and the first 200 characters of each
  * text in `have`.
