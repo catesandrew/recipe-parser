@@ -47,10 +47,12 @@ export {
   buildShoppingList,
   type Quantity,
   type ShoppingAisle,
+  type ShoppingIngredient,
   type ShoppingItem,
   type ShoppingList,
   type ShoppingListOptions,
   type ShoppingRecipe,
+  type ShoppingSection,
 } from './shopping/shopping-list';
 export type { ScrapedRecipe } from './sites/mapping';
 export type { Scraper } from './sites/scraper';

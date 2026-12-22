@@ -171,7 +171,8 @@ for (const { aisle, items } of list.aisles) {
 ```
 
 - A recipe is `{ id, ingredients }`, what a scraper returns, or only a list of
-  ingredients. Without an `id`, the title or the position in the list is the id.
+  ingredients. Without an `id`, the title or the position in the list is the id. The second
+  recipe is then `recipe 2`, or `recipe 2 (2)` if another recipe has that id.
 - Ingredients are the same when their names differ only in case, plural, accents, or
   words at the start such as `fresh`, `large` or `chopped`. `flour` and
   `all-purpose flour` are two items. So are `pasta` and `fresh pasta`, or `pineapple` and
@@ -181,7 +182,10 @@ for (const { aisle, items } of list.aisles) {
   `unsalted`, `low-sodium` and `frozen`, decides that. Any other remark, such as `cut into
 wedges`, is in `notes`.
 - Amounts are added up in the unit of the first recipe, in the order of the ids. Units
-  that do not convert, and cans of different sizes, get an amount each.
+  that do not convert, and cans of different sizes, get an amount each. A 1-pound can and a
+  16-ounce can have the same size.
+- An amount in `normalized` that is not a finite number is not added up. The list shares no
+  objects with the recipes, and does not change them.
 - Compound amounts count in full: `1 lb 4 oz beef` is 1.25 lb. An amount that is not
   clear, such as `1 cup minus 1 tbsp`, is never added up. Its text is in `notes`.
 - `notes` also holds what else `amounts` does not say, such as `to taste` or the heading

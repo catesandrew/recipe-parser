@@ -79,6 +79,14 @@ describe('merging', function() {
       [{ amount: 1, unit: 'cup' }, { amount: 100, unit: 'g' }]],
     ['cans of one size', ['1 (14-ounce) can black beans', '2 (14 oz) cans black beans'],
       [{ amount: 3, unit: 'can', size: { amount: 14, unit: 'oz' } }]],
+    ['cans of one size in other units', ['1 (1-pound) can black beans', '1 (16-ounce) can black beans'],
+      [{ amount: 2, unit: 'can', size: { amount: 1, unit: 'lb' } }]],
+    ['no cans of almost one size', ['1 (14-ounce) can black beans', '1 (400 g) can black beans'],
+      [{ amount: 1, unit: 'can', size: { amount: 14, unit: 'oz' } },
+        { amount: 1, unit: 'can', size: { amount: 400, unit: 'g' } }]],
+    ['no size in mass and volume', ['1 (8 oz) can black beans', '1 (8 ml) can black beans'],
+      [{ amount: 1, unit: 'can', size: { amount: 8, unit: 'oz' } },
+        { amount: 1, unit: 'can', size: { amount: 8, unit: 'ml' } }]],
     ['no cans of different sizes', ['1 (14-ounce) can black beans', '1 (28-ounce) can black beans'],
       [{ amount: 1, unit: 'can', size: { amount: 14, unit: 'oz' } },
         { amount: 1, unit: 'can', size: { amount: 28, unit: 'oz' } }]]
@@ -293,6 +301,42 @@ describe('notes', function() {
   });
 });
 
+describe('amounts that a caller passes', function() {
+  var milk = function(amount, unit) {
+    return { description: 'milk', normalized: { amount: amount, unit: unit || 'cup', kind: 'volume', text: 'some' } };
+  };
+
+  [NaN, Infinity, -Infinity, -1, '2', null, {}, { min: 1, max: NaN }, { min: 2, max: 1 }].forEach(function(amount) {
+    it('should not add up ' + util.inspect(amount), function() {
+      expect(itemsOf(build([[milk(1), milk(amount)]])).map(function(item) { return [item.amounts, item.notes]; }))
+        .toStrictEqual([[[{ amount: 1, unit: 'cup' }], ['some']]]);
+    });
+  });
+
+  it('should keep amounts apart when the sum is too large', function() {
+    var max = Number.MAX_VALUE;
+
+    expect(itemsOf(build([[milk(max), milk(max)]])).map(function(item) { return [item.amounts, item.notes]; }))
+      .toStrictEqual([[[{ amount: max, unit: 'cup' }, { amount: max, unit: 'cup' }], ['too large to add up']]]);
+    expect(itemsOf(build([[milk({ min: 1, max: max }), milk(max)]]))[0].amounts).toHaveLength(2);
+    expect(JSON.stringify(build([[milk(max), milk(max), milk(max, 'gallon')]]))).not.toContain('null');
+  });
+
+  it('should share nothing with its input', function() {
+    var recipes = [[milk({ min: 1, max: 2 })], [recipeParser.normalizeIngredient({ quantity: '1-2', description: 'limes' })]],
+        before = structuredClone(recipes),
+        mutate = function(value) {
+          Object.keys(value).forEach(function(key) {
+            if (value[key] && typeof value[key] === 'object') { mutate(value[key]); }
+            value[key] = 'changed';
+          });
+        };
+
+    mutate(build(recipes));
+    expect(recipes).toStrictEqual(before);
+  });
+});
+
 describe('aisles', function() {
   inputs.names.forEach(function(name) {
     it('should match golden for ' + name, function() {
@@ -451,11 +495,39 @@ describe('speed', function() {
       .toStrictEqual([[10000, 10000], [10000, 10000], [10000, 10000]]);
   }, 120000);
 
+  it('should take less than 1.5 s for 10,000 cans of different sizes', function() {
+    var cans = Array.from({ length: 10000 }, function(_, i) {
+      return { quantity: '1 (' + (i + 1) + ' g)', measurement: 'can', description: 'beans' };
+    });
+
+    expect(fastest(function() { build([cans]); })).toBeLessThan(1500);
+    expect(itemsOf(build([cans]))[0].amounts).toHaveLength(10000);
+  }, 120000);
+
   it('should not merge two long names with the same start', function() {
     var long = 'x'.repeat(300);
 
     expect(itemsOf(build([[{ description: long + ' one' }, { description: long + ' two' }]]))).toHaveLength(2);
     expect(itemsOf(build([[{ description: long + ' one' }, { description: long + ' One' }]]))).toHaveLength(1);
+  });
+});
+
+describe('ids', function() {
+  var sources = function(recipes) {
+    return itemsOf(build(recipes.map(function(recipe) {
+      return Object.assign({ ingredients: [{ description: 'lime' }] }, recipe);
+    })))[0].sources;
+  };
+
+  it('should give a recipe without an id one that no other recipe has', function() {
+    expect(sources([{ id: 'recipe 2' }, {}])).toStrictEqual(['recipe 2', 'recipe 2 (2)']);
+    expect(sources([{ id: 'recipe 2' }, {}, { title: 'recipe 2 (2)' }]))
+      .toStrictEqual(['recipe 2', 'recipe 2 (2)', 'recipe 2 (3)']);
+  });
+
+  it('should ignore an empty id or title', function() {
+    expect(sources([{ id: '', title: 'Limeade' }, { id: '', title: '' }, { id: undefined, title: undefined }]))
+      .toStrictEqual(['Limeade', 'recipe 2', 'recipe 3']);
   });
 });
 

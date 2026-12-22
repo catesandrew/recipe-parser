@@ -1,11 +1,17 @@
 import type { Ingredient } from '../model/ingredient';
 import {
+  checkNormalized,
   normalizeIngredient,
   normalizeParts,
   normalizeQuantity,
 } from '../model/quantity';
-import type { IngredientNode } from '../model/recipe';
-import { type Amount, convertQuantity, type Unit } from '../parsing/units';
+import {
+  type Amount,
+  convertQuantity,
+  isAmount,
+  kindOf,
+  type Unit,
+} from '../parsing/units';
 import { type Aisle, aisles, findAisle } from './aisles';
 import {
   addVariants,
@@ -23,12 +29,32 @@ export interface Quantity {
   size?: { amount: Amount; unit: Unit };
 }
 
+/**
+ * An ingredient, a list, or a section with a heading. What the parsers and scrapers return
+ * fits. Nothing in it changes, so it can be read-only.
+ */
+export type ShoppingIngredient =
+  | { readonly [Key in keyof Ingredient]?: Ingredient[Key] | undefined }
+  | ShoppingSection
+  | readonly ShoppingIngredient[];
+
+/** A heading and what is under it. */
+export interface ShoppingSection {
+  readonly description: string;
+  readonly isDivider: true;
+  readonly ingredients: readonly ShoppingIngredient[];
+}
+
 /** A recipe to shop for. What the scrapers return fits. */
 export interface ShoppingRecipe {
-  /** The default is the title, or else `recipe 1` for the first in the list. */
-  id?: string;
-  title?: string;
-  ingredients: IngredientNode;
+  /**
+   * The default is the title, or else the position: `recipe 1` for the first in the list.
+   * When another recipe has that id or title, it is `recipe 1 (2)`, and so on. An empty
+   * text counts as missing.
+   */
+  readonly id?: string | undefined;
+  readonly title?: string | undefined;
+  readonly ingredients: ShoppingIngredient;
 }
 
 export interface ShoppingListOptions {
@@ -36,7 +62,7 @@ export interface ShoppingListOptions {
    * The names of what is usually at home. They replace the default: water, cooking
    * spray, and the common kinds of salt and black pepper.
    */
-  pantry?: readonly string[];
+  readonly pantry?: readonly string[] | undefined;
 }
 
 export interface ShoppingItem {
@@ -68,6 +94,8 @@ export interface ShoppingList {
 interface Draft {
   name: string;
   amounts: Quantity[];
+  /** The same amounts, by the size of what they count. */
+  bySize: Map<string, Quantity[]>;
   notes: Set<string>;
   sources: Set<string>;
   pantry: boolean;
@@ -189,8 +217,9 @@ function parseSize(note: string): Quantity['size'] {
 }
 
 function toLine(original: Ingredient, labels: readonly string[]): Line {
+  // The check also copies a range, so that the list shares nothing with the argument.
   const ingredient = original.normalized
-    ? original
+    ? { ...original, normalized: checkNormalized(original.normalized) }
     : normalizeIngredient(original);
   const { amount, unit, kind, note, text, uncertain } =
     ingredient.normalized ?? {};
@@ -216,20 +245,31 @@ function toLine(original: Ingredient, labels: readonly string[]): Line {
   return { name, quantity, notes };
 }
 
-function isPlain(node: IngredientNode): node is Ingredient {
-  return !Array.isArray(node) && !node.isDivider && !node.normalized;
+// `Array.isArray` alone does not know a read-only array.
+function isList(
+  value: ShoppingIngredient | ShoppingRecipe,
+): value is readonly ShoppingIngredient[] {
+  return Array.isArray(value);
+}
+
+function isPlain(node: ShoppingIngredient): node is Ingredient {
+  return !isList(node) && !node.isDivider && !node.normalized;
 }
 
 // '2 lb beef and pork' is a list of two. Only together do they show that the '2' of the
 // pork is not a count.
-function normalizeLine(nodes: IngredientNode[]): IngredientNode[] {
-  return nodes.every(isPlain) ? normalizeIngredient(nodes) : nodes;
+function normalizeLine(
+  nodes: readonly ShoppingIngredient[],
+): readonly ShoppingIngredient[] {
+  return nodes.every(isPlain) ? normalizeIngredient([...nodes]) : nodes;
 }
 
 // A caller can flatten what the parsers return. The '1' and '1/2 cups milk' of one line are
 // then next to each other in the list of the recipe.
-function normalizeRecipe(nodes: IngredientNode[]): IngredientNode[] {
-  const all: IngredientNode[] = [];
+function normalizeRecipe(
+  nodes: readonly ShoppingIngredient[],
+): ShoppingIngredient[] {
+  const all: ShoppingIngredient[] = [];
   let run: Ingredient[] = [];
   const finishRun = () => {
     for (const ingredient of normalizeParts(run, 'and')) all.push(ingredient);
@@ -247,10 +287,13 @@ function normalizeRecipe(nodes: IngredientNode[]): IngredientNode[] {
   return all;
 }
 
-function toLines(node: IngredientNode, labels: readonly string[] = []): Line[] {
-  if (Array.isArray(node)) {
+function toLines(
+  node: ShoppingIngredient,
+  labels: readonly string[] = [],
+): Line[] {
+  if (isList(node)) {
     return normalizeRecipe(node).flatMap((item) =>
-      toLines(Array.isArray(item) ? normalizeLine(item) : item, labels),
+      toLines(isList(item) ? normalizeLine(item) : item, labels),
     );
   }
   if (!node.isDivider) return [toLine(node, labels)];
@@ -261,7 +304,11 @@ function toLines(node: IngredientNode, labels: readonly string[] = []): Line[] {
   // Alternatives. List each of them, and say so.
   const { description, isDivider, ingredients } = node;
   const alternatives = ingredients.every(isPlain)
-    ? normalizeIngredient({ description, isDivider, ingredients }).ingredients
+    ? normalizeIngredient({
+        description,
+        isDivider,
+        ingredients: [...ingredients],
+      }).ingredients
     : ingredients;
   const lines = toLines(alternatives, labels);
   return lines.map((line) => ({
@@ -275,22 +322,41 @@ function toLines(node: IngredientNode, labels: readonly string[] = []): Line[] {
   }));
 }
 
-function isSameSize(a: Quantity['size'], b: Quantity['size']): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+// The size in one unit of its kind, because 1 lb and 16 oz are the same size.
+function sizeKey(size: Quantity['size']): string {
+  if (!size) return '';
+  const base = kindOf(size.unit) === 'mass' ? 'g' : 'ml';
+  const amount = convertQuantity(size.amount, size.unit, base) ?? size.amount;
+  const { min, max } =
+    typeof amount === 'number' ? { min: amount, max: amount } : amount;
+  return `${round(min)}-${round(max)} ${base}`;
 }
 
-// Add to the first amount that converts, in place.
-function addQuantity(amounts: Quantity[], added: Quantity, name: string): void {
-  for (const current of amounts) {
-    const converted = isSameSize(current.size, added.size)
-      ? convertQuantity(added.amount, added.unit, current.unit, name)
-      : undefined;
-    if (converted !== undefined) {
-      current.amount = add(current.amount, converted);
+// Add to the first amount that converts, in place. A sum that is too large for a number
+// stays apart, with a note.
+function addQuantity(item: Draft, added: Quantity, name: string): void {
+  const key = sizeKey(added.size);
+  const sameSize = item.bySize.get(key) ?? [];
+  item.bySize.set(key, sameSize);
+
+  for (const current of sameSize) {
+    const converted = convertQuantity(
+      added.amount,
+      added.unit,
+      current.unit,
+      name,
+    );
+    if (converted === undefined) continue;
+    const sum = add(current.amount, converted);
+    if (isAmount(sum)) {
+      current.amount = sum;
       return;
     }
+    item.notes.add('too large to add up');
+    break;
   }
-  amounts.push(added);
+  item.amounts.push(added);
+  sameSize.push(added);
 }
 
 function isCanned({ amounts }: Draft): boolean {
@@ -298,6 +364,17 @@ function isCanned({ amounts }: Draft): boolean {
     amounts.length > 0 &&
     amounts.every(({ unit }) => unit === 'can' || unit === 'tin')
   );
+}
+
+// `recipe 2`, or `recipe 2 (2)` when a recipe has that as its own id.
+function positionalId(
+  position: number,
+  usedIds: ReadonlySet<string | undefined>,
+): string {
+  const id = `recipe ${position}`;
+  let unique = id;
+  for (let count = 2; usedIds.has(unique); count++) unique = `${id} (${count})`;
+  return unique;
 }
 
 /**
@@ -321,19 +398,22 @@ function isCanned({ amounts }: Draft): boolean {
  * ```
  */
 export function buildShoppingList(
-  recipes: readonly (ShoppingRecipe | IngredientNode[])[],
+  recipes: readonly (ShoppingRecipe | readonly ShoppingIngredient[])[],
   options: ShoppingListOptions = {},
 ): ShoppingList {
   const pantry = new Set((options.pantry ?? defaultPantry).map(keyOf));
   const items = new Map<string, Draft>();
 
-  const sorted = recipes
-    .map((recipe, index) => {
-      const { id, title, ingredients }: ShoppingRecipe = Array.isArray(recipe)
-        ? { ingredients: recipe }
-        : recipe;
-      return { source: id ?? title ?? `recipe ${index + 1}`, ingredients };
-    })
+  const given = recipes.map((recipe) =>
+    isList(recipe) ? { ingredients: recipe } : recipe,
+  );
+  const ids = given.map(({ id, title }: ShoppingRecipe) => id || title);
+  const usedIds = new Set(ids);
+  const sorted = given
+    .map(({ ingredients }, index) => ({
+      source: ids[index] || positionalId(index + 1, usedIds),
+      ingredients,
+    }))
     .sort(
       (a, b) =>
         compare(a.source, b.source) ||
@@ -350,6 +430,7 @@ export function buildShoppingList(
         item = {
           name,
           amounts: [],
+          bySize: new Map(),
           notes: new Set(),
           sources: new Set(),
           pantry: pantry.has(key),
@@ -363,7 +444,7 @@ export function buildShoppingList(
       }
       for (const note of notes) item.notes.add(note);
       item.sources.add(source);
-      if (quantity) addQuantity(item.amounts, quantity, baseName(name));
+      if (quantity) addQuantity(item, quantity, baseName(name));
     }
   }
 
@@ -378,11 +459,15 @@ export function buildShoppingList(
     aisles: aisles.flatMap((aisle) => {
       const found = byAisle.get(aisle);
       if (!found) return [];
-      const finished = found.map((item) => ({
-        ...item,
-        notes: [...item.notes],
-        sources: [...item.sources],
-      }));
+      const finished = found.map(
+        ({ name, amounts, notes, sources, pantry }) => ({
+          name,
+          amounts,
+          notes: [...notes],
+          sources: [...sources],
+          pantry,
+        }),
+      );
       return [{ aisle, items: finished }];
     }),
   };
