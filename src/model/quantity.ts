@@ -88,11 +88,11 @@ const rangePattern = new RegExp(
 const numberPattern = new RegExp(`^(${number})`, 'i');
 
 // After one of these, the number is only a part of the amount.
-const continues = /^ ?(?:[-\u2013\u2014+/*×]|(?:and|or|to|by|x|plus)\b)/i;
+const continues = /^ ?(?:[-\u2013\u2014+&/*×]|(?:and|or|to|by|x|plus)\b)/i;
 
 // What can join the second part of an amount: '1 cup plus 2 tablespoons'. The others
 // do not add up: '1 cup minus 1 tablespoon', '1 cup to 2 cups', '1 cup/240 ml'.
-const joiner = /^(?:[,+]|(?:and|plus)\b) ?/i;
+const joiner = /^(?:[,+&]|(?:and|plus)\b) ?/i;
 const otherJoiner = new RegExp(
   `^(?:[-\u2013\u2014+/*×]|(?:and|minus|less|or|plus|to)\\b) ?(?:${number})`,
   'i',
@@ -421,7 +421,7 @@ function build(
 // What cannot follow a number that stands alone: a size, a cut number or a joiner, as in
 // '-inch pieces', '000 g', 'quarter cup' and '-2 cups'.
 const continuesNumber =
-  /^(?:[-\u2013\u2014+/*×%°\d]|\.\d|"(?![a-z])|e\d|(?:x|to|or|and|plus|minus|less|inch|inches|half|third|quarter|fourth|fifth|sixth|eighth)(?![\w'\u2019-]))/i;
+  /^(?:[-\u2013\u2014+&/*×%°\d]|\.\d|"(?![a-z])|e\d|(?:x|to|or|and|plus|minus|less|inch|inches|half|third|quarter|fourth|fifth|sixth|eighth)(?![\w'\u2019-]))/i;
 
 // These letters are units only before the name of a food: 'T butter', but not 'T bone'.
 const isLetterUnit = /^[tc]\.?$/i;
@@ -530,7 +530,7 @@ const isNamePart =
  * the quantity.
  */
 function findWordNumber(ingredient: Ingredient): Ingredient | undefined {
-  const { measurement = '', description = '' } = ingredient;
+  const { measurement = '', description = '', ...others } = ingredient;
   // The measurement 'half' of 'half and half' is not an amount.
   const isHalf =
     /^half [a-z]/i.test(measurement) ||
@@ -543,9 +543,8 @@ function findWordNumber(ingredient: Ingredient): Ingredient | undefined {
   const number = (rangePattern.exec(rest) ?? numberPattern.exec(rest))?.[0];
   if (!number || (!prefix && /^\d/.test(number))) return undefined;
   return {
-    ...ingredient,
+    ...others,
     quantity: prefix + number,
-    measurement: '',
     description: rest.slice(number.length).trim(),
   };
 }
@@ -620,10 +619,115 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
     : { ...ingredient };
 }
 
+const wholeNumber = new RegExp(`^${number}$`, 'i');
+
+// The number of a part that is nothing else: the '1' of '1 and 1/2 cups milk'.
+function findBareNumber(ingredient: Ingredient): string | undefined {
+  const { quantity, measurement, description, alt } = ingredient;
+  if (measurement || alt) return undefined;
+  if (quantity) return description ? undefined : quantity;
+  return description && wholeNumber.test(description) ? description : undefined;
+}
+
+// The parser copies the quantity of the first part to a part without one in digits. The
+// '1 and a half cups milk' ends in 1 of 'a half cups milk'. Find the number of the part.
+function findOwnNumber(
+  ingredient: Ingredient,
+  previous: Ingredient,
+): Ingredient | undefined {
+  const { quantity, description = '', ...others } = ingredient;
+  if (quantity && quantity !== previous.quantity) return ingredient;
+  if (/^[\u00bc-\u00be\u2150-\u215e]/.test(description)) {
+    return {
+      ...others,
+      quantity: description.charAt(0),
+      description: description.slice(1).trimStart(),
+    };
+  }
+  return (
+    findWordNumber({ ...others, description }) ??
+    (quantity ? ingredient : undefined)
+  );
+}
+
+// The parsers split '1 and 1/2 cups milk' into '1' and '1/2 cups milk'. Join the parts to
+// one ingredient. When that is not one clear amount, both parts are uncertain.
+function joinNumber(
+  first: Ingredient,
+  second: Ingredient,
+  joiner: string,
+): Ingredient[] | undefined {
+  const head = findBareNumber(first);
+  const end = head && findOwnNumber(second, first);
+  if (!end) return undefined;
+
+  const quantity = `${head} ${joiner} ${end.quantity}`;
+  const { direction = first.direction } = end;
+  const joined = normalizeOne({
+    ...end,
+    quantity,
+    ...(direction !== undefined && { direction }),
+  });
+  if (joined.normalized?.amount !== undefined) return [joined];
+  const normalized = unclear(quantity);
+  return [
+    { ...first, normalized },
+    { ...second, normalized },
+  ];
+}
+
+// '1 cup sugar and a pinch of salt' gives the salt '1 cup' too, but it has its own amount.
+// The salt of '2 lb beef or 1 and 1/2 lb salt' has lost the '1' to the beef.
+function normalizeNext(ingredient: Ingredient, previous: Ingredient) {
+  const { quantity, measurement, ...others } = ingredient;
+  if (
+    / \d+$/.test(previous.description ?? '') &&
+    /^\d+\/\d+$/.test(quantity ?? '')
+  ) {
+    return { ...ingredient, normalized: unclear(`${quantity}`) };
+  }
+
+  const isCopy =
+    quantity &&
+    quantity === previous.quantity &&
+    measurement === previous.measurement;
+  const own = isCopy ? normalizeOne(others).normalized : undefined;
+  return own?.uncertain || own?.amount !== undefined
+    ? { ...ingredient, normalized: own }
+    : normalizeOne(ingredient);
+}
+
+function normalizeParts(
+  ingredients: readonly Ingredient[],
+  joiner: string,
+): Ingredient[] {
+  const all: Ingredient[] = [];
+  for (let index = 0; index < ingredients.length; index++) {
+    const ingredient = ingredients[index] ?? {};
+    const next = ingredients[index + 1];
+    const previous = ingredients[index - 1];
+    const joined = next && joinNumber(ingredient, next, joiner);
+    if (joined) {
+      all.push(...joined);
+      index++;
+    } else {
+      all.push(
+        previous
+          ? normalizeNext(ingredient, previous)
+          : normalizeOne(ingredient),
+      );
+    }
+  }
+  return all;
+}
+
 // '2 lb beef and pork' becomes '2' of 'lb beef' and '2' of 'pork'. The second one lost
 // its unit, so it is not a count.
-function normalizeAll(ingredients: readonly Ingredient[]): Ingredient[] {
-  const all = ingredients.map(normalizeOne);
+function normalizeAll(
+  ingredients: readonly Ingredient[],
+  joiner: string,
+): Ingredient[] {
+  const all = normalizeParts(ingredients, joiner);
   const [first] = all;
   const lostUnit =
     first?.normalized?.unit !== 'each' &&
@@ -639,7 +743,9 @@ function normalizeAll(ingredients: readonly Ingredient[]): Ingredient[] {
 
 /**
  * Add the field `normalized` to what `parseIngredient` returns. The argument does
- * not change, and neither does any other field.
+ * not change, and neither does any other field, with one exception. The parsers split
+ * `1 and 1/2 cups milk` into two ingredients, `1` and `1/2 cups milk`. They are joined to
+ * one with the quantity `1 and 1/2`, or both are `uncertain`.
  *
  * An ingredient without a quantity, such as `Cooking spray`, gets no `normalized`.
  *
@@ -667,7 +773,9 @@ export function normalizeIngredient(parsed: ParsedIngredient): ParsedIngredient;
 export function normalizeIngredient(
   parsed: ParsedIngredient,
 ): ParsedIngredient {
-  if (Array.isArray(parsed)) return normalizeAll(parsed);
+  if (Array.isArray(parsed)) return normalizeAll(parsed, 'and');
   if (!parsed.isDivider) return normalizeOne(parsed);
-  return { ...parsed, ingredients: normalizeAll(parsed.ingredients) };
+  // The parsers call the alternatives of a line 'Or'.
+  const joiner = /^or$/i.test(parsed.description) ? 'or' : 'and';
+  return { ...parsed, ingredients: normalizeAll(parsed.ingredients, joiner) };
 }
