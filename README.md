@@ -111,8 +111,8 @@ This scrapes the page and writes `~/Desktop/recipe.mgourmet4`, replacing a file 
 is already there. `--help` lists every option. In a checkout, run `bin/scrub-recipe`.
 
 `--save`, and answering yes under `--ingredients`, add the scraped ingredients to the
-regression data in `test/data/`. They fail outside a checkout, because the package
-does not contain that data.
+regression data in `test/data/`. The package does not contain that data, and there is
+none for Food Network. Without it, `--save` exports the recipe and prints a warning.
 
 ## Scrapers are experimental
 

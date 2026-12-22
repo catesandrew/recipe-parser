@@ -15,7 +15,11 @@ import { substituteFraction } from '../parsing/fractions';
 import { substituteDegree } from '../parsing/units';
 import type { ScrapedRecipe } from '../sites/mapping';
 import type { Fetch } from '../util/fetch';
-import { saveIngredients, saveJustIngredients } from '../util/fixtures';
+import {
+  checkFixture,
+  saveIngredients,
+  saveJustIngredients,
+} from '../util/fixtures';
 import { collateAllImages, downloadAllImages } from '../util/images';
 import { savePlistToFile } from '../util/plist';
 import { repeat } from '../util/text';
@@ -37,6 +41,7 @@ export interface Effects {
   fetch: Fetch;
   createConfirm: () => Confirm;
   savePlist: (recipe: unknown) => void;
+  checkFixture: typeof checkFixture;
   saveIngredients: typeof saveIngredients;
   saveJustIngredients: (
     ingredients: readonly unknown[],
@@ -49,6 +54,7 @@ const defaultEffects: Effects = {
   fetch: globalThis.fetch,
   createConfirm,
   savePlist: savePlistToFile,
+  checkFixture,
   saveIngredients,
   saveJustIngredients: promisify(saveJustIngredients),
   openInBrowser(url) {
@@ -159,6 +165,9 @@ export async function run(
   const scraper = getScraper(site);
   const exporter = getExporter(exporterId);
   const dataFile = resolve(__dirname, '../../test/data', dataFiles[site]);
+  // Throws before anything is fetched if the fixture cannot be updated. If there is
+  // no fixture, the recipe is still exported.
+  const canSave = options.save && effects.checkFixture(dataFile);
   let confirm: Confirm | undefined;
   const ask = (question: string, defaultAnswer: boolean) =>
     (confirm ??= effects.createConfirm())(question, defaultAnswer);
@@ -187,15 +196,17 @@ export async function run(
 
   const scrapeAndExport = async (url: string) => {
     const recipes = await scraper.scrape(url, parser, effects);
-    if (options.save) {
-      effects.saveIngredients(recipes, dataFile);
-    }
     await downloadAllImages(collateAllImages(recipes), effects);
 
     for (const recipe of recipes) {
       effects.savePlist(exporter.exportRecipe(recipe, parsers[site].name));
       log.ok('Recipe Title:' + recipe.title);
       if (options.ingredients) await checkIngredients(recipe);
+    }
+    if (canSave) {
+      effects.saveIngredients(recipes, dataFile);
+    } else if (options.save) {
+      log.warn(`Ingredients not saved: ${dataFile} does not exist.`);
     }
     return recipes;
   };

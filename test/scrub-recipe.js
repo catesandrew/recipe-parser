@@ -5,9 +5,11 @@ const require = createRequire(import.meta.url);
 
 var execFileSync = require('child_process').execFileSync,
     fs = require('fs'),
+    os = require('os'),
     path = require('path'),
     PassThrough = require('stream').PassThrough,
     log = require('../dist/log'),
+    fixtures = require('../dist/util/fixtures'),
     createConfirm = require('../dist/cli/confirm').createConfirm,
     nodeArguments = require('../dist/cli/launch').nodeArguments,
     run = require('../dist/cli/program').run;
@@ -37,6 +39,7 @@ var runWith = async function(args, options) {
       }, { close: function() { calls.closed++; } });
     },
     savePlist: function(recipe) { calls.plists.push(recipe); },
+    checkFixture: options.checkFixture || function() { return true; },
     saveIngredients: function(items, file) { calls.saved.push([items, file]); },
     saveJustIngredients: async function(items, file) { calls.justSaved.push([items, file]); },
     openInBrowser: function(url) { calls.opened.push(url); }
@@ -83,6 +86,43 @@ describe('scrub-recipe program', function() {
     expect(calls.saved[0][0][0].saveIngredients).toHaveLength(7);
     expect(calls.saved[0][1]).toBe(path.join(root, 'test', 'data', 'serious-eats.js'));
     expect(calls.justSaved).toStrictEqual([]);
+  });
+
+  it('should fail before fetching when the fixture cannot be updated', async function() {
+    var fetched = [];
+
+    await expect(runWith(['-u', pageUrl, '-s'], {
+      respond: function(url) { fetched.push(url); return respond(url); },
+      checkFixture: function() { throw new Error('is not writable'); }
+    })).rejects.toThrow('is not writable');
+    expect(fetched).toStrictEqual([]);
+  });
+
+  it('should still export, and warn, when there is no fixture to save to', async function() {
+    var warn = vi.spyOn(log, 'warn'),
+        calls = await runWith(['-u', pageUrl, '-s', '-P', 'fn'], {
+          respond: function(url) {
+            return new Response(url === pageUrl ? fixture('food-network') : 'IMG');
+          },
+          // Food Network has no fixture in test/data/.
+          checkFixture: fixtures.checkFixture
+        });
+
+    expect(calls.plists).toHaveLength(1);
+    expect(calls.saved).toStrictEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/not saved: .*food-network\.js does not exist/));
+  });
+
+  it('should export before it saves', async function() {
+    var order = [];
+
+    await expect(run(['-u', pageUrl, '-s'], {
+      fetch: async function(url) { return respond(url); },
+      checkFixture: function() { return true; },
+      savePlist: function() { order.push('export'); },
+      saveIngredients: function() { order.push('save'); throw new Error('disk full'); }
+    })).rejects.toThrow('disk full');
+    expect(order).toStrictEqual(['export', 'save']);
   });
 
   it('should save each confirmed ingredient with --ingredients', async function() {
@@ -148,6 +188,28 @@ describe('scrub-recipe program', function() {
     expect(calls.opened).toHaveLength(4);
     expect(calls.opened[1]).toBe('http://mako.dev/cooksillustrated/recipes/recipe-113.html');
     expect(calls.closed).toBe(1);
+  });
+});
+
+describe('checkFixture', function() {
+  var dir;
+
+  beforeAll(function() { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-parser-')); });
+  afterAll(function() { fs.rmSync(dir, { recursive: true, force: true }); });
+
+  it('should tell whether a fixture exists, and reject one it cannot use', function() {
+    var good = path.join(dir, 'good.js'),
+        readOnly = path.join(dir, 'read-only.js'),
+        noList = path.join(dir, 'no-list.js');
+
+    fs.writeFileSync(good, 'module.exports = [];');
+    fs.writeFileSync(readOnly, 'module.exports = [];', { mode: 0o444 });
+    fs.writeFileSync(noList, 'module.exports = {};');
+
+    expect(fixtures.checkFixture(path.join(dir, 'missing.js'))).toBe(false);
+    expect(fixtures.checkFixture(good)).toBe(true);
+    expect(function() { fixtures.checkFixture(readOnly); }).toThrow('is not writable');
+    expect(function() { fixtures.checkFixture(noList); }).toThrow('has no list');
   });
 });
 

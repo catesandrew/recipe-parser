@@ -9,6 +9,22 @@ import { createRequire } from 'node:module';
 
 const load = createRequire(__filename);
 
+// Whether the fixture exists. Throws if it does, but cannot be updated.
+export function checkFixture(fileName: string): boolean {
+  if (!fs.existsSync(fileName)) return false;
+  try {
+    fs.accessSync(fileName, fs.constants.R_OK | fs.constants.W_OK);
+  } catch (cause) {
+    throw new Error(`cannot save ingredients: ${fileName} is not writable`, {
+      cause,
+    });
+  }
+  if (!Array.isArray(load(fileName))) {
+    throw new Error(`cannot save ingredients: ${fileName} has no list`);
+  }
+  return true;
+}
+
 function serialize(data: unknown[]): string {
   return 'module.exports = ' + JSON.stringify(data, null, 2) + ';';
 }
