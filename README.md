@@ -119,8 +119,10 @@ console.log(convertQuantity(1, 'cup', 'g', 'butter'));
 cup` and `one and a half cups`. Without a unit they count only a plural, such as `two
 limes`. `five spice powder` and `twenty five-ounce steaks` are `uncertain`.
 - These words can stand before a unit, and become the `note`: `heaping`, `heaped`,
-  `rounded`, `level`, `scant`, `generous`, `good`, `full`, `packed` (also `lightly`,
-  `loosely`, `firmly` or `tightly packed`) and `US`. Any other word before a measure or
+  `rounded`, `level`, `scant`, `generous`, `good`, `healthy`, `hefty`, `full`, `extra-large`,
+  `large`, `medium`, `small`, `big`, `tiny`, `packed` (also `lightly`,
+  `loosely`, `firmly` or `tightly packed`) and `US`. They need no number: `large pinch thyme`
+  has the unit `pinch`, the note `large` and no `amount`. `a large pinch` is 1. Any other word before a measure or
   a package, as in `1 metric cup milk`, makes the amount `uncertain`.
 - The letters `T`, `t` and `c` are units only before the name of a food.
 - The parsers read two adjacent numbers as a range: `2 12 oz steaks` becomes `2 to 12 oz`.
