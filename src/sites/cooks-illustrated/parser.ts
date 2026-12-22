@@ -166,8 +166,6 @@ class CooksIllustratedParser extends BaseRecipeParser {
     if (descriptions.length > 1) {
       // eg: 'medium clove garlic pressed through a garlic press or minced to paste'
       // [ 'clove garlic pressed through a garlic press', 'minced to paste' ]
-      // FROZEN BUG: parentheses such as `(organic)` start with `or` but do not split,
-      // so the second description is undefined and regexIndexOf throws.
       if (regexIndexOf(descriptions[1], /^minced\s+to\s+paste$/) >= 0) {
         return { descriptions: [descriptions.join(' or ')] };
       }

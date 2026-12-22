@@ -31,3 +31,20 @@ describe('food network ingredients', function() {
     });
   });
 });
+
+describe('parentheses that start with the letters `or`', function() {
+  ['fn', 'ci', 'se'].forEach(function(site) {
+    it('should be a note for ' + site, function() {
+      expect(parseIngredient(site, '1 cup sugar (organic)')).toStrictEqual({
+        quantity: '1', measurement: 'cup', description: 'sugar', direction: 'organic'
+      });
+    });
+
+    it('should still split on the word for ' + site, function() {
+      expect(parseIngredient(site, '1 cup walnuts (or pecans)').ingredients).toStrictEqual([
+        { quantity: '1', measurement: 'cup', description: 'walnuts' },
+        { quantity: '1', measurement: 'cup', description: 'pecans' }
+      ]);
+    });
+  });
+});

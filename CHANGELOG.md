@@ -47,6 +47,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   used to be lost.
 - The Food Network parser no longer throws a `TypeError` on every ingredient.
 - The Food Network rules recognize `limes` in `2 tablespoons juice from 2 limes`.
+- A parenthetical that starts with the letters `or`, but not with the word, no longer
+  throws a `TypeError`. `1 cup sugar (organic)` gets the direction `organic`.
 
 ### Removed
 
@@ -60,8 +62,6 @@ this project follows [Semantic Versioning](https://semver.org/).
 These bugs are older than 1.0.0. The tests freeze most of them, so that each can be
 fixed in a change of its own.
 
-- A parenthetical that starts with the letters `or`, but not with the word, throws a
-  `TypeError`. An example is `1 cup sugar (organic)`.
 - With the Serious Eats rules, `zest and juice of 1 lemon` throws a `TypeError`.
 - `1 tomato` parses as `mato`. The quantity pattern reads the leading `to` as a range.
 - Two Serious Eats lines differ from their hand-written expectations:
