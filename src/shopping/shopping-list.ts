@@ -1,8 +1,8 @@
 import type { Ingredient } from '../model/ingredient';
 import {
   checkNormalized,
+  normalizeFlat,
   normalizeIngredient,
-  normalizeParts,
   normalizeQuantity,
 } from '../model/quantity';
 import {
@@ -265,14 +265,15 @@ function normalizeLine(
 }
 
 // A caller can flatten what the parsers return. The '1' and '1/2 cups milk' of one line are
-// then next to each other in the list of the recipe.
+// then next to each other in the list of the recipe, and so are the '2 lb beef' and '2 pork' of
+// '2 lb beef and pork'.
 function normalizeRecipe(
   nodes: readonly ShoppingIngredient[],
 ): ShoppingIngredient[] {
   const all: ShoppingIngredient[] = [];
   let run: Ingredient[] = [];
   const finishRun = () => {
-    for (const ingredient of normalizeParts(run, 'and')) all.push(ingredient);
+    for (const ingredient of normalizeFlat(run)) all.push(ingredient);
     run = [];
   };
   for (const node of nodes) {

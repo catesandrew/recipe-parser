@@ -188,6 +188,10 @@ wedges`, is in `notes`.
   objects with the recipes, and does not change them.
 - Compound amounts count in full: `1 lb 4 oz beef` is 1.25 lb. An amount that is not
   clear, such as `1 cup minus 1 tbsp`, is never added up. Its text is in `notes`.
+- The parsers return a list for `2 lb beef and pork`, in which the `2` of the pork has lost its
+  unit, so it is only a note. Keep that list as one entry of `ingredients`. If you flatten it
+  into the other lines, that `2` can look like a count: `2 lb onions and carrots` is then 2
+  carrots. A recipe of only such a list is read as one line.
 - `notes` also holds what else `amounts` does not say, such as `to taste` or the heading
   of a section. `butter or margarine` lists both, with the notes `or margarine` and
   `or butter`.

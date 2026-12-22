@@ -914,8 +914,7 @@ function joinMeasures(
   };
 }
 
-/** Normalize ingredients that can be parts of one amount, or lines of a recipe. */
-export function normalizeParts(
+function normalizeParts(
   ingredients: readonly Ingredient[],
   joiner: string,
 ): Ingredient[] {
@@ -960,6 +959,40 @@ function normalizeAll(
     return lostUnit && quantity === lostUnit && normalized?.unit === 'each'
       ? { ...ingredient, normalized: unclear(normalized.text) }
       : ingredient;
+  });
+}
+
+// '2 onions' and '1 onion' are counts, but '2 pork' is not.
+function isCountable({ description = '', normalized }: Ingredient): boolean {
+  const last = description.slice(description.lastIndexOf(' ') + 1);
+  const { amount } = normalized ?? {};
+  return (typeof amount === 'number' && amount <= 1) || plural(last) === last;
+}
+
+/**
+ * Normalize a list that can hold the lines of a recipe, but also the parts of one line that
+ * a caller has flattened. When all of them have one quantity, they can be the parts of one
+ * line. In other lists, `2 lb beef` and `2 onions` are two lines, but the `2` of `pork`
+ * lost its unit.
+ */
+export function normalizeFlat(
+  ingredients: readonly Ingredient[],
+): Ingredient[] {
+  if (new Set(ingredients.map(({ quantity }) => quantity)).size === 1) {
+    return normalizeAll(ingredients, 'and');
+  }
+  let lost: string | undefined;
+  return normalizeParts(ingredients, 'and').map((ingredient) => {
+    const { quantity, measurement, normalized } = ingredient;
+    if (normalized?.unit !== 'each') {
+      lost = measurement ? undefined : quantity;
+      return ingredient;
+    }
+    if (!lost || quantity !== lost || isCountable(ingredient)) {
+      lost = undefined;
+      return ingredient;
+    }
+    return { ...ingredient, normalized: unclear(normalized.text) };
   });
 }
 
