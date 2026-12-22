@@ -3,7 +3,13 @@ import { normalizeIngredient, normalizeQuantity } from '../model/quantity';
 import type { IngredientNode } from '../model/recipe';
 import { type Amount, convertQuantity, type Unit } from '../parsing/units';
 import { type Aisle, aisles, findAisle } from './aisles';
-import { baseName, nameWords } from './names';
+import {
+  addVariants,
+  baseName,
+  findChoices,
+  nameWords,
+  shorten,
+} from './names';
 
 /** An amount to buy. */
 export interface Quantity {
@@ -81,8 +87,10 @@ function compare(a: string, b: string): number {
   return a < b ? -1 : Number(a > b);
 }
 
+// Two names that are longer than the limit are only the same when all of it is.
 function keyOf(name: string): string {
-  return nameWords(name).join(' ');
+  const short = shorten(name);
+  return nameWords(short).join(' ') + name.slice(short.length).toLowerCase();
 }
 
 // Drop the noise of floating point numbers, such as in 0.1 + 0.2.
@@ -130,28 +138,27 @@ function splitName(ingredient: Ingredient): { name: string; alt?: string } {
   if (!normalized || normalized.uncertain) return { name: whole, alt };
 
   const fraction = /^[\u00bc-\u00be\u2150-\u215e]/.exec(whole)?.[0] ?? '';
-  const taken = removeStart(
-    normalized.text,
-    `${quantity}${fraction}${measurement}`,
-  );
-  if (taken === undefined) return { name: whole, alt };
+  // 'a pinch of salt' has a copy of the quantity before it, which is not in the text.
+  const taken =
+    removeStart(normalized.text, `${quantity}${fraction}${measurement}`) ??
+    normalized.text;
 
   const name = removeStart(whole, fraction + taken);
-  if (name) return { name, alt };
+  if (name) return { name: taken ? name.replace(/^of /i, '') : name, alt };
   const rest = alt && removeStart(`${whole} ${alt}`, fraction + taken);
   // In '2 cloves' the unit is also the name.
   return rest && rest !== alt ? { name: rest } : { name: whole, alt };
 }
 
-// The Serious Eats parser moves 'ground' and 'frozen' to the direction, but ground beef
-// is not beef.
-function addForm(name: string, direction = ''): string {
-  if (!name) return '';
-  const form = direction
-    .split(',')
-    .map((part) => part.trim())
-    .find((part) => /^(?:ground|frozen)$/i.test(part));
-  return [form, name].filter(Boolean).join(' ');
+// The remarks about an ingredient: 'warmed' and 'skim' for 'milk (skim), warmed'.
+function findRemarks(name: string, direction: string, alt = ''): string[] {
+  const inParentheses = Array.from(
+    name.matchAll(/\(([^()]*)\)/g),
+    ([, inner = '']) => inner,
+  );
+  return [...inParentheses, ...direction.split(','), alt]
+    .map((remark) => remark.trim())
+    .filter(Boolean);
 }
 
 // '14-ounce', '14 oz'
@@ -174,7 +181,12 @@ function toLine(original: Ingredient, labels: readonly string[]): Line {
     : normalizeIngredient(original);
   const { amount, unit, kind, note, text, uncertain } =
     ingredient.normalized ?? {};
-  const { name, alt } = splitName(ingredient);
+  const { name: fullName, alt } = splitName(ingredient);
+  const withoutRemarks = fullName.replace(/\([^()]*\)/g, ' ').trim();
+  const { name, rest } = addVariants(
+    withoutRemarks.replace(/\s+/g, ' ') || fullName,
+    findRemarks(fullName, ingredient.direction ?? '', alt),
+  );
 
   let quantity: Quantity | undefined;
   // Without a unit a number says too little, so keep all of the text.
@@ -185,10 +197,10 @@ function toLine(original: Ingredient, labels: readonly string[]): Line {
     remark = size ? undefined : note;
   }
 
-  const notes = [remark, alt, ...labels].filter((item): item is string =>
+  const notes = [remark, ...rest, ...labels].filter((item): item is string =>
     Boolean(item),
   );
-  return { name: addForm(name, ingredient.direction), quantity, notes };
+  return { name, quantity, notes };
 }
 
 function isPlain(node: IngredientNode): node is Ingredient {
@@ -305,12 +317,14 @@ export function buildShoppingList(
         sources: [],
         pantry: pantry.has(key),
       };
+      const shown = item.name.toLowerCase();
+      const dropped = findChoices(name).filter((word) => !shown.includes(word));
       items.set(key, {
         ...item,
         amounts: quantity
           ? addQuantity(item.amounts, quantity, name)
           : item.amounts,
-        notes: [...new Set([...item.notes, ...notes])],
+        notes: [...new Set([...item.notes, ...dropped, ...notes])],
         sources: [...new Set([...item.sources, source])],
       });
     }

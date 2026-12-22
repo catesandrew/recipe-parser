@@ -174,7 +174,12 @@ for (const { aisle, items } of list.aisles) {
   ingredients. Without an `id`, the title or the position in the list is the id.
 - Ingredients are the same when their names differ only in case, plural, accents, or
   words at the start such as `fresh`, `large` or `chopped`. `flour` and
-  `all-purpose flour` are two items.
+  `all-purpose flour` are two items. So are `pasta` and `fresh pasta`, or `pineapple` and
+  `crushed pineapple`: a table lists the products whose name starts with such a word.
+- A remark that names a variant goes in front of the name: `milk (skim)` is `skim milk`,
+  and not the same as `milk (whole)`. A list of about 40 words, such as `whole`,
+  `unsalted`, `low-sodium` and `frozen`, decides that. Any other remark, such as `cut into
+wedges`, is in `notes`.
 - Amounts are added up in the unit of the first recipe, in the order of the ids. Units
   that do not convert, and cans of different sizes, get an amount each.
 - Compound amounts count in full: `1 lb 4 oz beef` is 1.25 lb. An amount that is not

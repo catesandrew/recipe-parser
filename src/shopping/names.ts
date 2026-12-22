@@ -1,54 +1,231 @@
 import { plural } from '../parsing/inflect';
 
-// Words that do not change what to buy. Words that name another product are left out:
-// `ground` (beef), `dried` (basil), `whole` (milk), `boneless`, `unsalted`.
-const modifiers = new Set([
+const adverbs: ReadonlySet<string> = new Set([
+  'coarsely',
+  'finely',
+  'firmly',
+  'freshly',
+  'lightly',
+  'roughly',
+  'thickly',
+  'thinly',
+]);
+
+// What the cook does.
+const preparations: ReadonlySet<string> = new Set([
+  'beaten',
   'boiling',
   'chilled',
   'chopped',
-  'coarsely',
   'cold',
   'crushed',
   'cubed',
   'diced',
-  'extra-large',
-  'finely',
-  'firmly',
-  'fresh',
-  'freshly',
   'grated',
-  'large',
-  'lightly',
   'lukewarm',
-  'medium',
   'melted',
   'minced',
   'packed',
   'peeled',
-  'ripe',
-  'roughly',
   'shredded',
   'sifted',
   'sliced',
-  'small',
   'softened',
   'squeezed',
-  'thickly',
-  'thinly',
   'toasted',
   'warm',
 ]);
 
-// Products whose name starts with one of the modifiers.
-const products =
-  /^(?:(?:diced|crushed|chopped) tomato|crushed (?:hot )?red (?:pepper|chil))/;
+// Apart from the name, these are always work for the cook: `2 tomatoes, diced` are not the
+// canned `diced tomatoes`.
+const work: ReadonlySet<string> = new Set([
+  'chopped',
+  'crushed',
+  'diced',
+  'peeled',
+]);
+
+// These say something about what to buy, but do not make it another product.
+const choices: ReadonlySet<string> = new Set([
+  'extra-large',
+  'fresh',
+  'large',
+  'medium',
+  'ripe',
+  'small',
+]);
 
 /**
- * Remove what does not change what to buy: the case, accents, text in parentheses and
- * modifiers at the start. `Finely chopped onions` becomes `onions`.
+ * Products whose name starts with a preparation or a choice. They differ from the food
+ * without that word: `crushed pineapple` is canned, and `toasted sesame oil` is a
+ * seasoning. Each entry is the start of a name in lower case, of at most four words. A
+ * hyphen counts as a space.
  */
-export function baseName(description: string): string {
-  let words = description
+const products = [
+  'chopped clam',
+  'chopped green chil',
+  'chopped tomato',
+  'cold brew',
+  'cold cut',
+  'cold pressed',
+  'cold smoked',
+  'crushed chil',
+  'crushed corn',
+  'crushed hot red',
+  'crushed ice',
+  'crushed pepper',
+  'crushed pineapple',
+  'crushed red chil',
+  'crushed red pepper',
+  'crushed tomato',
+  'diced green chil',
+  'diced tomato',
+  'fresh anchov',
+  'fresh bread crumb',
+  'fresh breadcrumb',
+  'fresh cheese',
+  'fresh chorizo',
+  'fresh clam',
+  'fresh coconut',
+  'fresh crab',
+  'fresh egg noodle',
+  'fresh egg pasta',
+  'fresh fettuccine',
+  'fresh goat cheese',
+  'fresh ham',
+  'fresh horseradish',
+  'fresh lasagna',
+  'fresh linguine',
+  'fresh mozzarella',
+  'fresh noodle',
+  'fresh pasta',
+  'fresh ravioli',
+  'fresh salmon',
+  'fresh sardine',
+  'fresh sausage',
+  'fresh spaghetti',
+  'fresh tortellini',
+  'fresh tuna',
+  'fresh turmeric',
+  'fresh yeast',
+  'grated horseradish',
+  'large curd',
+  'large flake',
+  'large pearl',
+  'large shell',
+  'medium cheddar',
+  'medium dry',
+  'medium grain',
+  'medium hot',
+  'medium roast',
+  'medium salsa',
+  'medium sherry',
+  'medium shell',
+  'minced beef',
+  'minced lamb',
+  'minced meat',
+  'minced pork',
+  'peeled tomato',
+  'ripe olive',
+  'shredded chicken',
+  'shredded coconut',
+  'shredded wheat',
+  'sliced almond',
+  'sliced bread',
+  'sliced ham',
+  'sliced turkey',
+  'small curd',
+  'small pasta',
+  'small pearl',
+  'small shell',
+  'toasted bread crumb',
+  'toasted breadcrumb',
+  'toasted coconut',
+  'toasted sesame oil',
+  'toasted wheat',
+];
+const productPattern = new RegExp(`^(?:${products.join('|')})`);
+const maxProductWords = 4;
+
+/**
+ * Words that name another product when they stand apart from the name, as in `milk
+ * (skim)` or `butter, unsalted`. They go back to the front of the name. Other remarks,
+ * such as `cut into wedges`, are notes.
+ */
+const variants: ReadonlySet<string> = new Set([
+  '1%',
+  '2%',
+  'bone-in',
+  'boneless',
+  'brown',
+  'canned',
+  'cooked',
+  'dark',
+  'decaf',
+  'dried',
+  'fat-free',
+  'frozen',
+  'full-fat',
+  'gluten-free',
+  'green',
+  'ground',
+  'instant',
+  'light',
+  'low-fat',
+  'low-sodium',
+  'lowfat',
+  'no-salt-added',
+  'nonfat',
+  'non-fat',
+  'pickled',
+  'raw',
+  'red',
+  'reduced-fat',
+  'reduced-sodium',
+  'salted',
+  'skim',
+  'skin-on',
+  'skinless',
+  'smoked',
+  'sweetened',
+  'unsalted',
+  'unsweetened',
+  'white',
+  'whole',
+  'yellow',
+]);
+
+// Longer text is not the name of an ingredient.
+const maxNameLength = 200;
+
+/** Cut a long name before the word that crosses the limit: `corn` is not `cornstarch`. */
+export function shorten(name: string): string {
+  if (name.length <= maxNameLength) return name;
+  const start = name.slice(0, maxNameLength);
+  return start.replace(/\S+$/, '') || start;
+}
+
+function isProduct(words: readonly string[], start = 0): boolean {
+  const text = words.slice(start, start + maxProductWords).join(' ');
+  return productPattern.test(text.replaceAll('-', ' '));
+}
+
+// Whether the word at `index` does not change what to buy. An adverb belongs to the word
+// after it: `finely ground cornmeal` is a product, `finely chopped onions` is not.
+function isModifier(words: readonly string[], index: number): boolean {
+  const word = words[index] ?? '';
+  const next = words[index + 1] ?? '';
+  if (adverbs.has(word)) return word === 'freshly' || preparations.has(next);
+  return (
+    (preparations.has(word) || choices.has(word)) && !isProduct(words, index)
+  );
+}
+
+function splitModifiers(description: string): {
+  modifiers: string[];
+  name: string;
+} {
+  const words = description
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
@@ -59,14 +236,57 @@ export function baseName(description: string): string {
     .filter(Boolean);
 
   // Keep the last word: something has to be bought.
-  while (
-    words.length > 1 &&
-    modifiers.has(words[0]) &&
-    !products.test(words.join(' '))
-  ) {
-    words = words.slice(1);
-  }
-  return words.join(' ');
+  let start = 0;
+  while (start < words.length - 1 && isModifier(words, start)) start++;
+  return {
+    modifiers: words.slice(0, start),
+    name: words.slice(start).join(' '),
+  };
+}
+
+/**
+ * Remove what does not change what to buy: the case, accents, text in parentheses and
+ * modifiers at the start. `Finely chopped onions` becomes `onions`.
+ */
+export function baseName(description: string): string {
+  return splitModifiers(description).name;
+}
+
+/** The words that `baseName` removes, but that help to choose: `large`, `ripe`. */
+export function findChoices(name: string): string[] {
+  return splitModifiers(shorten(name)).modifiers.filter((word) =>
+    choices.has(word),
+  );
+}
+
+/**
+ * Put the remarks that name another product in front of the name. The parsers move words
+ * such as `whole`, `ground` and `fresh` away from it. The other remarks stay apart.
+ */
+export function addVariants(
+  name: string,
+  remarks: readonly string[],
+): { name: string; rest: string[] } {
+  const words = shorten(name).toLowerCase().split(/\s+/);
+  const isVariant = (remark: string) => {
+    const word = remark.toLowerCase();
+    return (
+      variants.has(word) ||
+      ((choices.has(word) || preparations.has(word)) &&
+        !work.has(word) &&
+        isProduct([word, ...words]))
+    );
+  };
+  // The parser can leave the word in the name too.
+  const added = new Set(
+    remarks.filter(
+      (remark) => isVariant(remark) && !words.includes(remark.toLowerCase()),
+    ),
+  );
+  return {
+    name: [...added, name].join(' '),
+    rest: remarks.filter((remark) => !isVariant(remark)),
+  };
 }
 
 /**
