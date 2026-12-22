@@ -72,7 +72,7 @@ lists the known issues.
 ## Normalize amounts
 
 The parsers return amounts as text. `normalizeIngredient` adds the field `normalized`,
-with numbers and a canonical unit, and changes nothing else.
+with numbers and a canonical unit.
 
 ```ts
 import {
@@ -102,6 +102,8 @@ console.log(convertQuantity(1, 'cup', 'g', 'butter'));
 
 - `normalizeIngredient` takes everything that `parseIngredient` returns, also a list or
   a group.
+- The parsers split `1 and 1/2 cups milk` into two ingredients. They are joined to one, with
+  the quantity `1 and 1/2`. This is the only change to other fields.
 - What is not understood has no `amount` or no `unit`. The text is then in `note`. If it
   has a number, such as `1 cup minus 1 tbsp`, then `uncertain` is `true`.
 - Compound amounts add up: `1 lb 4 oz` is 1.25 lb. The second part must be of the same

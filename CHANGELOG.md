@@ -43,6 +43,7 @@ this project follows [Semantic Versioning](https://semver.org/).
   Units that the parsers leave in the description, such as `lb` and `tbsp`, are found.
   An amount that is not clear is left out and flagged as `uncertain`.
   Numbers in words, such as `two thirds cup` and `half an onion`, are read too.
+  The parsers split `1 and 1/2 cups milk` in two. `normalizeIngredient` joins the parts.
   Words such as `heaping`, `scant` and `US` before a unit become a note.
 - `convertQuantity(amount, from, to, ingredient)`, which converts within volume, mass or
   count. It converts between volume and mass only for about 15 pantry items.
@@ -109,6 +110,7 @@ fixed in a change of its own.
   Illustrated scraper is unverified, because the site is paywalled. See
   [docs/scraper-status.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/scraper-status.md).
 - The scrapers that read JSON-LD lose the headings of ingredient groups.
+- `1 and 1/2 cups milk` parses as two ingredients, `1` and `1/2 cups milk`.
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`

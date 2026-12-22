@@ -198,6 +198,7 @@ describe('normalizeQuantity', function() {
     ['2 cups, 3 tbsp', { amount: 2.1875, unit: 'cup' }],
     ['1 cup plus 2 tablespoons', { amount: 1.125, unit: 'cup' }],
     ['1 cup and two tablespoons', { amount: 1.125, unit: 'cup' }],
+    ['1 cup & 2 tbsp', { amount: 1.125, unit: 'cup' }],
     ['1 cup + 2 tbsp', { amount: 1.125, unit: 'cup' }],
     ['1 kg 500 g', { amount: 1.5, unit: 'kg' }],
     // Not an amount
@@ -465,6 +466,7 @@ describe('normalizeIngredient', function() {
       // The number can be a part of the name.
       ['five spice powder', 'five spice powder'], ['seven grain crackers', 'seven grain crackers'],
       ['a good olive oil', 'a good olive'],
+      ['1 & 1/2 cups milk', '1 & 1/2 cups'],
       // An unknown word before the unit.
       ['a metric cup milk', 'a metric cup milk'],
       ['1 metric cup milk', '1 metric cup milk'], ['1 slightly heaping cup flour', '1 slightly heaping cup'],
@@ -477,6 +479,52 @@ describe('normalizeIngredient', function() {
         expect(normalize(row[0]))
           .toStrictEqual([{ note: row[1].replaceAll('\u00bd', '1/2'), uncertain: true, text: row[1] }]);
       });
+    });
+
+    // The parsers split these at `and` or `or`.
+    [
+      ['1 and 1/2 cups milk', { quantity: '1 and 1/2', measurement: 'cups', description: 'milk' },
+        { amount: 1.5, unit: 'cup', text: '1 and 1/2 cups' }],
+      ['2 and 1/2 lb beef', { quantity: '2 and 1/2', description: 'lb beef' },
+        { amount: 2.5, unit: 'lb', text: '2 and 1/2 lb' }],
+      ['1 and 1/2 onions', { quantity: '1 and 1/2', description: 'onions' },
+        { amount: 1.5, unit: 'each', text: '1 and 1/2' }],
+      ['1 and \u00bd cups milk', { quantity: '1 and \u00bd', description: 'cups milk' },
+        { amount: 1.5, unit: 'cup', text: '1 and \u00bd cups' }],
+      ['one and a half cups milk', { quantity: 'one and a half', description: 'cups milk' },
+        { amount: 1.5, unit: 'cup', text: 'one and a half cups' }],
+      ['1 and a half cups milk', { quantity: '1 and a half', description: 'cups milk' },
+        { amount: 1.5, unit: 'cup', text: '1 and a half cups' }],
+      ['two and 1/2 cups milk, warm',
+        { quantity: 'two and 1/2', measurement: 'cups', description: 'milk', direction: 'warm' },
+        { amount: 2.5, unit: 'cup', text: 'two and 1/2 cups' }]
+    ].forEach(function(row) {
+      it('should join the parts of ' + JSON.stringify(row[0]), function() {
+        var normalized = Object.assign({ kind: units.kindOf(row[2].unit) }, row[2]),
+            expected = [Object.assign({}, row[1], { normalized: normalized })],
+            actual = quantity.normalizeIngredient(recipeParser.parseIngredient(site, row[0]));
+
+        expect(actual).toStrictEqual(expected);
+        expect(quantity.normalizeIngredient(actual)).toStrictEqual(expected);
+      });
+    });
+
+    it('should join only the parts of one amount', function() {
+      var cream = { amount: 1.5, unit: 'cup', kind: 'volume', text: '1 and 1/2 cups' },
+          milk = { amount: 1, unit: 'cup', kind: 'volume', text: '1 cup' },
+          uncertain = function(text) { return { note: text, uncertain: true, text: text }; };
+
+      expect(normalize('1 cup milk and 1 and 1/2 cups cream')).toStrictEqual([milk, cream]);
+      expect(normalize('1 or 2 cups milk'))
+        .toStrictEqual([{ amount: range(1, 2), unit: 'cup', kind: 'volume', text: '1 or 2 cups' }]);
+      expect(normalize('1 and 2 cups milk')).toStrictEqual([uncertain('1 and 2'), uncertain('1 and 2')]);
+      expect(normalize('1 or 1/2 cup milk')).toStrictEqual([uncertain('1 or 1/2'), uncertain('1 or 1/2')]);
+      expect(normalize('2 lb beef or 1 and 1/2 lb pork')[1]).toStrictEqual(uncertain('1/2'));
+    });
+
+    it('should not copy an amount to an ingredient with its own', function() {
+      expect(normalize('1 cup sugar and a pinch of salt')[1])
+        .toStrictEqual({ amount: 1, unit: 'pinch', kind: 'count', text: 'a pinch' });
     });
 
     it('should not count an ingredient that lost its unit', function() {
