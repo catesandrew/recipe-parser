@@ -1,13 +1,7 @@
 import type { Ingredient } from '../model/ingredient';
 import { normalizeIngredient, normalizeQuantity } from '../model/quantity';
 import type { IngredientNode } from '../model/recipe';
-import {
-  type Amount,
-  convertQuantity,
-  findUnit,
-  kindOf,
-  type Unit,
-} from '../parsing/units';
+import { type Amount, convertQuantity, type Unit } from '../parsing/units';
 import { type Aisle, aisles, findAisle } from './aisles';
 import { baseName, nameWords } from './names';
 
@@ -107,32 +101,57 @@ function add(a: Amount, b: Amount): Amount {
   };
 }
 
-// The parsers do not know 'g' and 'ml': '200 g flour' is 200 of 'g flour'.
-function splitUnit(ingredient: Ingredient): Ingredient {
-  const { quantity, measurement, description = '' } = ingredient;
-  const match = /^(\S+)\s+(.+)$/.exec(description);
-  if (!match || !quantity || measurement) return ingredient;
+// Remove `start` from the start of a text. Spaces and hyphens do not matter, because the
+// normalization changes them. Without a match the result is `undefined`.
+function removeStart(text: string, start: string): string | undefined {
+  let end = 0;
+  for (const char of start.replace(/[\s-]/g, '')) {
+    while (/[\s-]/.test(text.charAt(end))) end++;
+    if (!text.startsWith(char, end)) return undefined;
+    end += char.length;
+  }
+  return text.slice(end).trim();
+}
 
-  const [, word, rest] = match;
-  const unit = findUnit(word);
-  if (!unit || kindOf(unit) === 'count') return ingredient;
-  return {
-    ...ingredient,
-    measurement: word,
-    description: rest,
-    normalized: undefined,
-  };
+// The parsers leave a part of some amounts in the description: 'lb 4 oz beef', '½ milk'.
+// `normalized.text` has all of the amount, so remove from the name what it took. When the
+// parsers cut the line at a comma, as in '1 lb, 4 oz beef', the name is in `alt`.
+function splitName(ingredient: Ingredient): { name: string; alt?: string } {
+  const {
+    quantity = '',
+    measurement = '',
+    description = '',
+    alt,
+    normalized,
+  } = ingredient;
+  const whole = description.trim();
+  if (!whole && alt) return { name: alt };
+  // An unclear text can hold words of the name.
+  if (!normalized || normalized.uncertain) return { name: whole, alt };
+
+  const fraction = /^[\u00bc-\u00be\u2150-\u215e]/.exec(whole)?.[0] ?? '';
+  const taken = removeStart(
+    normalized.text,
+    `${quantity}${fraction}${measurement}`,
+  );
+  if (taken === undefined) return { name: whole, alt };
+
+  const name = removeStart(whole, fraction + taken);
+  if (name) return { name, alt };
+  const rest = alt && removeStart(`${whole} ${alt}`, fraction + taken);
+  // In '2 cloves' the unit is also the name.
+  return rest && rest !== alt ? { name: rest } : { name: whole, alt };
 }
 
 // The Serious Eats parser moves 'ground' and 'frozen' to the direction, but ground beef
 // is not beef.
-function nameOf({ description = '', direction = '' }: Ingredient): string {
-  if (!description.trim()) return '';
+function addForm(name: string, direction = ''): string {
+  if (!name) return '';
   const form = direction
     .split(',')
     .map((part) => part.trim())
     .find((part) => /^(?:ground|frozen)$/i.test(part));
-  return [form, description.trim()].filter(Boolean).join(' ');
+  return [form, name].filter(Boolean).join(' ');
 }
 
 // '14-ounce', '14 oz'
@@ -150,35 +169,51 @@ function parseSize(note: string): Quantity['size'] {
 }
 
 function toLine(original: Ingredient, labels: readonly string[]): Line {
-  const ingredient = splitUnit(original);
-  const { amount, unit, kind, note, text } =
-    ingredient.normalized ?? normalizeIngredient(ingredient).normalized ?? {};
-  const name = nameOf(ingredient);
+  const ingredient = original.normalized
+    ? original
+    : normalizeIngredient(original);
+  const { amount, unit, kind, note, text, uncertain } =
+    ingredient.normalized ?? {};
+  const { name, alt } = splitName(ingredient);
 
   let quantity: Quantity | undefined;
   // Without a unit a number says too little, so keep all of the text.
-  let remark = text;
-  if (amount !== undefined && unit) {
+  let remark = uncertain ? note : text;
+  if (!uncertain && amount !== undefined && unit) {
     const size = kind === 'count' && note ? parseSize(note) : undefined;
     quantity = { amount, unit, ...(size && { size }) };
     remark = size ? undefined : note;
   }
 
-  const notes = [remark, ingredient.alt, ...labels].filter(
-    (item): item is string => Boolean(item),
+  const notes = [remark, alt, ...labels].filter((item): item is string =>
+    Boolean(item),
   );
-  return { name, quantity, notes };
+  return { name: addForm(name, ingredient.direction), quantity, notes };
+}
+
+function isPlain(node: IngredientNode): node is Ingredient {
+  return !Array.isArray(node) && !node.isDivider && !node.normalized;
+}
+
+// '2 lb beef and pork' is a list of two. Only together do they show that the '2' of the
+// pork is not a count.
+function normalizeLine(nodes: IngredientNode[]): IngredientNode[] {
+  return nodes.every(isPlain) ? normalizeIngredient(nodes) : nodes;
 }
 
 function toLines(node: IngredientNode, labels: readonly string[] = []): Line[] {
-  if (Array.isArray(node)) return node.flatMap((item) => toLines(item, labels));
+  if (Array.isArray(node)) {
+    return node.flatMap((item) =>
+      toLines(Array.isArray(item) ? normalizeLine(item) : item, labels),
+    );
+  }
   if (!node.isDivider) return [toLine(node, labels)];
   if (node.description !== 'Or') {
     return toLines(node.ingredients, [...labels, node.description]);
   }
 
   // Alternatives. List each of them, and say so.
-  const lines = toLines(node.ingredients, labels);
+  const lines = toLines(normalizeLine(node.ingredients), labels);
   return lines.map((line) => ({
     ...line,
     notes: [
