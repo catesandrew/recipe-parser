@@ -60,6 +60,15 @@ export interface ShoppingList {
   aisles: ShoppingAisle[];
 }
 
+// An item to which lines are still added. The sets keep the order, without duplicates.
+interface Draft {
+  name: string;
+  amounts: Quantity[];
+  notes: Set<string>;
+  sources: Set<string>;
+  pantry: boolean;
+}
+
 interface Line {
   name: string;
   quantity?: Quantity;
@@ -241,24 +250,21 @@ function isSameSize(a: Quantity['size'], b: Quantity['size']): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-function addQuantity(
-  amounts: readonly Quantity[],
-  added: Quantity,
-  name: string,
-): Quantity[] {
-  for (const [index, current] of amounts.entries()) {
+// Add to the first amount that converts, in place.
+function addQuantity(amounts: Quantity[], added: Quantity, name: string): void {
+  for (const current of amounts) {
     const converted = isSameSize(current.size, added.size)
-      ? convertQuantity(added.amount, added.unit, current.unit, baseName(name))
+      ? convertQuantity(added.amount, added.unit, current.unit, name)
       : undefined;
     if (converted !== undefined) {
-      const amount = add(current.amount, converted);
-      return amounts.with(index, { ...current, amount });
+      current.amount = add(current.amount, converted);
+      return;
     }
   }
-  return [...amounts, added];
+  amounts.push(added);
 }
 
-function isCanned({ amounts }: ShoppingItem): boolean {
+function isCanned({ amounts }: Draft): boolean {
   return (
     amounts.length > 0 &&
     amounts.every(({ unit }) => unit === 'can' || unit === 'tin')
@@ -290,7 +296,7 @@ export function buildShoppingList(
   options: ShoppingListOptions = {},
 ): ShoppingList {
   const pantry = new Set((options.pantry ?? defaultPantry).map(keyOf));
-  const items = new Map<string, ShoppingItem>();
+  const items = new Map<string, Draft>();
 
   const sorted = recipes
     .map((recipe, index) => {
@@ -310,23 +316,25 @@ export function buildShoppingList(
       const key = keyOf(name);
       if (!key) continue; // nothing to buy
 
-      const item = items.get(key) ?? {
-        name,
-        amounts: [],
-        notes: [],
-        sources: [],
-        pantry: pantry.has(key),
-      };
+      let item = items.get(key);
+      if (!item) {
+        item = {
+          name,
+          amounts: [],
+          notes: new Set(),
+          sources: new Set(),
+          pantry: pantry.has(key),
+        };
+        items.set(key, item);
+      }
+
       const shown = item.name.toLowerCase();
-      const dropped = findChoices(name).filter((word) => !shown.includes(word));
-      items.set(key, {
-        ...item,
-        amounts: quantity
-          ? addQuantity(item.amounts, quantity, name)
-          : item.amounts,
-        notes: [...new Set([...item.notes, ...dropped, ...notes])],
-        sources: [...new Set([...item.sources, source])],
-      });
+      for (const word of findChoices(name)) {
+        if (!shown.includes(word)) item.notes.add(word);
+      }
+      for (const note of notes) item.notes.add(note);
+      item.sources.add(source);
+      if (quantity) addQuantity(item.amounts, quantity, baseName(name));
     }
   }
 
@@ -340,7 +348,13 @@ export function buildShoppingList(
   return {
     aisles: aisles.flatMap((aisle) => {
       const found = byAisle.get(aisle);
-      return found ? [{ aisle, items: found }] : [];
+      if (!found) return [];
+      const finished = found.map((item) => ({
+        ...item,
+        notes: [...item.notes],
+        sources: [...item.sources],
+      }));
+      return [{ aisle, items: finished }];
     }),
   };
 }

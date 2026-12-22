@@ -411,6 +411,18 @@ describe('speed', function() {
     });
   });
 
+  it('should take less than 1.5 s for 10,000 recipes with the same three items', function() {
+    var recipes = Array.from({ length: 10000 }, function(_, i) {
+      return { id: 'recipe ' + i, ingredients: ['flour', 'milk', 'eggs'].map(function(name) {
+        return { quantity: '1', measurement: 'cup', description: name, direction: 'note ' + i };
+      }) };
+    });
+
+    expect(fastest(function() { build(recipes); })).toBeLessThan(1500);
+    expect(itemsOf(build(recipes)).map(function(item) { return [item.amounts[0].amount, item.sources.length]; }))
+      .toStrictEqual([[10000, 10000], [10000, 10000], [10000, 10000]]);
+  }, 120000);
+
   it('should not merge two long names with the same start', function() {
     var long = 'x'.repeat(300);
 
