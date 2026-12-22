@@ -62,7 +62,7 @@ describe('the time of a scrape', { timeout: 90000 }, function() {
 
       Object.keys(results).forEach(function(id) {
         expect(results[id].summaries, id).toStrictEqual(expected[id]);
-        expect(results[id].ms, id).toBeLessThan(isStyle ? 1000 : 3000);
+        expect(results[id].ms, id).toBeLessThan(results[id].slowness * (isStyle ? 1000 : 3000));
       });
     });
   });

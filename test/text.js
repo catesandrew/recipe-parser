@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 
-var util = require('../dist/util');
+var cpu = require('./helpers/cpu-budget'),
+    util = require('../dist/util');
 
 describe('substituteDegree', function() {
   [
@@ -33,19 +34,17 @@ describe('substituteFraction', function() {
   });
 });
 
-// The time limit only guards against a match from every digit, which takes minutes.
+// The time limit only guards against a match from every digit, which takes a minute.
 // The timeout is above it, so that a slow run fails with the time that it took.
-describe('a text of 1,000,000 digits', { timeout: 60000 }, function() {
-  var digits = '1'.repeat(1000000);
+describe('a text of 200,000 digits', { timeout: 120000 }, function() {
+  var digits = '1'.repeat(200000);
 
   ['substituteDegree', 'substituteFraction'].forEach(function(name) {
-    it('should pass through ' + name + ' in less than 10 s of CPU time', function() {
-      var start = process.cpuUsage(),
-          result = util[name](digits),
-          used = process.cpuUsage(start);
+    it('should pass through ' + name + ' in a short time', function() {
+      var text = cpu.timed(function() { return util[name](digits); });
 
-      expect(result).toBe(digits);
-      expect((used.user + used.system) / 1000).toBeLessThan(10000);
+      expect(text.result).toBe(digits);
+      expect(text.ms).toBeLessThan(cpu.budget(1000));
     });
   });
 });

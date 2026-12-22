@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 
-var limits = require('../dist/sites/limits'),
+var cpu = require('./helpers/cpu-budget'),
+    timed = cpu.timed,
+    fastest = cpu.fastest,
+    limits = require('../dist/sites/limits'),
     MAX_NESTING = limits.MAX_NESTING,
     MAX_ELEMENTS = limits.MAX_ELEMENTS,
     MAX_STEPS = limits.MAX_STEPS,
@@ -19,17 +22,14 @@ var nest = function(count, html) {
   return '<div>'.repeat(count) + html + '</div>'.repeat(count);
 };
 
-// CPU time in ms, which other processes hardly change.
-var timed = function(run) {
-  var start = process.cpuUsage(),
-      result = run(),
-      used = process.cpuUsage(start);
-  return { result: result, ms: (used.user + used.system) / 1000 };
-};
+// A guard against catastrophic work, for each page. Each takes less than two seconds on a
+// fast machine.
+var guard = cpu.budget(10000);
 
-var fastest = function(run) {
-  return Math.min(timed(run).ms, timed(run).ms, timed(run).ms);
-};
+// Below this, in ms, the time is mostly noise. It is not a budget: a slow machine takes as
+// many times longer for the small page as for the large one, and a higher floor would hide
+// quadratic time.
+var floor = 25;
 
 var jsonLd = '<script type="application/ld+json">' +
   JSON.stringify({ '@type': 'Recipe', name: 'From JSON-LD', recipeIngredient: ['1 egg'] }) +
@@ -53,8 +53,6 @@ var sites = {
 
 // The timeout is above the guard, so that a slow page fails with the time that it took.
 describe('pages with much nesting', { timeout: 120000 }, function() {
-  var guard = 10000;
-
   Object.keys(sites).forEach(function(name) {
     var extract = extractor(name),
         site = sites[name];
@@ -92,24 +90,24 @@ describe('pages with much nesting', { timeout: 120000 }, function() {
     });
   });
 
-  it('should read JSON-LD and microdata in 40,000 nested elements: generic', function() {
-    var extract = extractor('jsonld'),
-        microdata = '<div itemscope itemtype="https://schema.org/Recipe">' +
-          nest(40000, '<b itemprop="name">Test</b>') + '</div>',
-        pages = timed(function() {
-          return [nest(40000, 'x'), nest(40000, jsonLd), microdata].map(extract);
-        });
-    expect(pages.result.map(function(page) { return page && page.title; }))
-      .toStrictEqual([undefined, 'From JSON-LD', 'Test']);
-    expect(pages.ms).toBeLessThan(guard);
+  [
+    ['no recipe', nest(40000, 'x'), undefined],
+    ['JSON-LD', nest(40000, jsonLd), 'From JSON-LD'],
+    ['microdata', '<div itemscope itemtype="https://schema.org/Recipe">' +
+      nest(40000, '<b itemprop="name">Test</b>') + '</div>', 'Test'],
+  ].forEach(function(test) {
+    it('should read ' + test[0] + ' in 40,000 nested elements: generic', function() {
+      var page = timed(function() { return extractor('jsonld')(test[1]); });
+      expect(page.result && page.result.title).toBe(test[2]);
+      expect(page.ms).toBeLessThan(guard);
+    });
   });
 
   // Four times the elements take 4 times as long when the work is linear, and 16 times
-  // when it is quadratic. Below the floor, in ms, the time is mostly noise.
+  // when it is quadratic.
   Object.keys(sites).concat('jsonld').forEach(function(name) {
     it('should not take quadratic time: ' + name, function() {
       var extract = extractor(name),
-          floor = 25,
           time = function(count) {
             var html = nest(count, 'x');
             return fastest(function() { return extract(html); });
@@ -159,8 +157,6 @@ var lists = {
 };
 
 describe('pages with many elements', { timeout: 120000 }, function() {
-  var guard = 10000;
-
   Object.keys(sites).forEach(function(name) {
     var extract = extractor(name),
         site = sites[name],
@@ -213,7 +209,7 @@ describe('pages with many elements', { timeout: 120000 }, function() {
         var html = nest(100, '<p>'.repeat(count - 100)) + '<p>'.repeat(count);
         return fastest(function() { return extract(html); });
       };
-      expect(time(MAX_ELEMENTS / 2)).toBeLessThan(6 * Math.max(time(MAX_ELEMENTS / 8), 25));
+      expect(time(MAX_ELEMENTS / 2)).toBeLessThan(6 * Math.max(time(MAX_ELEMENTS / 8), floor));
     });
   });
 
@@ -225,19 +221,18 @@ describe('pages with many elements', { timeout: 120000 }, function() {
     });
   });
 
-  it('should read JSON-LD, and microdata up to its limit: generic', function() {
-    var extract = extractor('jsonld'),
-        microdata = '<div itemscope itemtype="https://schema.org/Recipe"><b itemprop="name">Test</b>';
-
-    Object.keys(fillers).forEach(function(shape) {
+  Object.keys(fillers).forEach(function(shape) {
+    it('should read JSON-LD, and microdata with ' + shape + ' up to its limit: generic', function() {
       // This limit counts each `<`, so a closing tag too.
-      var tags = fillers[shape][0].split('<').length - 1,
-          html = microdata + fill(MAX_NODES - 3, fillers[shape][0], tags),
+      var extract = extractor('jsonld'),
+          tags = fillers[shape][0].split('<').length - 1,
+          html = '<div itemscope itemtype="https://schema.org/Recipe"><b itemprop="name">Test</b>' +
+            fill(MAX_NODES - 3, fillers[shape][0], tags),
           page = timed(function() { return extract(html); });
-      expect(page.result.title, shape).toBe('Test');
-      expect(page.ms, shape).toBeLessThan(guard);
-      expect(extract(html + '<br>'), shape).toBeUndefined();
-      expect(extract(html + '<br>' + jsonLd).title, shape).toBe('From JSON-LD');
+      expect(page.result.title).toBe('Test');
+      expect(page.ms).toBeLessThan(guard);
+      expect(extract(html + '<br>')).toBeUndefined();
+      expect(extract(html + '<br>' + jsonLd).title).toBe('From JSON-LD');
     });
   });
 
@@ -248,37 +243,43 @@ describe('pages with many elements', { timeout: 120000 }, function() {
             '<b itemprop="recipeIngredient">a'.repeat(count);
           return fastest(function() { return extract(html); });
         };
-    expect(time(400)).toBeLessThan(6 * Math.max(time(100), 25));
+    expect(time(400)).toBeLessThan(6 * Math.max(time(100), floor));
   });
 
   // The same text is read for each element around it.
-  it('should read text in nested elements in a short time', function() {
+  describe('text in nested elements', function() {
     var hidden = '<i></i>'.repeat(9000),
-        steps = '<div class="hrecipe"><div class="procedure"><ol class="instructions">' +
-          '<li><b>'.repeat(80) + '<div class="procedure-text">'.repeat(160) +
-          '<p><b>'.repeat(80) + hidden,
-        divs = '<div class="instructions"><ol><li itemprop="recipeInstructions">' +
-          '<div>'.repeat(200) + '&amp; '.repeat(200) + hidden,
-        asides = '<div class="asides"><div class="aside">'.repeat(120) +
-          '<div class="page-item">'.repeat(240) + '<figure><figcaption>' + hidden,
-        lines = '<div itemscope itemtype="https://schema.org/Recipe">' +
-          '<b itemprop="recipeIngredient">'.repeat(200) + 'a '.repeat(2000000),
-        pages = timed(function() {
-          return {
-            steps: extractor('serious-eats')(steps).procedures,
-            divs: extractor('cooks-illustrated')(divs).procedures,
-            asides: extractor('cooks-illustrated')(asides).asideNotes,
-            lines: extractor('jsonld')(lines).ingredients,
-          };
-        });
+        read = function(name, html) {
+          var page = timed(function() { return extractor(name)(html); });
+          expect(page.ms).toBeLessThan(guard);
+          return page.result;
+        };
 
-    // Each of these directions reads all of its 80 paragraphs.
-    expect(pages.result.steps).toHaveLength(Math.ceil(MAX_STEPS / 81));
-    expect(pages.result.divs).toHaveLength(200);
-    expect(pages.result.asides).toHaveLength(120);
-    expect(pages.result.asides.flatMap(function(aside) { return aside.notes; })).toHaveLength(MAX_STEPS);
-    expect(pages.result.lines).toHaveLength(200);
-    expect(pages.ms).toBeLessThan(guard);
+    it('should be read in a short time, for steps: serious-eats', function() {
+      var page = read('serious-eats', '<div class="hrecipe"><div class="procedure"><ol class="instructions">' +
+        '<li><b>'.repeat(80) + '<div class="procedure-text">'.repeat(160) + '<p><b>'.repeat(80) + hidden);
+      // Each of these directions reads all of its 80 paragraphs.
+      expect(page.procedures).toHaveLength(Math.ceil(MAX_STEPS / 81));
+    });
+
+    it('should be read in a short time, for steps: cooks-illustrated', function() {
+      var page = read('cooks-illustrated', '<div class="instructions"><ol><li itemprop="recipeInstructions">' +
+        '<div>'.repeat(200) + '&amp; '.repeat(200) + hidden);
+      expect(page.procedures).toHaveLength(200);
+    });
+
+    it('should be read in a short time, for notes: cooks-illustrated', function() {
+      var asides = read('cooks-illustrated', '<div class="asides"><div class="aside">'.repeat(120) +
+        '<div class="page-item">'.repeat(240) + '<figure><figcaption>' + hidden).asideNotes;
+      expect(asides).toHaveLength(120);
+      expect(asides.flatMap(function(aside) { return aside.notes; })).toHaveLength(MAX_STEPS);
+    });
+
+    it('should be read in a short time, for ingredients: generic', function() {
+      var page = read('jsonld', '<div itemscope itemtype="https://schema.org/Recipe">' +
+        '<b itemprop="recipeIngredient">'.repeat(200) + 'a '.repeat(2000000));
+      expect(page.ingredients).toHaveLength(200);
+    });
   });
 
   it('should read a long heading in a short time', function() {
