@@ -90,17 +90,21 @@ interface Match {
   isCompared: boolean;
 }
 
-type KeyFinder = (name: string) => string;
+/** The key and the base name of an ingredient. */
+interface NameFinder {
+  findKey: (name: string) => string;
+  findBase: (name: string) => string;
+}
 
-// Recipes share most of their names, and finding a key is slow.
-function createKeyFinder(): KeyFinder {
-  const keys = new Map<string, string>();
+// Recipes share most of their names, and working on a name is slow.
+function remember(find: (name: string) => string): (name: string) => string {
+  const results = new Map<string, string>();
   return (name) => {
-    const known = keys.get(name);
+    const known = results.get(name);
     if (known !== undefined) return known;
-    const key = productKey(name);
-    keys.set(name, key);
-    return key;
+    const result = find(name);
+    results.set(name, result);
+    return result;
   };
 }
 
@@ -124,7 +128,7 @@ function parseHave(text: string, parser: IngredientParser): Line[] {
 
 function takeStock(
   have: readonly string[],
-  findKey: KeyFinder,
+  { findKey, findBase }: NameFinder,
 ): Map<string, Stock> {
   const parser = new CooksIllustratedParser();
   const stocks = new Map<string, Stock>();
@@ -144,7 +148,7 @@ function takeStock(
       isClear: true,
       hasAmount: false,
     };
-    if (quantity) addQuantity(stock, quantity, baseName(name));
+    if (quantity) addQuantity(stock, quantity, findBase(name));
     stocks.set(key, {
       ...stock,
       isClear: stock.isClear && quantity !== undefined,
@@ -154,7 +158,11 @@ function takeStock(
   return stocks;
 }
 
-function toNeed(key: string, lines: readonly Line[]): Need {
+function toNeed(
+  key: string,
+  lines: readonly Line[],
+  { findBase }: NameFinder,
+): Need {
   const [{ name }] = lines;
   const sums: Sums = {
     amounts: [],
@@ -162,7 +170,7 @@ function toNeed(key: string, lines: readonly Line[]): Need {
     notes: new Set(lines.flatMap((line) => line.notes)),
   };
   for (const { quantity } of lines) {
-    if (quantity) addQuantity(sums, { ...quantity }, baseName(name));
+    if (quantity) addQuantity(sums, { ...quantity }, findBase(name));
   }
   return {
     key,
@@ -174,15 +182,16 @@ function toNeed(key: string, lines: readonly Line[]): Need {
 }
 
 // The needs of a recipe. Each is a list of alternatives, mostly of only one.
-function findNeeds(lines: readonly Line[], findKey: KeyFinder): Need[][] {
+function findNeeds(lines: readonly Line[], names: NameFinder): Need[][] {
+  const { findKey } = names;
   const groups = Map.groupBy(
     lines,
     (line) => line.choice ?? findKey(line.name),
   );
   return [...groups].map(([group, members]) =>
     typeof group === 'string'
-      ? [toNeed(group, members)]
-      : members.map((line) => toNeed(findKey(line.name), [line])),
+      ? [toNeed(group, members, names)]
+      : members.map((line) => toNeed(findKey(line.name), [line], names)),
   );
 }
 
@@ -193,17 +202,11 @@ const tolerance = 1e-9;
 function findAvailable(
   { unit, size }: Quantity,
   stock: Stock,
-  name: string,
+  base: string,
 ): number | undefined {
-  const found = stock.amounts
-    .filter((quantity) => sizeKey(quantity.size) === sizeKey(size))
+  const found = (stock.bySize.get(sizeKey(size)) ?? [])
     .map((quantity) =>
-      convertQuantity(
-        minOf(quantity.amount),
-        quantity.unit,
-        unit,
-        baseName(name),
-      ),
+      convertQuantity(minOf(quantity.amount), quantity.unit, unit, base),
     )
     .filter((amount) => amount !== undefined);
   return found.length > 0
@@ -220,7 +223,11 @@ function subtract(amount: Amount, available: number): Amount {
       };
 }
 
-function match(need: Need, stock: Stock | undefined): Match {
+function match(
+  need: Need,
+  stock: Stock | undefined,
+  { findBase }: NameFinder,
+): Match {
   if (!stock) {
     return { need, part: 0, missing: need.amounts, isCompared: true };
   }
@@ -232,7 +239,7 @@ function match(need: Need, stock: Stock | undefined): Match {
   let sum = 0;
   const missing: Quantity[] = [];
   for (const quantity of need.amounts) {
-    const available = findAvailable(quantity, stock, need.name);
+    const available = findAvailable(quantity, stock, findBase(need.name));
     const needed = minOf(quantity.amount);
     if (available === undefined) isCompared = false;
     if (available === undefined || available >= needed * (1 - tolerance)) {
@@ -251,18 +258,19 @@ function rate(
   { source, ingredients }: { source: string; ingredients: ShoppingIngredient },
   stocks: ReadonlyMap<string, Stock>,
   pantry: ReadonlySet<string>,
-  findKey: KeyFinder,
+  names: NameFinder,
 ): Recommendation {
+  const { findKey } = names;
   const all = toLines(ingredients);
   const lines = all
     .slice(0, maxIngredients)
     .filter((line) => findKey(line.name));
   const required = lines.filter((line) => !line.isOptional);
-  const matches = findNeeds(required, findKey)
+  const matches = findNeeds(required, names)
     .filter((needs) => !needs.some(({ key }) => pantry.has(key)))
     .map((needs) =>
       needs
-        .map((need) => match(need, stocks.get(need.key)))
+        .map((need) => match(need, stocks.get(need.key), names))
         .reduce((best, other) => (other.part > best.part ? other : best)),
     );
 
@@ -337,11 +345,14 @@ export function recommend(
   }
   const { minCoverage = 0, maxMissing = Infinity, limit = Infinity } = options;
 
-  const findKey = createKeyFinder();
-  const pantry = new Set((options.pantry ?? defaultPantry).map(findKey));
-  const stocks = takeStock(have, findKey);
+  const names = {
+    findKey: remember(productKey),
+    findBase: remember(baseName),
+  };
+  const pantry = new Set((options.pantry ?? defaultPantry).map(names.findKey));
+  const stocks = takeStock(have, names);
   return identify(recipes)
-    .map((recipe) => rate(recipe, stocks, pantry, findKey))
+    .map((recipe) => rate(recipe, stocks, pantry, names))
     .filter(
       ({ coverage, missingCount }) =>
         coverage >= minCoverage && missingCount <= maxMissing,

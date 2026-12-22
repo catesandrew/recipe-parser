@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 var fs = require('fs'),
     path = require('path'),
     util = require('util'),
-    assertLinear = require('./support/cpu-time').assertLinear,
+    { assertLinear, cpuTime } = require('./support/cpu-time'),
     recipeParser = require('../'),
     tables = require('../dist/recommend/aliases'),
     keyOf = require('../dist/shopping/shopping-list').keyOf,
@@ -479,6 +479,20 @@ describe('limits', function() {
 
       expect(recommend(have, [recipe('a', ['1 can beans'])])).toHaveLength(1);
     }, 2500);
+  }, 60000);
+
+  // It took 3.8 s to compare every size with every recipe.
+  it('should look up the size of a can', function() {
+    var have = Array.from({ length: 10000 }, function(_, i) { return '1 (' + (i + 1) + '-ounce) can beans'; }),
+        recipes = Array.from({ length: 400 }, function(_, i) { return recipe('r' + i, ['2 (15-ounce) cans beans']); }),
+        withoutRecipes = cpuTime(function() { recommend(have, []); }),
+        results,
+        time = cpuTime(function() { results = recommend(have, recipes); });
+
+    expect(results).toHaveLength(400);
+    expect(results[0].coverage).toBe(0.5);
+    // Reading what there is takes the most time.
+    expect(time - withoutRecipes).toBeLessThan(1000);
   }, 60000);
 
   it('should take linear time for recipes of 20 ingredients', function() {

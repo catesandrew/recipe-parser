@@ -289,7 +289,9 @@ garnish`, or under a heading that is just `Garnish`, `Topping` or `Optional`. A 
 - The options are `minCoverage`, `maxMissing`, `limit` and `pantry`, which replaces the
   default staples of the shopping list. An option that is `undefined` has its default.
 - Only the first 300 ingredients of a recipe count. More than 100,000 recipes, or 10,000
-  things that you have, throw a `RangeError`.
+  things that you have, throw a `RangeError`. The time grows with the number of ingredients:
+  100,000 recipes of 10 ingredients take about 10 seconds, and up to twice that on a slow
+  machine.
 
 ## Other exports
 
