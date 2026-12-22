@@ -24,4 +24,10 @@ describe('food network ingredients', function() {
       ]
     });
   });
+
+  it('should move the limes of a juice to the direction, like lemons', function() {
+    expect(parseIngredient('fn', '2 tablespoons juice from 2 limes')).toStrictEqual({
+      quantity: '2', measurement: 'tablespoons', description: 'juice', direction: 'freshly squeezed from 2 limes'
+    });
+  });
 });

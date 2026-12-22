@@ -46,6 +46,7 @@ this project follows [Semantic Versioning](https://semver.org/).
 - A page that declares another charset than UTF-8 is decoded with it. Its fractions
   used to be lost.
 - The Food Network parser no longer throws a `TypeError` on every ingredient.
+- The Food Network rules recognize `limes` in `2 tablespoons juice from 2 limes`.
 
 ### Removed
 
@@ -68,6 +69,8 @@ fixed in a change of its own.
     expected `altMeasurement`.
   - `1 1/2 pounds (24 ounces) boneless, skinless chicken breast or legs (see note)`
     gets no `direction`, where the expectation is an empty string.
+- In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
+  instead of `1`.
 - The MacGourmet file contains the bare text `undefined` for a missing value, such as
   a recipe without servings.
 - The category classifier returns nothing for fewer than two ingredients that it
