@@ -44,7 +44,7 @@ const measuredUnits = {
     kind: 'volume',
     system: 'us',
     size: 14.78676478125,
-    aliases: ['tablespoon', 'tbs', 'tbl'],
+    aliases: ['tablespoon', 'tbs', 'tbl', 'tb'],
   },
   'fl oz': {
     kind: 'volume',
