@@ -91,6 +91,9 @@ const wordTokenizer = new natural.RegexpTokenizer({
 abstract class BaseRecipeParser implements IngredientParser {
   // Words to cut from the front of a description.
   protected _words: string[] = [];
+  protected _measurements: readonly string[] = measurements;
+  // Its groups are the two amounts of a range, and then the rest of the line.
+  protected _quantityRe: RegExp = quantityRe;
 
   // Template methods. A site parser implements them to correct what the general
   // rules get wrong. Returning undefined keeps the pieces as they are.
@@ -138,7 +141,9 @@ abstract class BaseRecipeParser implements IngredientParser {
       .map((item) => {
         let entry = item.trim();
         while (groups.length && entry.includes('-placeholder-')) {
-          entry = entry.replace('-placeholder-', String(groups[next++]));
+          // A function, because `$` has a meaning in a replacement string.
+          const group = String(groups[next++]);
+          entry = entry.replace('-placeholder-', () => group);
         }
         return entry;
       });
@@ -153,7 +158,7 @@ abstract class BaseRecipeParser implements IngredientParser {
   // The first item is the quantity, or what comes before the `to` in it. The
   // second item is what comes after the `to`.
   parseQuantity(text: string): QuantityParts[] {
-    const matches = text.replaceAll('⁄', '/').match(quantityRe);
+    const matches = text.replaceAll('⁄', '/').match(this._quantityRe);
     if (!matches) {
       return [];
     }
@@ -166,7 +171,7 @@ abstract class BaseRecipeParser implements IngredientParser {
   // The text after the quantity.
   pruneQuantity(text: string): string {
     // quantityRe can match an empty string, so it matches any text.
-    const matches = text.replaceAll('⁄', '/').match(quantityRe);
+    const matches = text.replaceAll('⁄', '/').match(this._quantityRe);
     return matches ? matches[5] : '';
   }
 
@@ -211,7 +216,7 @@ abstract class BaseRecipeParser implements IngredientParser {
     // check for existence of parentheses in front
     // '3 (10-ounce) bags flat-leaf spinach, stems removed, leaves washed and dried'
     const front = splitFrontParentheses(this.pruneQuantity(text));
-    const obj = this.chopWordsFromFront(front.rest, measurements, 2);
+    const obj = this.chopWordsFromFront(front.rest, this._measurements, 2);
 
     if (front.inside) {
       obj.altMeasurement = front.inside;
