@@ -100,8 +100,8 @@ console.log(convertQuantity(1, 'cup', 'g', 'butter'));
 
 - `normalizeIngredient` takes everything that `parseIngredient` returns, also a list or
   a group.
-- The parsers split `1 and 1/2 cups milk` into two ingredients. They are joined to one, with
-  the quantity `1 and 1/2`. So are the parts of `1 cup and 2 tablespoons milk`, with the
+- The parsers split `1 and a half cups milk` into two ingredients. They are joined to one, with
+  the quantity `1 and a half`. So are the parts of `1 cup and 2 tablespoons milk`, with the
   quantity `1` and the description `and 2 tablespoons milk`. These are the only changes to
   other fields. Parts that do not add up, as in `1 stick and 2 tablespoons butter`, are
   `uncertain`.

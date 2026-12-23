@@ -11,8 +11,10 @@ const separatorRe = /^ *(?:-|–|to(?= *[\d¼-¾⅐-⅞])) */i;
 
 // `1½`, `1 ½` or `½`, but not `1½2` or `½/3`.
 const vulgarRe = /^(?:(\d+)( *))?([¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/;
-// `1-1/2`, which is `1 1/2`. The groups are the whole number and the fraction.
-const mixedRe = /^([1-9]\d*)-(\d+ *\/ *\d+|[¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/;
+// `1-1/2` or `1 and 1/2`, which are `1 1/2`. The groups are the whole number and the
+// fraction.
+const mixedRe =
+  /^([1-9]\d*)(?:-|\s+and\s+)(\d+ *\/ *\d+|[¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/i;
 // `1.5/2` can mean 0.75, or 1.5 or 2.
 const decimalFractionRe = /^(?:\d+ +)?(?:\d+\.\d+ *\/ *\d|\d+ *\/ *\d+\.\d)/;
 // The size of a thing and not an amount: `½-inch-thick steaks`. A `½-inch piece` is an
@@ -32,6 +34,26 @@ interface CleanAmount {
 // '½' --> '1/2'
 function decodeFraction(text: string): string {
   return text.normalize('NFKC').replace('⁄', '/');
+}
+
+// '1-1/2 cups' --> '1 1/2', ' cups'
+function readMixed(text: string): CleanAmount | undefined {
+  const mixed = mixedRe.exec(text);
+  if (!mixed) return undefined;
+
+  const [match, whole, part = ''] = mixed;
+  const fraction = decodeFraction(part);
+  const [numerator = 0, denominator = 0] = fraction.split('/').map(Number);
+  // '1-3/2' can only be a range.
+  return numerator > 0 && numerator < denominator
+    ? { amount: `${whole} ${fraction}`, rest: text.slice(match.length) }
+    : undefined;
+}
+
+// Whether the `and` between two texts is a part of a number: 'milk or 1' and '1/2 cups'.
+export function isInMixedNumber(before: string, after: string): boolean {
+  const whole = /(?:^|\s(?:or|to)\s+)([1-9]\d*)$/i.exec(before)?.[1];
+  return !!whole && readMixed(`${whole} and ${after}`) !== undefined;
 }
 
 // Cleans the amount at the start of the text. Without an amount that is clear, the result
@@ -54,19 +76,8 @@ function cleanAmount(text: string): CleanAmount | undefined {
     if (whole && !space) return undefined;
   }
 
-  const mixed = mixedRe.exec(text);
-  if (mixed) {
-    const [match, whole, part = ''] = mixed;
-    const fraction = decodeFraction(part);
-    const [numerator = 0, denominator = 0] = fraction.split('/').map(Number);
-    // '1-3/2' can only be a range.
-    if (numerator > 0 && numerator < denominator) {
-      const rest = text.slice(match.length);
-      return sizeRe.test(rest)
-        ? undefined
-        : { amount: `${whole} ${fraction}`, rest };
-    }
-  }
+  const mixed = readMixed(text);
+  if (mixed) return sizeRe.test(mixed.rest) ? undefined : mixed;
 
   const thousands = thousandsRe.exec(text)?.[0];
   const amount = thousands ?? plainRe.exec(text)?.[0] ?? '';
