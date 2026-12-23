@@ -471,9 +471,10 @@ describe('normalizeIngredient', function() {
       ['2 T-bone steaks', { amount: 2, unit: 'each', text: '2' }],
       ['2 large eggs', { amount: 2, unit: 'each', note: 'large', text: '2 large' }],
       // Fractions
-      ['1\u00bd lb beef', { amount: 1.5, unit: 'lb', text: '1 \u00bd lb' }],
-      ['1\u00bd cups milk', { amount: 1.5, unit: 'cup', text: '1 \u00bd cups' }],
-      ['\u00bd tsp salt', { amount: 0.5, unit: 'tsp', text: '\u00bd tsp' }],
+      ['1\u00bd lb beef', { amount: 1.5, unit: 'lb', text: '1 1/2 lb' }],
+      ['1\u00bd cups milk', { amount: 1.5, unit: 'cup', text: '1 1/2 cups' }],
+      ['\u00bd tsp salt', { amount: 0.5, unit: 'tsp', text: '1/2 tsp' }],
+      ['1\u00bd-2 cups milk', { amount: range(1.5, 2), unit: 'cup', text: '1 1/2 to 2 cups' }],
       // Compound amounts
       ['1 lb 4 oz beef', { amount: 1.25, unit: 'lb', text: '1 lb 4 oz' }],
       ['1 lb, 4 oz beef', { amount: 1.25, unit: 'lb', text: '1 lb 4 oz' }],
@@ -571,7 +572,7 @@ describe('normalizeIngredient', function() {
       ['0,500 g flour', '0 500 g flour'], ['1 1/2 1/2 cups milk', '1 1/2 to 1/2 cups'],
       ['1 1/0 cups milk', '1 1/0 cups'], ['2% milk', '2 % milk'],
       ['3 pounds \u00bd-inch-thick steaks', '3 pounds \u00bd-inch-thick steaks'],
-      ['2 \u00bd-inch pieces ginger', '2 \u00bd-inch pieces ginger'], ['1\u00bd-2 cups milk', '1 \u00bd-2 cups milk'],
+      ['2 \u00bd-inch pieces ginger', '2 \u00bd-inch pieces ginger'],
       // The number can be a part of the name.
       ['five spice powder', 'five spice powder'], ['seven grain crackers', 'seven grain crackers'],
       ['a good olive oil', 'a good olive'],
@@ -679,8 +680,8 @@ describe('normalizeIngredient', function() {
         { amount: 2.5, unit: 'lb', text: '2 and 1/2 lb' }],
       ['1 and 1/2 onions', { quantity: '1 and 1/2', description: 'onions' },
         { amount: 1.5, unit: 'each', text: '1 and 1/2' }],
-      ['1 and \u00bd cups milk', { quantity: '1 and \u00bd', description: 'cups milk' },
-        { amount: 1.5, unit: 'cup', text: '1 and \u00bd cups' }],
+      ['1 and \u00bd cups milk', { quantity: '1 and 1/2', measurement: 'cups', description: 'milk' },
+        { amount: 1.5, unit: 'cup', text: '1 and 1/2 cups' }],
       ['one and a half cups milk', { quantity: 'one and a half', description: 'cups milk' },
         { amount: 1.5, unit: 'cup', text: 'one and a half cups' }],
       ['1 and a half cups milk', { quantity: '1 and a half', description: 'cups milk' },

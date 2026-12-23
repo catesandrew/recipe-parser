@@ -167,6 +167,11 @@ this project follows [Semantic Versioning](https://semver.org/).
 - `1,000 g` is 1000 g, and `1,250.5 g` is 1250.5 g. The quantity used to be `1`, and the rest
   was taken for a direction. A comma counts as a thousands separator only before exactly three
   digits, and not after a leading `0`. `1,5` and `0,500` are still cut at the comma.
+- Fractions in one character are read: `1½ cups` gives `1 1/2`, and `½ to ¾ cup` gives
+  `1/2 to 3/4`. They used to stay in the description, and `1½` gave `1`. From a page,
+  the Serious Eats scraper even read `11/2`. The fraction stays in the
+  description of `2 ½-inch pieces ginger`, where it is a size, and so does all of
+  `1½-inch-thick steaks`.
 
 ### Removed
 
@@ -196,8 +201,7 @@ fixed in a change of its own.
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
-- Other quantities are still read wrongly, with no warning. `1½ cups`
-  gives `1`, `1-1/2` gives `1 to 1/2`, `1.125/2 cups` gives `1`, and `1 and 1/2 cups` splits
+- Other quantities are still read wrongly, with no warning. `1-1/2` gives `1 to 1/2`, `1.125/2 cups` gives `1`, and `1 and 1/2 cups` splits
   into two ingredients. In times, `1/0 hours` gives a number that is not finite.
 - Some regular expressions take quadratic time on a very long line, in the patterns that
   split on `and` and `or`: a line with 20,000 spaces takes about 3 seconds. This is only for
