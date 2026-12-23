@@ -10,6 +10,14 @@ var parse = function(line) {
   return new GenericParser().parseIngredient(line);
 };
 
+var alternatives = function(fields, first, second) {
+  return {
+    description: 'Or',
+    isDivider: true,
+    ingredients: [Object.assign({ description: first }, fields), Object.assign({ description: second }, fields)]
+  };
+};
+
 describe('generic ingredient parser', function() {
   [
     // The other parsers read the `to` of `tomato` as a range.
@@ -55,6 +63,29 @@ describe('generic ingredient parser', function() {
       { quantity: '1', measurement: 'tsp', description: 'salt', direction: 'each' },
       { quantity: '1', measurement: 'tsp', description: 'pepper' }
     ]],
+    ['1/2 cup each of flour and sugar', [
+      { quantity: '1/2', measurement: 'cup', description: 'flour', direction: 'each' },
+      { quantity: '1/2', measurement: 'cup', description: 'sugar' }
+    ]],
+    ['1 tsp each cumin and coriander', [
+      { quantity: '1', measurement: 'tsp', description: 'cumin', direction: 'each' },
+      { quantity: '1', measurement: 'tsp', description: 'coriander' }
+    ]],
+    // They can share a word.
+    ['1/2 cup each of lemon and lime juice',
+      { quantity: '1/2', measurement: 'cup', description: 'of lemon and lime juice', direction: 'each' }],
+    ['1/2 cup each red and green grapes',
+      { quantity: '1/2', measurement: 'cup', description: 'red and green grapes', direction: 'each' }],
+    ['1 cup each peeled and diced', { quantity: '1', measurement: 'cup', description: 'peeled and diced', direction: 'each' }],
+    ['light or dark brown sugar', alternatives({}, 'light brown sugar', 'dark brown sugar')],
+    ['1 cup packed light or dark brown sugar, sifted', alternatives(
+      { quantity: '1', measurement: 'cup', direction: 'sifted' }, 'packed light brown sugar', 'dark brown sugar')],
+    ['2 cups red or white wine', alternatives({ quantity: '2', measurement: 'cups' }, 'red wine', 'white wine')],
+    // These share no food, or it is not clear.
+    ['orange or yellow squash', alternatives({}, 'orange', 'yellow squash')],
+    ['light or brown sugar', alternatives({}, 'light', 'brown sugar')],
+    ['light cream or dark rum', alternatives({}, 'light cream', 'dark rum')],
+    ['dark or light', alternatives({}, 'dark', 'light')],
     ['7 drops of red food coloring', { quantity: '7', measurement: 'drops', description: 'red food coloring' }],
     ['Large handful of basil', { measurement: 'Large handful', description: 'basil' }],
     ['cream of tartar', { description: 'cream of tartar' }],

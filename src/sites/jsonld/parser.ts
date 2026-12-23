@@ -68,6 +68,23 @@ function flattenParentheses(text: string): string {
   return depth === 0 ? result : text;
 }
 
+// 'light or dark brown sugar': words that name no food, before the food that they share.
+const sharedNames = [
+  ['light', 'dark'],
+  ['salted', 'unsalted'],
+  ['red', 'green', 'yellow', 'white', 'black'],
+].map((words) => {
+  const word = `(?:${words.join('|')})`;
+  return {
+    first: new RegExp(`^(?:(?:(?:firmly|lightly) )?packed )?${word}$`, 'i'),
+    second: new RegExp(`^${word} (?!or )(\\S.*)$`, 'i'),
+  };
+});
+
+// 'each of flour' and 'sugar'. With more words, they can share one, as in 'each of lemon and
+// lime juice'.
+const eachRe = /^each (?:of )?(?!\S+ed$)([a-z]+)$/i;
+
 // Give the amounts and notes the form that the patterns read.
 function normalize(text: string): string {
   const spaced = text
@@ -125,6 +142,10 @@ class GenericParser extends BaseRecipeParser {
   // an amount. It is part of the text in 'peeled and deveined shrimp'.
   protected override adjustAndSplit(descriptions: string[]): SplitDescriptions {
     const [first, second] = descriptions;
+    const each = descriptions.length === 2 && eachRe.exec(first)?.[1];
+    if (each && /^[a-z]+$/i.test(second)) {
+      return { descriptions: [`each ${each}`, second] };
+    }
     const isPair =
       descriptions.length === 2 &&
       first !== '' &&
@@ -143,6 +164,12 @@ class GenericParser extends BaseRecipeParser {
   ): SplitDescriptions {
     const found = descriptions.filter((text) => text !== undefined);
     const named = found.filter(Boolean);
+    if (named.length === 2 && parentheses === null) {
+      const [first, second] = named;
+      const rule = sharedNames.find((names) => names.first.test(first));
+      const shared = rule?.second.exec(second)?.[1];
+      if (shared) named[0] = `${first} ${shared}`;
+    }
     return {
       // Without a missing one, the parentheses are in the descriptions now.
       parentheses: found.length === descriptions.length ? null : parentheses,
