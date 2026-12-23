@@ -83,8 +83,8 @@ const punctStr = '[-!"#$%&\'()\\*+,\\.\\/:;<=>?@\\^_`{|}~]';
 const frontParenthesesRe = /^\(([^)]*)\)(.*)$/;
 
 const commaSplitterRe = new RegExp(commaPattern);
-const andSplitterRe = /(?:\s+)?\band\s+/i;
-const orSplitterRe = /(?:\s+)?\bor\s+/i;
+const andSplitterRe = /\band\s+/i;
+const orSplitterRe = /\bor\s+/i;
 
 const directionTokenizer = new natural.RegexpTokenizer({
   pattern: new RegExp(`${commaPattern}|_`),
@@ -271,53 +271,52 @@ abstract class BaseRecipeParser implements IngredientParser {
     const { matchedDescriptions, parentheses, direction } =
       this.getDescriptions(text);
 
-    return matchedDescriptions.map((matched) => {
-      let rest = direction;
-      let alt: string | undefined;
+    // All descriptions share the direction, so this work is not in the loop.
+    let rest = direction;
+    let alt: string | undefined;
 
-      if (rest) {
-        // strip out parentheses from direction
-        const groups = rest
-          .slice(0, rest.lastIndexOf(')') + 2) // see parentheses.ts
-          .match(/\(([^)]+?)\),?/g); // there's only 1 for 1..2 descriptions
-        if (groups) {
-          // lets go with the last match (not foolproof by any means), but
-          // when there's more than one pair of parentheses, who wins?
-          // cut crosswise into very thin (1/16-inch) slices (about 2 tablespoons)
-          const last = groups[groups.length - 1];
-          alt = readParentheses(last);
-          rest = trimMultipleWhiteSpace(rest.replace(last, '').trim());
-        } else {
-          // lets try tokenizing the direction and look for a `quantity` missing parentheses
-          const tokens = directionTokenizer
-            .tokenize(rest)
-            .map((token) => token.trim().toLowerCase());
-          const isShortQuantity = (token: string) =>
-            wordTokenizer.tokenize(token).length <= 5 && this.isQuantity(token); // hacky
-          const quantities = tokens.filter(isShortQuantity);
+    if (rest) {
+      // strip out parentheses from direction
+      const groups = rest
+        .slice(0, rest.lastIndexOf(')') + 2) // see parentheses.ts
+        .match(/\(([^)]+?)\),?/g); // there's only 1 for 1..2 descriptions
+      if (groups) {
+        // lets go with the last match (not foolproof by any means), but
+        // when there's more than one pair of parentheses, who wins?
+        // cut crosswise into very thin (1/16-inch) slices (about 2 tablespoons)
+        const last = groups[groups.length - 1];
+        alt = readParentheses(last);
+        rest = trimMultipleWhiteSpace(rest.replace(last, '').trim());
+      } else {
+        // lets try tokenizing the direction and look for a `quantity` missing parentheses
+        const tokens = directionTokenizer
+          .tokenize(rest)
+          .map((token) => token.trim().toLowerCase());
+        const isShortQuantity = (token: string) =>
+          wordTokenizer.tokenize(token).length <= 5 && this.isQuantity(token); // hacky
+        const quantities = tokens.filter(isShortQuantity);
 
-          if (quantities.length) {
-            alt = quantities[quantities.length - 1];
-            rest = tokens.filter((token) => !isShortQuantity(token)).join(', ');
-          }
+        if (quantities.length) {
+          alt = quantities[quantities.length - 1];
+          rest = tokens.filter((token) => !isShortQuantity(token)).join(', ');
         }
       }
+    }
 
-      // is parentheses a `quanity` or just a `note`?
-      let note: string | undefined;
-      if (parentheses) {
-        if (this.isQuantity(parentheses)) {
-          alt = parentheses;
-        } else {
-          note = parentheses;
-        }
+    // is parentheses a `quanity` or just a `note`?
+    let note: string | undefined;
+    if (parentheses) {
+      if (this.isQuantity(parentheses)) {
+        alt = parentheses;
+      } else {
+        note = parentheses;
       }
+    }
 
-      return {
-        alt,
-        direction: compact([matched, rest, note]).join(', ') || undefined,
-      };
-    });
+    return matchedDescriptions.map((matched) => ({
+      alt,
+      direction: compact([matched, rest, note]).join(', ') || undefined,
+    }));
   }
 
   getDescriptions(text: string): Descriptions {
