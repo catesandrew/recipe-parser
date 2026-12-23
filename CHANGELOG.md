@@ -3,6 +3,14 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - Unreleased
+
+### Fixed
+
+- Times in a recipe are read like the amounts of ingredients. `1-1/2 hours` and `1 and 1/2
+hours` used to give 30 minutes, and `1½ hours` and `1,000 minutes` 0. A time that is not
+  clear, such as `1.125/2 hours`, is left out. It used to give 62.5 hours.
+
 ## [1.0.0] - 2026-12-23
 
 ### Changed
@@ -201,10 +209,6 @@ this project follows [Semantic Versioning](https://semver.org/).
 These bugs are older than 1.0.0. The tests freeze most of them, so that each can be
 fixed in a change of its own.
 
-- Times in a recipe are still misread when they are written with a fraction or a
-  thousands separator: `1-1/2 hours` and `1 and 1/2 hours` give 30 minutes, `1½ hours`
-  and `1,000 minutes` give 0, and `1.125/2 hours` gives 62.5 hours. The amounts of
-  ingredients are read correctly.
 - `2 hard boiled eggs` becomes `hard` in all three parsers.
 - With the Serious Eats rules, `flour for dredging` is its own shopping item. It no
   longer matches `all-purpose flour` in `recommend`.
