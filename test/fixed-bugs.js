@@ -616,6 +616,15 @@ describe('a line of 100,000 characters', { timeout: 120000 }, function() {
     ['many `cut into`', '1 lime' + fill(' cut into 1', size - 1) + '.', function(result) {
       expect(result.quantity).toBe('1');
     }],
+    ['spaces after a vulgar fraction', '\u00bd' + spaces + 'milk', function(result) {
+      expect(result).toStrictEqual({ quantity: '1/2', description: 'milk' });
+    }],
+    ['spaces after a whole number and a vulgar fraction', '1 \u00bd' + spaces + 'milk', function(result) {
+      expect(result).toStrictEqual({ quantity: '1 1/2', description: 'milk' });
+    }],
+    ['spaces after a mixed number with a hyphen', '1-1/2' + spaces + 'milk', function(result) {
+      expect(result).toStrictEqual({ quantity: '1 1/2', description: 'milk' });
+    }],
     ['many `and`', 'a and '.repeat(size / 6) + 'a', hasItems(Math.floor(size / 6) + 1)],
     ['many `1 and`', '1 and '.repeat(size / 6) + '1', hasItems(Math.floor(size / 6) + 1)],
     ['many `and` with a long direction', 'a and '.repeat(size / 12) + 'a, ' + fill('b ', size / 2),

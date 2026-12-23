@@ -17,7 +17,7 @@ const mixedRe =
 const decimalFractionRe = /^(?:\d+ +)?(?:\d+\.\d+ *\/ *\d|\d+ *\/ *\d+\.\d)/;
 // The size of a thing and not an amount: `½-inch-thick steaks`. A `½-inch piece` is an
 // amount to the parsers.
-const sizeRe = /^ *-? *(?:inch(?! pieces?\b)|[a-z]+-[a-z])/i;
+const sizeRe = /^ *(?:- *)?(?:inch(?! pieces?\b)|[a-z]+-[a-z])/i;
 
 // A comma that does not belong to a number such as `1,000`.
 export const commaPattern =
@@ -71,7 +71,7 @@ function cleanAmount(text: string): CleanAmount | undefined {
     const rest = text.slice(match.length);
     // '2 ½-inch pieces' are 2 things.
     const isSize = space
-      ? /^ *-? *inch|^-[a-z]/i.test(rest)
+      ? /^ *(?:- *)?inch|^-[a-z]/i.test(rest)
       : sizeRe.test(rest);
     if (!isSize) {
       const fraction = decodeFraction(char);
