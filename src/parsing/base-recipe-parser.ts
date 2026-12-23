@@ -18,7 +18,7 @@ import type {
 } from '../model/pieces';
 import { compact, zip } from '../util/collections';
 import { trimMultipleWhiteSpace } from '../util/text';
-import { cleanAmounts, commaPattern, isInMixedNumber } from './amounts';
+import { isUnclearAmount, rewriteAmounts } from './amounts';
 import { measurements, uncountableWords } from './measurements';
 import {
   findParentheses,
@@ -82,17 +82,15 @@ const quantityRe =
 const punctStr = '[-!"#$%&\'()\\*+,\\.\\/:;<=>?@\\^_`{|}~]';
 const frontParenthesesRe = /^\(([^)]*)\)(.*)$/;
 
-const commaSplitterRe = new RegExp(commaPattern);
+const commaSplitterRe = /,/;
 const andSplitterRe = /\band\s+/i;
 const orSplitterRe = /\bor\s+/i;
 
-const directionTokenizer = new natural.RegexpTokenizer({
-  pattern: new RegExp(`${commaPattern}|_`),
-});
+const directionTokenizer = new natural.RegexpTokenizer({ pattern: /[,_]/ });
 // Instead of [^A-Za-z0-9_] for \W, I customized it to
-// include the hyphen for words like half-and-half, and fractions like `½`.
+// include the hyphen for words like half-and-half.
 const wordTokenizer = new natural.RegexpTokenizer({
-  pattern: /[^-a-z0-9_¼-¾⅐-⅞]+/i,
+  pattern: /[^-a-z0-9_]+/i,
 });
 
 abstract class BaseRecipeParser implements IngredientParser {
@@ -129,20 +127,7 @@ abstract class BaseRecipeParser implements IngredientParser {
   }
 
   splitAnd(text: string): string[] {
-    // The parts of each item, which are joined only once, so that many parts take linear
-    // time.
-    const items: string[][] = [];
-    let previous: string | undefined;
-    for (const part of this.splitOnRegex(andSplitterRe, text)) {
-      // 'sugar and 1 and 1/2 cups milk' are two items.
-      if (previous !== undefined && isInMixedNumber(previous, part)) {
-        items.at(-1)?.push(part);
-      } else {
-        items.push([part]);
-      }
-      previous = part;
-    }
-    return items.map((parts) => parts.join(' and '));
+    return this.splitOnRegex(andSplitterRe, text);
   }
 
   splitOr(text: string): string[] {
@@ -165,12 +150,11 @@ abstract class BaseRecipeParser implements IngredientParser {
       });
   }
 
-  // Also for an amount that is not clear, which has no parts.
   isQuantity(text?: string): boolean {
-    if (!text) return false;
-    const quantities = this.parseQuantity(text);
     return (
-      !quantities.length || quantities.some((qty) => qty.whole || qty.part)
+      !!text &&
+      (isUnclearAmount(text) ||
+        this.parseQuantity(text).some((qty) => qty.whole || qty.part))
     );
   }
 
@@ -178,7 +162,8 @@ abstract class BaseRecipeParser implements IngredientParser {
   // second item is what comes after the `to`. The list is empty when the amount is not
   // clear.
   parseQuantity(text: string): QuantityParts[] {
-    const matches = cleanAmounts(text)?.match(this._quantityRe);
+    if (isUnclearAmount(text)) return [];
+    const matches = text.replaceAll('⁄', '/').match(this._quantityRe);
     if (!matches) {
       return [];
     }
@@ -191,8 +176,9 @@ abstract class BaseRecipeParser implements IngredientParser {
   // The text after the quantity. It is all of the text when the amount is not clear.
   pruneQuantity(text: string): string {
     // quantityRe can match an empty string, so it matches any text.
-    const matches = cleanAmounts(text)?.match(this._quantityRe);
-    return matches ? matches[5] : text;
+    if (isUnclearAmount(text)) return text;
+    const matches = text.replaceAll('⁄', '/').match(this._quantityRe);
+    return matches ? matches[5] : '';
   }
 
   // Cut the words in `words` from the front of the text, at most `count`.
@@ -447,7 +433,7 @@ abstract class BaseRecipeParser implements IngredientParser {
   }
 
   parseIngredient(text: string): ParsedIngredient {
-    const pieces = this.getAllPieces(text);
+    const pieces = this.getAllPieces(rewriteAmounts(text));
 
     const ingredients = zip<
       [string, DirectionPiece, string | undefined, string | undefined]

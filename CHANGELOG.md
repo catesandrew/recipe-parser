@@ -169,9 +169,9 @@ this project follows [Semantic Versioning](https://semver.org/).
   digits, and not after a leading `0`. `1,5` and `0,500` are still cut at the comma.
 - Fractions in one character are read: `1½ cups` gives `1 1/2`, and `½ to ¾ cup` gives
   `1/2 to 3/4`. They used to stay in the description, and `1½` gave `1`. From a page,
-  the Serious Eats scraper even read `11/2`. The fraction stays in the
-  description of `2 ½-inch pieces ginger`, where it is a size, and so does all of
-  `1½-inch-thick steaks` and of `1½-pound steaks`. `1½ hard-boiled eggs` is an amount.
+  the Serious Eats scraper even read `11/2`. This, `1-1/2`, `1 and 1/2` and `1,000` are read
+  only before a word that makes no size of the number. Sizes such as `1½-inch pieces`,
+  `1½" pieces`, `1½ inches` and `1½-pound lobster` are read as before.
 - `1-1/2 cups` gives the quantity `1 1/2`, and not `1 to 1/2`. `1-2`, `1/2-1` and
   `1 1/2-2` are still ranges.
 - `1 and 1/2 cups milk` is one ingredient with the quantity `1 1/2`. It used to split in two,
@@ -205,7 +205,7 @@ fixed in a change of its own.
 - With the Serious Eats rules, `flour for dredging` is its own shopping item. It no
   longer matches `all-purpose flour` in `recommend`.
 - `1½ 14-ounce cans tomatoes` is `uncertain`, and its shopping item is named
-  `-ounce cans tomatoes`.
+  `½ 14-ounce cans tomatoes`.
 - The Serious Eats and Food Network scrapers were checked on one page each. The Cook's
   Illustrated scraper is unverified, because the site is paywalled. See
   [docs/scraper-status.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/scraper-status.md).

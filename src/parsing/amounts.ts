@@ -1,42 +1,55 @@
-// The amount at the start of a line, in the one form that the quantity patterns read.
+// The one place that reads amounts which the quantity patterns cannot: `1½`, `1-1/2`,
+// `1 and 1/2` and `1,000`. It runs before the parser, and writes them as `1 1/2` or `1000`.
+//
+// It changes only what has one meaning: whitespace and a word must follow the amount, and
+// that word must not make a size of it. So `1½ cups milk` changes, but not `1½-inch pieces`,
+// `1½" pieces` or `1½ inches ginger`. The parser then reads those as if this file did not
+// exist. Do not add rules for single shapes elsewhere.
 
-// `1,000` or `1,250.5`. Not `0,500`, which is a decimal in Europe, and not the start of a
-// longer list such as `1,000,5` or `1,000 2`.
-const thousandsRe =
-  /^[1-9]\d{0,2}(?:,\d{3}){1,3}(?:\.\d+)?(?!,?\d|\.\d| *\/| +\d)/;
-const plainRe = /^(?:\d+ *\/ *\d+|\d+(?:\.\d+)?(?: +\d+ *\/ *\d+)?)/;
-const separatorRe = /^ *(?:-|–|to) */i;
+const vulgar = '[¼-¾⅐-⅞]';
+const fraction = String.raw`\d+ *[\/⁄] *\d+`;
+const plain = String.raw`(?:${fraction}|\d+(?:\.\d+)?(?: +${fraction})?)`;
+const thousands = String.raw`[1-9]\d{0,2}(?:,\d{3}){1,3}(?:\.\d+)?`;
+// The groups are the whole number and the fraction.
+const mixed = String.raw`([1-9]\d*)(?:-|\s+and\s+)(${fraction}|${vulgar})`;
+const glued = String.raw`(?:(\d+) *)?(${vulgar})`;
+const separator = ' *(?:-|–|to) *';
 
-// `1½`, `1 ½` or `½`, but not `1½2` or `½/3`.
-const vulgarRe = /^(?:(\d+)( *))?([¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/;
-// `1-1/2` or `1 and 1/2`, which are `1 1/2`. The groups are the whole number and the
-// fraction.
-const mixedRe =
-  /^([1-9]\d*)(?:-|\s+and\s+)(\d+ *\/ *\d+|[¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/i;
-// `1.5/2` can mean 0.75, or 1.5 or 2.
-const decimalFractionRe = /^(?:\d+ +)?(?:\d+\.\d+ *\/ *\d|\d+ *\/ *\d+\.\d)/;
-// The size of a thing and not an amount: `½-inch-thick steaks`, `½-pound burgers` or
-// `½-to-1-pound lobsters`. A `½-inch piece` is an amount to the parsers. A name can have a
-// hyphen too, as in `½ hard-boiled egg`, so only these words are sizes.
-const sizeUnit =
-  '(?:foot|feet|pounds?|lbs?|ounces?|oz|centimeters?|cm|millimeters?|mm|quarts?|' +
-  'gallons?|liters?|grams?|g|kilograms?|kg)';
-const sizeRe = new RegExp(
-  '^ *(?:(?:- *)?inch(?! pieces?\\b)|' +
-    `- *(?:${sizeUnit}|thick|long|wide|(?:to|or)[- ]*\\d[^ ]*(?: \\d+/\\d+)?-(?:inch|${sizeUnit}))\\b|` +
-    `${sizeUnit}-(?:thick|long|wide)\\b)`,
-  'i',
+// Words that make a size of the number before them, or that join it to another amount.
+const unsafeWord =
+  '(?:in|inch|inches|foot|feet|ft|cm|mm|centimet(?:er|re)s?|millimet(?:er|re)s?|met(?:er|re)s?|' +
+  'pieces?|cubes?|slices?|strips?|chunks?|and|or|to|by|x|plus|minus|less)';
+const measure =
+  '(?:pounds?|lbs?|ounces?|oz|quarts?|qts?|pints?|pts?|gallons?|gals?|lit(?:er|re)s?|l|ml|' +
+  'grams?|g|kilograms?|kg|cups?|tablespoons?|tbsps?|teaspoons?|tsps?)';
+const container =
+  '(?:bag|bottle|box|can|carton|container|envelope|jar|package|packet|pkg|pouch|tin|tub|' +
+  'piece|cube|slice|strip|chunk)(?:e?s)?';
+// `1½ pounds beef` is an amount, but `1½ pound-size` and `1½ ounce package` are not clear.
+const unsafe = String.raw`(?:${unsafeWord}(?!\p{L})|${measure}(?:-|\.?\s+${container}(?!\p{L})))`;
+const beforeFood = String.raw`(?=\s+(?!${unsafe})\p{L})`;
+
+const anyAmount = `(?:${thousands}|${mixed}|${glued}|${plain})`.replace(
+  /\((?!\?)/g,
+  '(?:',
 );
+// An amount can be at the start of a line, of a part of it, or of a text in parentheses. After
+// a line break, only the spaces of that line count, or many line breaks take quadratic time.
+const amountsRe = new RegExp(
+  String.raw`((?:(?:^|(?<!\d),|,(?=\s)|\(|\b(?:and|or)\s)\s*|[\n\r\u2028\u2029][^\S\n\r\u2028\u2029]*)(?:about\s+)?)` +
+    `(${anyAmount})(?:(${separator})(${anyAmount}))?${beforeFood}`,
+  'giu',
+);
+const thousandsRe = new RegExp(`^${thousands}$`);
+const mixedRe = new RegExp(`^${mixed}$`, 'i');
+const gluedRe = new RegExp(`^${glued}$`);
 
-// A comma that does not belong to a number such as `1,000`.
-export const commaPattern =
-  ',(?!(?<=(?<![\\d.,])[1-9]\\d{0,2}(?:,\\d{3}){0,2},)\\d{3}(?:,\\d{3}){0,2}(?!,?\\d))';
-
-// `rest` is the text after the amount.
-interface CleanAmount {
-  amount: string;
-  rest: string;
-}
+// `1.5/2` can mean 0.75, or 1.5 or 2.
+const unclearRe = new RegExp(
+  String.raw`^\s*(?:about\s+)?(?:${plain}${separator})?(?:\d+ +)?` +
+    String.raw`(?:\d+\.\d+ *[\/⁄] *\d+(?:\.\d+)?|\d+ *[\/⁄] *\d+\.\d+)${beforeFood}`,
+  'iu',
+);
 
 // '½' --> '1/2'. A table, because `normalize` is slow.
 const vulgarFractions: ReadonlyMap<string, string> = new Map(
@@ -45,84 +58,30 @@ const vulgarFractions: ReadonlyMap<string, string> = new Map(
     char.normalize('NFKC').replace('⁄', '/'),
   ]),
 );
-function decodeFraction(text: string): string {
-  return vulgarFractions.get(text) ?? text;
-}
 
-// '1-1/2 cups' --> '1 1/2', ' cups'
-function readMixed(text: string): CleanAmount | undefined {
-  const mixed = mixedRe.exec(text);
-  if (!mixed) return undefined;
+// '1½', '1-1/2' --> '1 1/2', and '1,000' --> '1000'
+function rewriteAmount(amount: string): string {
+  if (thousandsRe.test(amount)) return amount.replaceAll(',', '');
 
-  const [match, whole, part = ''] = mixed;
-  const fraction = decodeFraction(part);
-  const [numerator = 0, denominator = 0] = fraction.split('/').map(Number);
+  const [, whole, part = ''] =
+    mixedRe.exec(amount) ?? gluedRe.exec(amount) ?? [];
+  if (!part) return amount;
+  const value = vulgarFractions.get(part) ?? part.replace('⁄', '/');
+  const [numerator = 0, denominator = 0] = value.split('/').map(Number);
   // '1-3/2' can only be a range.
-  return numerator > 0 && numerator < denominator
-    ? { amount: `${whole} ${fraction}`, rest: text.slice(match.length) }
-    : undefined;
+  if (numerator === 0 || numerator >= denominator) return amount;
+  return whole ? `${whole} ${value}` : value;
 }
 
-// Whether the `and` between two texts is a part of a number: 'milk or 1' and '1/2 cups'.
-export function isInMixedNumber(before: string, after: string): boolean {
-  const whole = /(?:^|\s(?:or|to)\s+)([1-9]\d*)$/i.exec(before)?.[1];
-  return !!whole && readMixed(`${whole} and ${after}`) !== undefined;
+export function rewriteAmounts(text: string): string {
+  return text.replace(
+    amountsRe,
+    (_match, before: string, first: string, joiner = '', second = '') =>
+      before + rewriteAmount(first) + joiner + rewriteAmount(second),
+  );
 }
 
-// Cleans the amount at the start of the text. Without an amount that is clear, the result
-// is `undefined`.
-function cleanAmount(text: string): CleanAmount | undefined {
-  if (decimalFractionRe.test(text)) return undefined;
-
-  const vulgar = vulgarRe.exec(text);
-  if (vulgar) {
-    const [match, whole, space, char = ''] = vulgar;
-    const rest = text.slice(match.length);
-    // '2 ½-inch pieces' are 2 things.
-    const isSize = space
-      ? /^ *(?:- *)?inch|^-[a-z]/i.test(rest)
-      : sizeRe.test(rest);
-    if (!isSize) {
-      const fraction = decodeFraction(char);
-      return { amount: whole ? `${whole} ${fraction}` : fraction, rest };
-    }
-    if (whole && !space) return undefined;
-  }
-
-  const mixed = readMixed(text);
-  if (mixed) return sizeRe.test(mixed.rest) ? undefined : mixed;
-
-  const thousands = thousandsRe.exec(text)?.[0];
-  const amount = thousands ?? plainRe.exec(text)?.[0] ?? '';
-  return {
-    amount: thousands ? thousands.replaceAll(',', '') : amount,
-    rest: text.slice(amount.length),
-  };
-}
-
-// '1,000 to 1,500 g flour' --> '1000 to 1500 g flour', '1½ cups milk' --> '1 1/2 cups milk'
-// Like the quantity patterns, it reads only the start of the last line. The result is
-// `undefined` when the line starts with an amount that is not clear, so that nobody reads
-// a part of it.
-export function cleanAmounts(text: string): string | undefined {
-  text = text.replaceAll('⁄', '/');
-  const lineStart =
-    1 +
-    Math.max(
-      text.lastIndexOf('\n'),
-      text.lastIndexOf('\r'),
-      text.lastIndexOf('\u2028'),
-      text.lastIndexOf('\u2029'),
-    );
-  const line = text.slice(lineStart);
-  const start = /^\s*(?:about\s+)?/i.exec(line)?.[0] ?? '';
-  const first = cleanAmount(line.slice(start.length));
-  if (!first) return undefined;
-
-  const cleaned = text.slice(0, lineStart) + start + first.amount;
-  const separator = separatorRe.exec(first.rest)?.[0];
-  if (!separator) return cleaned + first.rest;
-
-  const second = cleanAmount(first.rest.slice(separator.length));
-  return second && cleaned + separator + second.amount + second.rest;
+// Whether the text starts with an amount that nobody can read, such as `1.5/2 cups`.
+export function isUnclearAmount(text: string): boolean {
+  return unclearRe.test(text);
 }

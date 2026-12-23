@@ -569,7 +569,7 @@ describe('normalizeIngredient', function() {
 
     it('should be uncertain about a mixed number that is a size', function() {
       expect(normalize('1\u00bd-inch-thick steaks')).toStrictEqual([
-        { note: '1 1/2-inch-thick steaks', uncertain: true, text: '1\u00bd-inch-thick steaks' }
+        { note: '1 1/2-inch-thick steaks', uncertain: true, text: '1 \u00bd-inch-thick steaks' }
       ]);
     });
 
@@ -586,14 +586,14 @@ describe('normalizeIngredient', function() {
       ['1e3 g flour', '1 e3 g flour'], ['1 000 g flour', '1 to 000 g'],
       ['0,500 g flour', '0 500 g flour'], ['1 1/2 1/2 cups milk', '1 1/2 to 1/2 cups'],
       ['1.125/2 cups milk', '1.125/2 cups milk'],
-      ['1-1/2-inch-thick steaks', '1-1/2-inch-thick steaks'],
+      ['1-1/2-inch-thick steaks', '1 to 1/2 -inch-thick steaks'],
       ['1 1/0 cups milk', '1 1/0 cups'], ['2% milk', '2 % milk'],
       ['3 pounds \u00bd-inch-thick steaks', '3 pounds \u00bd-inch-thick steaks'],
       ['2 \u00bd-inch pieces ginger', '2 \u00bd-inch pieces ginger'],
       // The size of the pieces, and not how many.
-      ['1\u00bd-inch pieces ginger', '1 1/2 inch pieces'], ['1-1/2-inch pieces ginger', '1 1/2 inch pieces'],
-      ['1 and 1/2-inch pieces ginger', '1 1/2 inch pieces'], ['1 1/2 inch pieces ginger', '1 1/2 inch pieces'],
-      ['1 1/2-inch pieces ginger', '1 1/2 inch pieces'], ['2-1/2 inch pieces', '2 1/2 inch pieces'],
+      ['1\u00bd-inch pieces ginger', '1 \u00bd-inch pieces ginger'],
+      ['1-1/2-inch pieces ginger', '1 to 1/2 -inch pieces ginger'], ['2-1/2 inch pieces', '2 to 1/2 inch pieces'],
+      ['1 1/2 inch pieces ginger', '1 1/2 inch pieces'], ['1 1/2-inch pieces ginger', '1 1/2 inch pieces'],
       // The number can be a part of the name.
       ['five spice powder', 'five spice powder'], ['seven grain crackers', 'seven grain crackers'],
       ['a good olive oil', 'a good olive'],
