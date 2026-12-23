@@ -333,3 +333,36 @@ describe('a fraction with a numerator of several digits', function() {
     ]);
   });
 });
+
+describe('foods whose name starts with another food', function() {
+  // The Serious Eats parser made `all-purpose flour` of the first three.
+  [
+    'flour tortillas', 'flour tortilla', 'flour sack', 'floury potatoes', 'flour-dusted rolls', 'flour toasted tortillas',
+    'salt pork', 'kosher salt flakes', 'table salt mix', 'butter beans', 'butter lettuce', 'sugar snap peas',
+    'oil-packed tuna', 'pepper jack cheese', 'white pepper corn'
+  ].forEach(function(name) {
+    ['fn', 'ci', 'se'].forEach(function(site) {
+      it('should keep `' + name + '` for ' + site, function() {
+        expect(parseIngredient(site, '4 ' + name)).toStrictEqual({ quantity: '4', description: name });
+      });
+    });
+  });
+
+  [
+    ['flour', { description: 'all-purpose flour' }],
+    ['2 cups flour', { quantity: '2', measurement: 'cups', description: 'all-purpose flour' }],
+    ['2 cups flour, sifted',
+      { quantity: '2', measurement: 'cups', description: 'all-purpose flour', direction: 'sifted' }],
+    ['2 cups flour sifted', { quantity: '2', measurement: 'cups', description: 'all-purpose flour sifted' }],
+    ['2 cups flour plus more for dusting',
+      { quantity: '2', measurement: 'cups', description: 'all-purpose flour plus more', direction: 'for dusting' }],
+    ['flour for work surface', { description: 'all-purpose flour', direction: 'for work surface' }],
+    // The second amount used to be lost.
+    ['1 cup flour plus 2 tablespoons',
+      { quantity: '1', measurement: 'cup', description: 'all-purpose flour plus 2 tablespoons' }]
+  ].forEach(function(row) {
+    it('should still name the flour of `' + row[0] + '` for se', function() {
+      expect(parseIngredient('se', row[0])).toStrictEqual(row[1]);
+    });
+  });
+});

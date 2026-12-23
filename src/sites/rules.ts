@@ -4,6 +4,7 @@ import { compact, trim } from '../util/collections';
 // The rule tables of the site parsers, and how they apply to one ingredient.
 // The rules run in table order, and each one sees what the previous one changed.
 
+// Replaces what `re` matches, and keeps the rest.
 export interface ReplacementRule {
   re: RegExp;
   replacement: string;
@@ -48,9 +49,7 @@ export function replaceDescription(
   description: string,
 ): string {
   for (const rule of rules) {
-    if (rule.re.test(description)) {
-      description = rule.replacement;
-    }
+    description = description.replace(rule.re, rule.replacement);
   }
   return description;
 }
