@@ -118,49 +118,19 @@ const hoursRe =
 const minutesRe =
   /(?!\d{16})(\d{1,15}(?:\.\d+)?(?!\d| ?\/))? ?(\d{1,15} ?\/ ?\d{1,15})? ?minutes?/;
 const lineBreakRe = /[\n\r\u2028\u2029]/;
-// The space before a new amount: that before `1½` in `1 hour 1½ minutes`, but not in `1 to
-// 1½ hours`.
-const nextAmountRe =
-  /(?<=[^\d¼-¾⅐-⅞/–-]|\p{L} [–-])(?<![\d¼-¾⅐-⅞] (?:and|or|to)) (?=[\d¼-¾⅐-⅞])/iu;
-// What is before the first amount. `rewriteAmounts` reads an amount only at the start.
-const beforeAmountRe = /^(?:(?!hour|minute)[^\d¼-¾⅐-⅞])+/;
 
-// What joins the ends of a range, or alternatives, in different units: the ` to ` of `45
-// minutes to 1½ hours`. The ends of `30 to 45 minutes` have one unit, and `1 hour and 30
-// minutes` is a sum. The groups are the first unit, and `or`.
-const joinedTimeRe =
-  /(?<=(hour|minute)s?)(?:,? \(?(?:(?:up )?to|(or)) | ?[-–—] ?)(?:(?:about|approximately|around|nearly|roughly|up to) |~ ?)?(?=[\d¼-¾⅐-⅞](?:[\d¼-¾⅐-⅞ .,/–-]|and |or |to )*(?!\1)(?:hour|minute))/g;
-
-// One time and nothing else, after `rewriteAmounts`: '1 1/2 hours', '30 to 45 minutes' or
-// '1 hour 30 minutes'. It is not clear what '1–1/2 hours' or '1 hour 15' means.
-const part = String.raw`\d+ ?\/ ?\d+`;
-const mixedOrWhole = String.raw`(?:\d+ ${part}|\d+(?:\.\d+)?)`;
-const joiner = ' ?(?:-|–|to|or) ?';
-const timeAmount = `(?:(?:${part}${joiner})?${part}|(?:(?:${mixedOrWhole}|${part})${joiner})?${mixedOrWhole})`;
-const singleTimeRe = new RegExp(
-  `^${timeAmount} ?(?:hours?(?:,? (?:and )?${timeAmount} ?minutes?)?|minutes?)(?![a-z]|,? (?:and )?\\d)(?!.*(?:hour|minute))`,
-);
-
-// '1½ hours 5 minutes' --> ['1½ hours', '5 minutes']
-function splitAmounts(line: string): string[] {
-  return line
-    .split(nextAmountRe)
-    .map((amount) => amount.replace(beforeAmountRe, ''));
-}
-
-// '1 1/2 hours 5 minutes' --> 95, and NaN when it is not clear, as in '1.5/2 hours'
-function addMinutes(line: string): number {
-  const units: [RegExp, RegExp, number][] = [
-    [/hour/, hoursRe, 60],
-    [/minute/, minutesRe, 1],
+// '1 1/2 hours 5 minutes' --> 95
+function parseMinutes(text: string): number {
+  const units: [RegExp, number][] = [
+    [hoursRe, 60],
+    [minutesRe, 1],
   ];
-  const amounts = splitAmounts(line);
+  // Only the last line counts. Single spaces keep the patterns fast.
+  const line = (text.split(lineBreakRe).pop() ?? '').replace(/ +/g, ' ');
   let minutes = 0;
 
-  for (const [unitRe, re, multiplier] of units) {
-    const amount = amounts.find((item) => unitRe.test(item)) ?? '';
-    if (isUnclearAmount(amount) || hasJoinedUnclearAmount(amount)) return NaN;
-    const [, whole, part] = rewriteAmounts(amount).match(re) || [];
+  for (const [re, multiplier] of units) {
+    const [, whole, part] = line.match(re) || [];
     if (whole) {
       minutes += Math.trunc(Number(whole) * multiplier);
     }
@@ -172,31 +142,33 @@ function addMinutes(line: string): number {
   return minutes;
 }
 
-// '45 minutes to 1½ hours' --> 90, the longest time. The result is NaN when it is not clear.
-function parseMinutes(text: string): number {
-  // Only the last line counts. Single spaces keep the patterns fast.
-  const line = (text.split(lineBreakRe).pop() ?? '')
-    .replace(/ +/g, ' ')
-    .replaceAll('⁄', '/');
-  const joiners = [...line.matchAll(joinedTimeRe)];
-  let longest = 0;
-  let start = 0;
+// What makes a text more than one time, in any case: a second unit, or a number in words.
+const timeUnitRe =
+  /hour|minute|(?<!\p{L})(?:h|hrs?|m|mins?|s|secs?|seconds?|days?|nights?|overnight|weeks?|months?)(?!\p{L})/giu;
+const numberWordRe =
+  /(?<!\p{L})(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|ninety|half|quarters?|couple|few|several|dozen)(?!\p{L})/iu;
+// The amount and the unit of a text without any other number: 'Prep: 1½ hours, chilled'
+const onlyTimeRe =
+  /^[^\d¼-¾⅐-⅞]*(?<![\p{L}.,/⁄])([\d¼-¾⅐-⅞](?:[\d¼-¾⅐-⅞ .,/⁄-]|and )*) (hours?|minutes?)(?!\p{L})[^\d¼-¾⅐-⅞\n\r\u2028\u2029]*$/u;
+const oneAmountRe = /^(?:(?:\d+ )?\d+ ?\/ ?\d+|\d+(?:\.\d+)?) [hm]/;
 
-  if (!joiners.length) return addMinutes(line);
-  for (const [index, joined] of [undefined, ...joiners].entries()) {
-    const time = line.slice(start, joiners[index]?.index);
-    const minutes = addMinutes(time);
-    const isSingle = singleTimeRe.test(
-      splitAmounts(time).map(rewriteAmounts).join(' ').trimStart(),
-    );
-    // `1 hour - 30 minutes` can be a sum, or a range the wrong way around.
-    const isRange = joined && !joined[2];
-    if (!isSingle || (isRange && !(minutes > longest))) return NaN;
-    longest = Math.max(longest, minutes);
-    const next = joiners[index];
-    if (next) start = next.index + next[0].length;
+// '1½ hours' --> 90, and NaN for '1.5/2 hours', which is not clear. The amounts are read like
+// those of ingredients, but only in a text that is one time. With more, as in `90 minutes (1½
+// hours)` or `45 minutes to 1½ hours`, a newly read amount would be added to the others. So
+// `parseMinutes` reads those as if this function did not exist. Do not add shapes to it.
+function parseOnlyTime(text: string): number | undefined {
+  const [, amount, unit] = onlyTimeRe.exec(text.replace(/ +/g, ' ')) ?? [];
+  if (
+    !amount ||
+    text.match(timeUnitRe)?.length !== 1 ||
+    numberWordRe.test(text)
+  ) {
+    return undefined;
   }
-  return longest;
+  const time = `${amount} ${unit}`;
+  if (isUnclearAmount(time) || hasJoinedUnclearAmount(time)) return NaN;
+  const rewritten = rewriteAmounts(time).replaceAll('⁄', '/');
+  return oneAmountRe.test(rewritten) ? parseMinutes(rewritten) : undefined;
 }
 
 function mapTime(
@@ -204,7 +176,10 @@ function mapTime(
   kind: number,
 ): RecipeTime[] {
   if (time === undefined) return [];
-  const minutes = typeof time === 'string' ? parseMinutes(time) : time.minutes;
+  const minutes =
+    typeof time === 'string'
+      ? (parseOnlyTime(time) ?? parseMinutes(time))
+      : time.minutes;
   // '1/0 hours', '1.5/2 hours'
   if (!Number.isFinite(minutes)) return [];
   return [{ kind, hours: Math.floor(minutes / 60), minutes: minutes % 60 }];
