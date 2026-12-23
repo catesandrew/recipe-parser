@@ -5,7 +5,7 @@
 const thousandsRe =
   /^[1-9]\d{0,2}(?:,\d{3}){1,3}(?:\.\d+)?(?!,?\d|\.\d| *\/| +\d)/;
 const plainRe = /^(?:\d+ *\/ *\d+|\d+(?:\.\d+)?(?: +\d+ *\/ *\d+)?)/;
-const separatorRe = /^ *(?:-|–|to(?= *[\d¼-¾⅐-⅞])) */i;
+const separatorRe = /^ *(?:-|–|to) */i;
 
 // `1½`, `1 ½` or `½`, but not `1½2` or `½/3`.
 const vulgarRe = /^(?:(\d+)( *))?([¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/;

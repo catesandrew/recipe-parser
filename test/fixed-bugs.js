@@ -358,6 +358,7 @@ describe('foods whose name starts with another food', function() {
     ['2 cups flour, sifted',
       { quantity: '2', measurement: 'cups', description: 'all-purpose flour', direction: 'sifted' }],
     ['2 cups flour sifted', { quantity: '2', measurement: 'cups', description: 'all-purpose flour sifted' }],
+    ['2 cups flour* sifted', { quantity: '2', measurement: 'cups', description: 'all-purpose flour* sifted' }],
     ['2 cups flour sifted twice',
       { quantity: '2', measurement: 'cups', description: 'all-purpose flour sifted twice' }],
     ['2 cups flour such as King Arthur',
@@ -592,6 +593,34 @@ describe('a fraction with a decimal', function() {
   });
 });
 
+// Each line has a number that looks complete until the character after it.
+describe('a number that goes on', function() {
+  [
+    ['1,000,5 grams milk', { quantity: '1', alt: '5 grams milk' }],
+    ['1,000.5.2 grams milk', { quantity: '1', alt: '000.5.2 grams milk' }],
+    ['\u00bd2 cups milk', { description: '\u00bd2 cups milk' }],
+    ['\u00bd.5 cups milk', { description: '\u00bd.5 cups milk' }],
+    ['\u00bd/3 cups milk', { description: '\u00bd/3 cups milk' }],
+    ['\u00bd\u00bc cups milk', { description: '\u00bd\u00bc cups milk' }],
+    ['1-\u00bd2 cups milk', { quantity: '1', description: '\u00bd2 cups milk' }],
+    ['1-\u00bd.5 cups milk', { quantity: '1', description: '\u00bd.5 cups milk' }],
+    ['1-1/2/3 cups milk', { quantity: '1 to 1/2', description: '/3 cups milk' }],
+    ['1-\u00bd\u00bc cups milk', { quantity: '1', description: '\u00bd\u00bc cups milk' }],
+    ['1\u00bd-inch pieced quilts', { description: '1\u00bd-inch pieced quilts' }],
+    // The comma after a name.
+    ['milk 1,0000 x', { description: 'milk 1', alt: '0000 x' }],
+    ['milk 1,000,5 x', { description: 'milk 1', alt: '5 x' }],
+    ['milk 1234,567 x', { description: 'milk 1234', alt: '567 x' }],
+    ['milk 1.5,000 x', { description: 'milk 1.5', alt: '000 x' }]
+  ].forEach(function([line, expected]) {
+    ['fn', 'ci', 'se'].forEach(function(site) {
+      it('should not be cut in `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual(expected);
+      });
+    });
+  });
+});
+
 describe('a time that is divided by zero', function() {
   it('should be left out', function() {
     ['1/0 hours', '0/0 minutes', '1 1/0 hours 5 minutes'].forEach(function(time) {
@@ -678,6 +707,7 @@ describe('a line of 20,000 to 100,000 characters', { timeout: 120000 }, function
     ['spaces after `cut into`', '1 lime cut into 5' + spaces + 'pieces', function(result) {
       expect(result).toStrictEqual({ quantity: '1', description: 'lime', direction: 'cut into 5 pieces' });
     }],
+    ['spaces after the juice of a fruit', '1 tablespoon zest and 2 tablespoons juice' + spaces + 'x lemon', hasItems(2)],
     ['many `cut into`', '1 lime' + fill(' cut into 1', size - 1) + '.', function(result) {
       expect(result.quantity).toBe('1');
     }],
