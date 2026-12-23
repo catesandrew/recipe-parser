@@ -171,3 +171,63 @@ describe('flour for dredging', function() {
     expect(itemsOf(['2 cups flour', '1 cup rice flour for dredging', '4 flour tortillas'])).toHaveLength(3);
   });
 });
+
+describe('a fraction before the size of a package', function() {
+  var follow = function(site, line) {
+    var parsed = [].concat(parseIngredient(site, line)),
+        normalized = parsed.map(recipeParser.normalizeIngredient).pop().normalized,
+        items = recipeParser.buildShoppingList([{ title: 'Soup', ingredients: parsed }]).aisles
+          .flatMap(function(aisle) { return aisle.items; });
+    return { normalized, items: items.map(function(item) { return [item.name, item.amounts]; }) };
+  };
+
+  ['fn', 'ci', 'se', 'generic'].forEach(function(site) {
+    [
+      ['1\u00bd 14-ounce cans tomatoes', 'tomatoes', 1.5, 'can', 14],
+      ['1 \u00bd 14.5 oz. cans diced tomatoes, drained', 'diced tomatoes', 1.5, 'can', 14.5],
+      ['1\u00bd 14\u00bd-ounce cans tomatoes', 'tomatoes', 1.5, 'can', 14.5],
+      ['1\u00bd 14 1/2-ounce cans tomatoes', 'tomatoes', 1.5, 'can', 14.5],
+      ['1\u00bd 14oz cans tomatoes', 'tomatoes', 1.5, 'can', 14],
+      ['\u00bd 14-ounce can tomatoes', 'tomatoes', 0.5, 'can', 14],
+      ['2\u00bc 8-ounce packages cream cheese', 'cream cheese', 2.25, 'package', 8]
+    ].forEach(function([line, name, amount, unit, size]) {
+      it('should be the amount of `' + line + '` for ' + site, function() {
+        var result = follow(site, line);
+
+        expect(result.normalized).toMatchObject({ amount, unit });
+        expect(result.normalized).not.toHaveProperty('uncertain');
+        expect(result.items).toStrictEqual([[name, [{ amount, unit, size: { amount: size, unit: 'oz' } }]]]);
+      });
+    });
+
+    // A steak has no size of its own, and an inch measures no contents.
+    ['1\u00bd 14-ounce steaks', '1\u00bd 2-inch cans tomatoes', '1 to 1\u00bd 14-ounce cans tomatoes',
+      '1\u00bd 14-ounce cans', '1.5/2 14-ounce cans tomatoes'].forEach(function(line) {
+      it('should stay uncertain in `' + line + '` for ' + site, function() {
+        var result = follow(site, line);
+
+        expect(result.normalized.amount).toBeUndefined();
+        expect(result.items.flatMap(function(item) { return item[1]; })).toStrictEqual([]);
+      });
+    });
+  });
+
+  it('should have its own amount and name as a second ingredient', function() {
+    ['2 limes', '2 cups sugar'].forEach(function(first) {
+      expect(follow('se', first + ' and \u00bd 14-ounce can beans').items).toContainEqual(
+        ['beans', [{ amount: 0.5, unit: 'can', size: { amount: 14, unit: 'oz' } }]]);
+    });
+  });
+
+  it('should take less than 200 ms of CPU time before many digits or spaces', function() {
+    ['9', ' ', '14 ', '\u00bd ', 'a'].forEach(function(text) {
+      var line = '1\u00bd 1' + text.repeat(20000 / text.length) + 'x',
+          limit = cpu.budget(200);
+      ['se', 'generic'].forEach(function(site) {
+        expect(cpu.fastest(function() {
+          recipeParser.normalizeIngredient(parseIngredient(site, line));
+        }, limit), text).toBeLessThan(limit);
+      });
+    });
+  });
+});

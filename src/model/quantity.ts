@@ -522,6 +522,22 @@ function findUnitText(measurement: string, description: string): string {
   return `${size} ${found.name}`;
 }
 
+// The '14-ounce cans' after the '1½' of '1½ 14-ounce cans tomatoes', with a food after it.
+function findPackageSize(text: string): string | undefined {
+  const [, size = '', unitName = '', container = ''] =
+    /^(\d+(?:\.\d+)?(?: ?[\u00bc-\u00be\u2150-\u215e]| \d+\/\d+)?)[- ]?([a-z]+\.?) ([a-z]+) (?=[a-z])/i.exec(
+      text,
+    ) ?? [];
+  const unit = findUnit(unitName);
+  const packageUnit = findUnit(container);
+  return unit &&
+    kindOf(unit) !== 'count' &&
+    packageUnit &&
+    packages.has(packageUnit)
+    ? `${size} ${unitName} ${container}`
+    : undefined;
+}
+
 /**
  * Find the text of the amount. The parsers know only units that are written out, and one
  * number. The rest of the amount is still at the start of the description: '1 lb 4 oz
@@ -543,6 +559,9 @@ function findAmountText(ingredient: Ingredient): {
   const fraction = /^[\u00bc-\u00be\u2150-\u215e]/.exec(rest)?.[0] ?? '';
   if (fraction) {
     rest = rest.slice(1).trimStart();
+    const size =
+      !measurement && /^\d*$/.test(quantity) && findPackageSize(rest);
+    if (size) return { text: join(quantity, fraction, size), isClear: true };
     // '½-inch-thick steaks', '½-2 cups milk'
     if (continuesNumber.test(rest)) {
       const text = join(quantity, measurement, start(description));

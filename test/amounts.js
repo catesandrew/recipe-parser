@@ -52,6 +52,9 @@ describe('200,000 lines with amounts', { timeout: 600000 }, function() {
   });
 });
 
+// 1.0.1 reads the amount of this one, and names its food. It is parsed as before.
+var readSince = { '1\u00bd 5-ounce cans tuna': { names: ['tuna'], amounts: ['[1.5,"can"]'] } };
+
 describe('an amount in a size, or before a name', function() {
   lines.SITES.forEach(function(site) {
     var rows = lines.hand.concat(lines.sizes.map(function(line) { return [line, line]; }));
@@ -59,7 +62,8 @@ describe('an amount in a size, or before a name', function() {
     it('should give the same results as before for ' + site, function() {
       expect(master.follow[site].length).toBe(rows.length);
       rows.forEach(function([line], index) {
-        var [parsed, oldAmounts, names, scores] = master.follow[site][index],
+        var [parsed, oldAmounts, oldNames, scores] = master.follow[site][index],
+            { names, amounts: known } = readSince[line] || { names: oldNames, amounts: oldAmounts },
             result = lines.follow(library, site, line, names);
 
         expect(library.parseIngredient(site, line), line).toStrictEqual(parsed);
@@ -67,7 +71,7 @@ describe('an amount in a size, or before a name', function() {
         expect(result.scores, line).toStrictEqual(scores);
         // An amount can become uncertain, but not another amount.
         result.amounts.forEach(function(amount, i) {
-          expect([oldAmounts[i], 'uncertain'], line).toContain(amount);
+          expect([known[i]].concat(readSince[line] ? [] : 'uncertain'), line).toContain(amount);
         });
       });
     });
