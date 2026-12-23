@@ -143,6 +143,8 @@ function mapTime(
 ): RecipeTime[] {
   if (time === undefined) return [];
   const minutes = typeof time === 'string' ? parseMinutes(time) : time.minutes;
+  // '1/0 hours'
+  if (!Number.isFinite(minutes)) return [];
   return [{ kind, hours: Math.floor(minutes / 60), minutes: minutes % 60 }];
 }
 

@@ -13,6 +13,8 @@ const separatorRe = /^ *(?:-|–|to(?= *[\d¼-¾⅐-⅞])) */i;
 const vulgarRe = /^(?:(\d+)( *))?([¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/;
 // `1-1/2`, which is `1 1/2`. The groups are the whole number and the fraction.
 const mixedRe = /^([1-9]\d*)-(\d+ *\/ *\d+|[¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/;
+// `1.5/2` can mean 0.75, or 1.5 or 2.
+const decimalFractionRe = /^(?:\d+ +)?(?:\d+\.\d+ *\/ *\d|\d+ *\/ *\d+\.\d)/;
 // The size of a thing and not an amount: `½-inch-thick steaks`. A `½-inch piece` is an
 // amount to the parsers.
 const sizeRe = /^ *-? *(?:inch(?! pieces?\b)|[a-z]+-[a-z])/i;
@@ -35,6 +37,8 @@ function decodeFraction(text: string): string {
 // Cleans the amount at the start of the text. Without an amount that is clear, the result
 // is `undefined`.
 function cleanAmount(text: string): CleanAmount | undefined {
+  if (decimalFractionRe.test(text)) return undefined;
+
   const vulgar = vulgarRe.exec(text);
   if (vulgar) {
     const [match, whole, space, char = ''] = vulgar;

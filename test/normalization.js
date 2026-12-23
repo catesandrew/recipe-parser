@@ -558,6 +558,12 @@ describe('normalizeIngredient', function() {
       });
     });
 
+    it('should be uncertain about a mixed number that is a size', function() {
+      expect(normalize('1\u00bd-inch-thick steaks')).toStrictEqual([
+        { note: '1 1/2-inch-thick steaks', uncertain: true, text: '1\u00bd-inch-thick steaks' }
+      ]);
+    });
+
     it('should not copy an amount to a pinch with a size', function() {
       expect(normalize('1 cup sugar and big pinch of salt')[1])
         .toStrictEqual({ unit: 'pinch', kind: 'count', note: 'big', text: 'big pinch' });
@@ -570,6 +576,8 @@ describe('normalizeIngredient', function() {
       ['1 cup/240 ml milk', '1 cup 240 ml'], ['1 quarter cup milk', '1 quarter cup milk'],
       ['1e3 g flour', '1 e3 g flour'], ['1 000 g flour', '1 to 000 g'],
       ['0,500 g flour', '0 500 g flour'], ['1 1/2 1/2 cups milk', '1 1/2 to 1/2 cups'],
+      ['1.125/2 cups milk', '1.125/2 cups milk'],
+      ['1-1/2-inch-thick steaks', '1-1/2-inch-thick steaks'],
       ['1 1/0 cups milk', '1 1/0 cups'], ['2% milk', '2 % milk'],
       ['3 pounds \u00bd-inch-thick steaks', '3 pounds \u00bd-inch-thick steaks'],
       ['2 \u00bd-inch pieces ginger', '2 \u00bd-inch pieces ginger'],
