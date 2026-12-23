@@ -183,7 +183,8 @@ const descriptionReplacements: readonly ReplacementRule[] = [
     replacement: 'unsalted butter',
   },
   {
-    re: /^flour/,
+    // Not 'flour tortillas', where it says what kind of tortillas.
+    re: /^flour(?=$|[,.;:*()]|\s+(?:[a-z]+ed$|(?:about|as|at|for|from|if|in|plus|to|with)\b))/,
     replacement: 'all-purpose flour',
   },
 ];
