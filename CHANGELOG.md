@@ -163,7 +163,7 @@ this project follows [Semantic Versioning](https://semver.org/).
   parts of the line, which could use up the memory.
 - With the Serious Eats rules, `4 flour tortillas` keeps its name. It used to become
   `all-purpose flour`. Only `flour` itself does, and the words after it, as in
-  `1 cup flour plus 2 tablespoons`, are no longer lost.
+  `1 cup flour plus 2 tablespoons` or `flour such as King Arthur`, are no longer lost.
 - `1,000 g` is 1000 g, and `1,250.5 g` is 1250.5 g. The quantity used to be `1`, and the rest
   was taken for a direction. A comma counts as a thousands separator only before exactly three
   digits, and not after a leading `0`. `1,5` and `0,500` are still cut at the comma.

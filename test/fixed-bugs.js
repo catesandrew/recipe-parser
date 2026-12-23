@@ -341,6 +341,7 @@ describe('foods whose name starts with another food', function() {
   // The Serious Eats parser made `all-purpose flour` of the first three.
   [
     'flour tortillas', 'flour tortilla', 'flour sack', 'floury potatoes', 'flour-dusted rolls', 'flour toasted tortillas',
+    'flour tortillas twice', 'flour suchlike', 'flour -dusted rolls',
     'salt pork', 'kosher salt flakes', 'table salt mix', 'butter beans', 'butter lettuce', 'sugar snap peas',
     'oil-packed tuna', 'pepper jack cheese', 'white pepper corn'
   ].forEach(function(name) {
@@ -357,6 +358,11 @@ describe('foods whose name starts with another food', function() {
     ['2 cups flour, sifted',
       { quantity: '2', measurement: 'cups', description: 'all-purpose flour', direction: 'sifted' }],
     ['2 cups flour sifted', { quantity: '2', measurement: 'cups', description: 'all-purpose flour sifted' }],
+    ['2 cups flour sifted twice',
+      { quantity: '2', measurement: 'cups', description: 'all-purpose flour sifted twice' }],
+    ['2 cups flour such as King Arthur',
+      { quantity: '2', measurement: 'cups', description: 'all-purpose flour such as King Arthur' }],
+    ['2 cups flour - 10 ounces', { quantity: '2', measurement: 'cups', description: 'all-purpose flour - 10 ounces' }],
     ['2 cups flour plus more for dusting',
       { quantity: '2', measurement: 'cups', description: 'all-purpose flour plus more', direction: 'for dusting' }],
     ['flour for work surface', { description: 'all-purpose flour', direction: 'for work surface' }],
