@@ -1,0 +1,176 @@
+[
+  {
+    "title": "Plum Bars",
+    "authors": [
+      "Ada Example"
+    ],
+    "datePublished": "2001-02-03T04:05:06.000-05:00",
+    "servings": "9 plum bars",
+    "image": {
+      "src": "https://example.com/bars.jpg"
+    },
+    "summaries": [
+      "Invented bars with plums."
+    ],
+    "ingredients": [
+      {
+        "quantity": "2",
+        "measurement": "cups",
+        "description": "oat flour"
+      },
+      {
+        "quantity": "1 1/4",
+        "measurement": "cups",
+        "description": "plum jam",
+        "direction": "stirred"
+      },
+      {
+        "quantity": "1",
+        "measurement": "small",
+        "description": "egg",
+        "direction": "beaten"
+      },
+      {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "description": "Coconut",
+            "direction": "for serving"
+          },
+          {
+            "description": "more jam",
+            "direction": "for serving"
+          }
+        ]
+      },
+      {
+        "quantity": "7",
+        "measurement": "drops",
+        "description": "red food coloring",
+        "direction": "or fewer",
+        "alt": "optional"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "2 cups oat flour": {
+          "quantity": "2",
+          "measurement": "cups",
+          "description": "oat flour"
+        }
+      },
+      {
+        "1 1/4 cups plum jam, stirred": {
+          "quantity": "1 1/4",
+          "measurement": "cups",
+          "description": "plum jam",
+          "direction": "stirred"
+        }
+      },
+      {
+        "1 small egg, beaten": {
+          "quantity": "1",
+          "measurement": "small",
+          "description": "egg",
+          "direction": "beaten"
+        }
+      },
+      {
+        "Coconut and/or more jam, for serving": {
+          "description": "Or",
+          "isDivider": true,
+          "ingredients": [
+            {
+              "description": "Coconut",
+              "direction": "for serving"
+            },
+            {
+              "description": "more jam",
+              "direction": "for serving"
+            }
+          ]
+        }
+      },
+      {
+        "7 drops of red food coloring, or fewer (optional)": {
+          "quantity": "7",
+          "measurement": "drops",
+          "description": "red food coloring",
+          "direction": "or fewer",
+          "alt": "optional"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": 44,
+        "name": "Desserts"
+      },
+      {
+        "id": 181,
+        "name": "Meats"
+      },
+      {
+        "id": 10,
+        "name": "Holiday"
+      }
+    ],
+    "course": {
+      "id": 3,
+      "name": "Dessert"
+    },
+    "procedures": [
+      {
+        "text": "Press the dough flat."
+      },
+      {
+        "text": "Spread the jam."
+      },
+      {
+        "text": "Bake until set."
+      }
+    ],
+    "notes": [],
+    "times": [
+      {
+        "kind": 9,
+        "hours": 1,
+        "minutes": 15
+      },
+      {
+        "kind": 30,
+        "hours": 1,
+        "minutes": 40
+      }
+    ],
+    "cookTime": "PT25M",
+    "totalTime": "PT100M",
+    "tags": [
+      "Dessert",
+      "Martian"
+    ],
+    "nutrition": {
+      "calories": "111 kcal",
+      "carbohydrateContent": "11 g",
+      "fatContent": "1 g"
+    },
+    "rating": {
+      "value": 3.5,
+      "count": 7
+    },
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/site-all-recipes",
+      "path": "/recipes/site-all-recipes?ref=1",
+      "href": "https://example.com/recipes/site-all-recipes?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/site-all-recipes'>2001-02-03T04:05:06.000-05:00</a></li></ul>"
+  }
+]

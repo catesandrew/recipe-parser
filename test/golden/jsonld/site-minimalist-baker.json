@@ -1,0 +1,206 @@
+[
+  {
+    "title": "Lentil Chowder",
+    "authors": [
+      "Invented Kitchen"
+    ],
+    "datePublished": "2001-02-03T04:05:06+00:00",
+    "servings": "5 (Servings)",
+    "image": {
+      "src": "https://example.com/a.jpg"
+    },
+    "summaries": [
+      "Invented chowder."
+    ],
+    "ingredients": [
+      {
+        "quantity": "3/4",
+        "measurement": "cup",
+        "description": "raw almonds",
+        "direction": "see notes for swaps"
+      },
+      {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "1/4",
+            "measurement": "tsp",
+            "description": "smoked salt",
+            "direction": "each"
+          },
+          {
+            "quantity": "1/4",
+            "measurement": "tsp",
+            "description": "white pepper"
+          },
+          {
+            "quantity": "1/4",
+            "measurement": "tsp",
+            "description": "to taste"
+          }
+        ]
+      },
+      {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "1 1/2",
+            "measurement": "cups",
+            "description": "oat milk"
+          },
+          {
+            "quantity": "1 1/2",
+            "measurement": "cups",
+            "description": "soy milk"
+          }
+        ]
+      },
+      {
+        "quantity": "3 (12 oz.)",
+        "measurement": "cans",
+        "description": "lentils",
+        "direction": "rinsed"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "3/4 cup raw almonds ((see notes for swaps))": {
+          "quantity": "3/4",
+          "measurement": "cup",
+          "description": "raw almonds",
+          "direction": "see notes for swaps"
+        }
+      },
+      {
+        "1/4 tsp each smoked salt and white pepper ((or to taste))": {
+          "description": "Or",
+          "isDivider": true,
+          "ingredients": [
+            {
+              "quantity": "1/4",
+              "measurement": "tsp",
+              "description": "smoked salt",
+              "direction": "each"
+            },
+            {
+              "quantity": "1/4",
+              "measurement": "tsp",
+              "description": "white pepper"
+            },
+            {
+              "quantity": "1/4",
+              "measurement": "tsp",
+              "description": "to taste"
+            }
+          ]
+        }
+      },
+      {
+        "1 ½ cups oat milk ((or soy milk))": {
+          "description": "Or",
+          "isDivider": true,
+          "ingredients": [
+            {
+              "quantity": "1 1/2",
+              "measurement": "cups",
+              "description": "oat milk"
+            },
+            {
+              "quantity": "1 1/2",
+              "measurement": "cups",
+              "description": "soy milk"
+            }
+          ]
+        }
+      },
+      {
+        "3 (12 oz.) cans lentils, rinsed": {
+          "quantity": "3 (12 oz.)",
+          "measurement": "cans",
+          "description": "lentils",
+          "direction": "rinsed"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": 22,
+        "name": "Soups"
+      },
+      {
+        "id": 21,
+        "name": "Side Dishes"
+      },
+      {
+        "id": 71,
+        "name": "Vegetable"
+      },
+      {
+        "id": 59,
+        "name": "Chicken"
+      },
+      {
+        "id": 31,
+        "name": "Marinades"
+      },
+      {
+        "id": 58,
+        "name": "Fish"
+      }
+    ],
+    "procedures": [
+      {
+        "text": "Soak the almonds."
+      },
+      {
+        "text": "Simmer it all."
+      }
+    ],
+    "notes": [],
+    "times": [
+      {
+        "kind": 9,
+        "hours": 0,
+        "minutes": 15
+      },
+      {
+        "kind": 30,
+        "hours": 0,
+        "minutes": 45
+      }
+    ],
+    "cookTime": "PT30M",
+    "totalTime": "PT45M",
+    "tags": [
+      "lentil chowder",
+      "vegan chowder",
+      "Soup",
+      "Side",
+      "Martian",
+      "Vegan"
+    ],
+    "nutrition": {
+      "servingSize": "1 serving",
+      "calories": "199 kcal"
+    },
+    "rating": {
+      "value": 3.21,
+      "count": 9
+    },
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/site-minimalist-baker",
+      "path": "/recipes/site-minimalist-baker?ref=1",
+      "href": "https://example.com/recipes/site-minimalist-baker?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/site-minimalist-baker'>2001-02-03T04:05:06+00:00</a></li></ul>"
+  }
+]

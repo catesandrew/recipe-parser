@@ -1,0 +1,202 @@
+[
+  {
+    "title": "Roast Turkey Thighs",
+    "authors": [
+      "Ada"
+    ],
+    "datePublished": "2001-02-03T04:05:06+00:00",
+    "servings": "3",
+    "image": {
+      "src": "https://example.com/a.jpg"
+    },
+    "summaries": [
+      "Invented thighs & a rub."
+    ],
+    "ingredients": [
+      {
+        "quantity": "3",
+        "description": "turkey thighs",
+        "alt": "90 - 120 g / 3 - 4 oz each Note 7"
+      },
+      {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "2",
+            "measurement": "tsp",
+            "description": "dried sage"
+          },
+          {
+            "quantity": "2",
+            "measurement": "tsp",
+            "description": "dill"
+          },
+          {
+            "quantity": "2",
+            "measurement": "tsp",
+            "description": "another dried herb"
+          }
+        ]
+      },
+      [
+        {
+          "quantity": "1/3",
+          "measurement": "tsp",
+          "description": "celery salt",
+          "direction": "each"
+        },
+        {
+          "quantity": "1/3",
+          "measurement": "tsp",
+          "description": "white pepper"
+        }
+      ],
+      {
+        "description": "chives",
+        "direction": "Finely chopped"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "3 turkey thighs (, 90 - 120g / 3 - 4 oz each (Note 7))": {
+          "quantity": "3",
+          "description": "turkey thighs",
+          "alt": "90 - 120 g / 3 - 4 oz each Note 7"
+        }
+      },
+      {
+        "2 tsp dried sage or dill (, or another dried herb)": {
+          "description": "Or",
+          "isDivider": true,
+          "ingredients": [
+            {
+              "quantity": "2",
+              "measurement": "tsp",
+              "description": "dried sage"
+            },
+            {
+              "quantity": "2",
+              "measurement": "tsp",
+              "description": "dill"
+            },
+            {
+              "quantity": "2",
+              "measurement": "tsp",
+              "description": "another dried herb"
+            }
+          ]
+        }
+      },
+      {
+        "1/3 tsp each celery salt and white pepper": [
+          {
+            "quantity": "1/3",
+            "measurement": "tsp",
+            "description": "celery salt",
+            "direction": "each"
+          },
+          {
+            "quantity": "1/3",
+            "measurement": "tsp",
+            "description": "white pepper"
+          }
+        ]
+      },
+      {
+        "Finely chopped chives": {
+          "description": "chives",
+          "direction": "Finely chopped"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": 71,
+        "name": "Vegetable"
+      },
+      {
+        "id": 21,
+        "name": "Side Dishes"
+      },
+      {
+        "id": 181,
+        "name": "Meats"
+      },
+      {
+        "id": 44,
+        "name": "Desserts"
+      },
+      {
+        "id": 202,
+        "name": "Breakfast"
+      },
+      {
+        "id": 138,
+        "name": "Eggs"
+      },
+      {
+        "id": 58,
+        "name": "Fish"
+      },
+      {
+        "id": 199,
+        "name": "Pickling"
+      }
+    ],
+    "course": {
+      "id": 2,
+      "name": "Main"
+    },
+    "procedures": [
+      {
+        "text": "Rub the thighs."
+      },
+      {
+        "text": "Roast."
+      }
+    ],
+    "notes": [],
+    "times": [
+      {
+        "kind": 9,
+        "hours": 0,
+        "minutes": 10
+      },
+      {
+        "kind": 30,
+        "hours": 0,
+        "minutes": 50
+      }
+    ],
+    "cookTime": "PT40M",
+    "totalTime": "PT50M",
+    "tags": [
+      "Turkey thighs",
+      "roast thighs",
+      "Mains",
+      "Martian"
+    ],
+    "nutrition": {
+      "servingSize": "90 g",
+      "calories": "188 kcal"
+    },
+    "rating": {
+      "value": 3.45,
+      "count": 21
+    },
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/site-recipe-tin-eats",
+      "path": "/recipes/site-recipe-tin-eats?ref=1",
+      "href": "https://example.com/recipes/site-recipe-tin-eats?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/site-recipe-tin-eats'>2001-02-03T04:05:06+00:00</a></li></ul>"
+  }
+]

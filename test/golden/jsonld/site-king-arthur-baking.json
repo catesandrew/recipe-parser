@@ -1,0 +1,161 @@
+[
+  {
+    "title": "Rye Crackers",
+    "authors": [
+      "Ada Example"
+    ],
+    "datePublished": "2001-02-03T04:05:06-0400",
+    "servings": "about 4 dozen crackers",
+    "image": {
+      "src": "https://example.com/crackers.jpg"
+    },
+    "summaries": [
+      "Invented crackers."
+    ],
+    "ingredients": [
+      {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "2",
+            "measurement": "cups",
+            "description": "Example Rye Flour",
+            "alt": "210 g"
+          },
+          {
+            "quantity": "2",
+            "measurement": "cups",
+            "description": "Example Spelt Flour*",
+            "alt": "210 g"
+          }
+        ]
+      },
+      {
+        "quantity": "5",
+        "measurement": "tablespoons",
+        "description": "lard",
+        "direction": "at room temperature",
+        "alt": "70 g"
+      },
+      {
+        "quantity": "1/3",
+        "measurement": "teaspoon",
+        "description": "table salt"
+      },
+      {
+        "description": "flaky salt",
+        "direction": "for topping; optional"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "2 cups (210g) Example Rye Flour or Example Spelt Flour*": {
+          "description": "Or",
+          "isDivider": true,
+          "ingredients": [
+            {
+              "quantity": "2",
+              "measurement": "cups",
+              "description": "Example Rye Flour",
+              "alt": "210 g"
+            },
+            {
+              "quantity": "2",
+              "measurement": "cups",
+              "description": "Example Spelt Flour*",
+              "alt": "210 g"
+            }
+          ]
+        }
+      },
+      {
+        "5 tablespoons (70g) lard, at room temperature": {
+          "quantity": "5",
+          "measurement": "tablespoons",
+          "description": "lard",
+          "direction": "at room temperature",
+          "alt": "70 g"
+        }
+      },
+      {
+        "1/3 teaspoon table salt": {
+          "quantity": "1/3",
+          "measurement": "teaspoon",
+          "description": "table salt"
+        }
+      },
+      {
+        "flaky salt, for topping; optional": {
+          "description": "flaky salt",
+          "direction": "for topping; optional"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": 146,
+        "name": "Casseroles"
+      }
+    ],
+    "procedures": [
+      {
+        "text": "Mix the dough."
+      },
+      {
+        "text": "Roll it thin."
+      },
+      {
+        "text": "Bake until crisp."
+      }
+    ],
+    "notes": [
+      {
+        "text": "Rye differs from mill to mill."
+      },
+      {
+        "text": "No rye? Use spelt."
+      }
+    ],
+    "times": [
+      {
+        "kind": 9,
+        "hours": 0,
+        "minutes": 20
+      },
+      {
+        "kind": 30,
+        "hours": 1,
+        "minutes": 5
+      }
+    ],
+    "cookTime": "PT15M",
+    "totalTime": "PT1H5M",
+    "tags": [
+      "Crackers",
+      "Rye"
+    ],
+    "nutrition": {
+      "servingSize": "3 crackers",
+      "calories": "77 calories",
+      "transFatContent": "0g"
+    },
+    "rating": {
+      "value": 3.2,
+      "count": 9
+    },
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/site-king-arthur-baking",
+      "path": "/recipes/site-king-arthur-baking?ref=1",
+      "href": "https://example.com/recipes/site-king-arthur-baking?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/site-king-arthur-baking'>2001-02-03T04:05:06-0400</a></li></ul>"
+  }
+]

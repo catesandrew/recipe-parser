@@ -1,0 +1,145 @@
+[
+  {
+    "title": "Cardamom Buns",
+    "authors": [
+      "Ada"
+    ],
+    "datePublished": "2001-02-03",
+    "servings": "8-9 buns",
+    "image": {
+      "src": "https://example.com/a.jpg"
+    },
+    "videoUrl": "https://example.com/buns.mp4",
+    "summaries": [
+      "Invented buns."
+    ],
+    "ingredients": [
+      {
+        "quantity": "3 1/4",
+        "measurement": "cups",
+        "description": "spelt flour (sifted & leveled)",
+        "direction": "plus extra",
+        "alt": "410 g"
+      },
+      {
+        "quantity": "2",
+        "measurement": "Tablespoons",
+        "description": "soft butter",
+        "alt": "30 g"
+      },
+      {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "1/4",
+            "measurement": "cup",
+            "description": "light",
+            "alt": "45 g"
+          },
+          {
+            "quantity": "1/4",
+            "measurement": "cup",
+            "description": "dark muscovado",
+            "alt": "45 g"
+          }
+        ]
+      }
+    ],
+    "saveIngredients": [
+      {
+        "3 and 1/4 cups (410g) spelt flour (sifted & leveled), plus extra": {
+          "quantity": "3 1/4",
+          "measurement": "cups",
+          "description": "spelt flour (sifted & leveled)",
+          "direction": "plus extra",
+          "alt": "410 g"
+        }
+      },
+      {
+        "2 Tablespoons (30g) soft butter": {
+          "quantity": "2",
+          "measurement": "Tablespoons",
+          "description": "soft butter",
+          "alt": "30 g"
+        }
+      },
+      {
+        "1/4 cup (45g) light or dark muscovado": {
+          "description": "Or",
+          "isDivider": true,
+          "ingredients": [
+            {
+              "quantity": "1/4",
+              "measurement": "cup",
+              "description": "light",
+              "alt": "45 g"
+            },
+            {
+              "quantity": "1/4",
+              "measurement": "cup",
+              "description": "dark muscovado",
+              "alt": "45 g"
+            }
+          ]
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": 202,
+        "name": "Breakfast"
+      }
+    ],
+    "procedures": [
+      {
+        "header": "Make the sponge",
+        "text": "Knead it for 5 minutes."
+      },
+      {
+        "text": "Let it rest."
+      },
+      {
+        "header": "Shape the buns",
+        "text": "Roll it to 10×20 inches."
+      }
+    ],
+    "notes": [],
+    "times": [
+      {
+        "kind": 9,
+        "hours": 1,
+        "minutes": 20
+      },
+      {
+        "kind": 30,
+        "hours": 1,
+        "minutes": 55
+      }
+    ],
+    "cookTime": "PT35M",
+    "totalTime": "PT1H55M",
+    "tags": [
+      "cardamom buns",
+      "Breakfast",
+      "Martian"
+    ],
+    "rating": {
+      "value": 3.1,
+      "count": 11
+    },
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/site-sallys-baking-addiction",
+      "path": "/recipes/site-sallys-baking-addiction?ref=1",
+      "href": "https://example.com/recipes/site-sallys-baking-addiction?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/site-sallys-baking-addiction'>2001-02-03</a></li></ul>"
+  }
+]

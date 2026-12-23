@@ -1,0 +1,139 @@
+[
+  {
+    "title": "Bean Shells",
+    "authors": [
+      "Ada Example"
+    ],
+    "datePublished": "2001-02-03T04:05:06+00:00",
+    "servings": "5 servings (2 each)",
+    "image": {
+      "src": "https://example.com/a.jpg"
+    },
+    "summaries": [
+      "Invented shells with beans."
+    ],
+    "ingredients": [
+      {
+        "quantity": "3",
+        "measurement": "Tbsp",
+        "description": "dill",
+        "direction": "fresh, $0.11"
+      },
+      {
+        "quantity": "3/4",
+        "measurement": "cup",
+        "description": "Cheddar cheese",
+        "direction": "grated & divided, $1.11"
+      },
+      {
+        "quantity": "9",
+        "measurement": "oz box",
+        "description": "shells",
+        "direction": "dry, 20 pieces $1.11**"
+      },
+      {
+        "quantity": "2",
+        "description": "eggs",
+        "direction": "$0.22"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "3 Tbsp fresh dill ($0.11)": {
+          "quantity": "3",
+          "measurement": "Tbsp",
+          "description": "dill",
+          "direction": "fresh, $0.11"
+        }
+      },
+      {
+        "¾ cup Cheddar cheese (grated & divided, $1.11)": {
+          "quantity": "3/4",
+          "measurement": "cup",
+          "description": "Cheddar cheese",
+          "direction": "grated & divided, $1.11"
+        }
+      },
+      {
+        "9 oz. box shells (dry, (20 pieces) $1.11**)": {
+          "quantity": "9",
+          "measurement": "oz box",
+          "description": "shells",
+          "direction": "dry, 20 pieces $1.11**"
+        }
+      },
+      {
+        "2 eggs ($0.22)": {
+          "quantity": "2",
+          "description": "eggs",
+          "direction": "$0.22"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": 57,
+        "name": "Beef"
+      },
+      {
+        "id": 21,
+        "name": "Side Dishes"
+      }
+    ],
+    "course": {
+      "id": 2,
+      "name": "Main"
+    },
+    "procedures": [
+      {
+        "header": "Cook the pasta",
+        "text": "Boil the shells."
+      },
+      {
+        "header": "Fill",
+        "text": "Mash the beans & fill the shells."
+      },
+      {
+        "text": "Bake."
+      }
+    ],
+    "notes": [],
+    "times": [
+      {
+        "kind": 9,
+        "hours": 0,
+        "minutes": 15
+      },
+      {
+        "kind": 30,
+        "hours": 1,
+        "minutes": 0
+      }
+    ],
+    "cookTime": "PT45M",
+    "totalTime": "PT60M",
+    "tags": [
+      "Bean Shells",
+      "Main Course",
+      "Martian",
+      "Lunar"
+    ],
+    "nutrition": {
+      "servingSize": "2 shells",
+      "calories": "222 kcal"
+    },
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/site-budget-bytes",
+      "path": "/recipes/site-budget-bytes?ref=1",
+      "href": "https://example.com/recipes/site-budget-bytes?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/site-budget-bytes'>2001-02-03T04:05:06+00:00</a></li></ul>"
+  }
+]

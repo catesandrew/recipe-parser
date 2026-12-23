@@ -105,12 +105,16 @@ export function mapPage(
     ...mapped,
     categories: mapCategories(page.categories, mapped.categories),
     course: mapCourse(page.categories),
-    procedures: page.procedures.map(({ header, text, image }) => ({
-      header,
-      text,
-      image: mapImage(image, url),
-    })),
-    notes: [],
+    procedures: page.procedures
+      .filter(({ isTip }) => !isTip)
+      .map(({ header, text, image }) => ({
+        header,
+        text,
+        image: mapImage(image, url),
+      })),
+    notes: page.procedures
+      .filter(({ isTip }) => isTip)
+      .map(({ text }) => ({ text })),
     times: mapTimes(page),
     cookTime: page.cookTime?.text,
     totalTime: page.totalTime?.text,
