@@ -28,6 +28,10 @@ export interface LeadingRule {
   prefix?: string;
 }
 
+// 'potatoes boiled until tender', but not the name 'hard boiled eggs'
+export const endsWithBoiledRe =
+  /(?!(?<=(?:^|\s)(?:[Hh]ard|[Ss]oft))\s+boiled(?:\s+[^\s,]+){0,3}\s+eggs?(?![\w-]))(\s+boiled.*)$/;
+
 function mergeDirection(
   rule: MoveRule,
   captured: string | undefined,

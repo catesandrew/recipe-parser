@@ -11,6 +11,7 @@ import { altMeasurementTerms } from '../../parsing/units';
 import { compact, trim } from '../../util/collections';
 import { regexIndexOf } from '../../util/text';
 import {
+  endsWithBoiledRe,
   type LeadingRule,
   type MoveRule,
   moveFromDescription,
@@ -34,7 +35,6 @@ const endsWithFromXLemondRe =
   /(\s+from\s+(\d+|one|two|three|four|five|six)(\s+(?:small|medium|large))?\s+(?:lemons?|limes?))$/;
 const endsWithCutIntoXPieces =
   /(\s+cut\s+into\s+(\d+(?:\.\d{1,2})?(?!\d| *\/))? *(\d+ *\/ *\d+)? *(?:-|–|to)? *(?:inch|feet|meter)? *pieces?)$/;
-const endsWithBoiledRe = /(\s+boiled.*)$/;
 const endsWithSeparatedAndPressedRe = /(\s+separated\s+and\s+pressed.*)$/;
 const endsWithPressedThroughRe = /(\s+pressed\s+through.*)$/;
 const endsWithBeatenLightlyRe = /(\s+beaten\s+lightly.*)$/;

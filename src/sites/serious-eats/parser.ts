@@ -11,6 +11,7 @@ import { altMeasurementTerms } from '../../parsing/units';
 import { compact, trim } from '../../util/collections';
 import { regexIndexOf } from '../../util/text';
 import {
+  endsWithBoiledRe,
   type LeadingRule,
   type MoveRule,
   moveFromDescription,
@@ -80,7 +81,7 @@ const descriptionMatches: readonly MoveRule[] = [
     re: /(\s+cut\s+into\s+wedges)$/,
   },
   {
-    re: /(\s+boiled.*)$/,
+    re: endsWithBoiledRe,
   },
   {
     re: /(\s+separated\s+and\s+pressed.*)$/,
