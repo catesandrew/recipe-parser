@@ -328,7 +328,7 @@ describe('notes', function() {
   [
     ['2 T bone steaks', [['T bone steaks', [], ['2 T']]]],
     ['1 cup minus 1 tbsp sugar', [['minus 1 tbsp sugar', [], ['1 cup minus 1 tbsp']]]],
-    ['1,000 g flour', [['000 g flour', [], ['1 000 g flour']]]],
+    ['0,500 g flour', [['500 g flour', [], ['0 500 g flour']]]],
     ['2 lb beef and pork', [['beef', [{ amount: 2, unit: 'lb' }], []], ['pork', [], ['2']]]]
   ].forEach(function(row) {
     it('should not guess the amount of ' + row[0], function() {
