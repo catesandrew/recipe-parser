@@ -78,6 +78,10 @@ export function moveFromDescription(
   return description;
 }
 
+// Every description of a line has the same direction, so a long one would be searched again
+// for each of them.
+const MAX_SEARCHED_DIRECTION = 1000;
+
 // Changes `piece.direction`. Returns what is left of `direction`.
 export function moveFromDirection(
   rules: readonly MoveRule[],
@@ -85,6 +89,7 @@ export function moveFromDirection(
   direction: string,
   piece: DirectionPiece,
 ): string {
+  if (direction.length > MAX_SEARCHED_DIRECTION) return direction;
   for (const rule of rules) {
     const match = direction.match(rule.re);
 

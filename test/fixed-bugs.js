@@ -586,3 +586,52 @@ describe('`and` between a whole number and a fraction', function() {
     });
   });
 });
+
+describe('a line of 100,000 characters', { timeout: 120000 }, function() {
+  var size = 100000,
+      fill = function(text, length) { return text.repeat(Math.ceil(length / text.length)).slice(0, length); },
+      spaces = fill(' ', size),
+      digits = fill('9', size / 2) + fill(' ', size / 2) + '/',
+      description = function(text) { return function(result) { expect(result.description).toBe(text); }; },
+      hasItems = function(count) {
+        return function(result) { expect(result.ingredients || result).toHaveLength(count); };
+      };
+
+  // The name of the line, the line, and a check of its result.
+  [
+    ['open parentheses', fill('(', size), description(fill('(', size))],
+    ['open parentheses in a direction', '1 cup milk, ' + fill('(', size), description('milk')],
+    ['spaces in a name', '1 cup soy' + spaces + 'milk', description('soy milk')],
+    ['spaces before `and`', '1 cup soy' + spaces + 'and milk', hasItems(2)],
+    ['spaces before `or`', '1 cup soy' + spaces + 'or milk', hasItems(2)],
+    ['spaces in a direction', '1 cup milk, very' + spaces + 'warm', description('milk')],
+    ['digits, spaces and a slash', digits, description(digits.replace(/ +/, ' '))],
+    ['digits, spaces and a slash in a name', '1 cup milk ' + digits, description('milk ' + digits.replace(/ +/, ' '))],
+    ['digits after `cut into`', '1 lime cut into ' + fill('9', size), description('lime cut into ' + fill('9', size))],
+    ['digits, spaces and a slash after `cut into`', '1 lime cut into ' + digits,
+      description('lime cut into ' + digits.replace(/ +/, ' '))],
+    ['spaces after `cut into`', '1 lime cut into 5' + spaces + 'pieces', function(result) {
+      expect(result).toStrictEqual({ quantity: '1', description: 'lime', direction: 'cut into 5 pieces' });
+    }],
+    ['many `cut into`', '1 lime' + fill(' cut into 1', size - 1) + '.', function(result) {
+      expect(result.quantity).toBe('1');
+    }],
+    ['many `and`', 'a and '.repeat(size / 6) + 'a', hasItems(Math.floor(size / 6) + 1)],
+    ['many `1 and`', '1 and '.repeat(size / 6) + '1', hasItems(Math.floor(size / 6) + 1)],
+    ['many `and` with a long direction', 'a and '.repeat(size / 12) + 'a, ' + fill('b ', size / 2),
+      hasItems(Math.floor(size / 12) + 1)],
+    ['many `or` with a long direction', 'a or '.repeat(size / 10) + 'a, ' + fill('b ', size / 2),
+      hasItems(size / 10 + 1)],
+    ['many thousands separators', '1 lime, 1' + fill(',000', size), description('lime')],
+    ['many vulgar fractions', '1 lime ' + fill('\u00bd', size), description('lime ' + fill('\u00bd', size))]
+  ].forEach(function([name, line, check]) {
+    ['fn', 'ci', 'se'].forEach(function(site) {
+      it('should take less than 200 ms of CPU time with ' + name + ' for ' + site, function() {
+        var parsed;
+
+        expect(cpu.fastest(function() { parsed = parseIngredient(site, line); })).toBeLessThan(cpu.budget(200));
+        check(parsed);
+      });
+    });
+  });
+});

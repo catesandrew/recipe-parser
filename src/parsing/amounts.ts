@@ -1,7 +1,5 @@
 // The amount at the start of a line, in the one form that the quantity patterns read.
 
-const lineBreaks = ['\n', '\r', '\u2028', '\u2029'];
-
 // `1,000` or `1,250.5`. Not `0,500`, which is a decimal in Europe, and not the start of a
 // longer list such as `1,000,5` or `1,000 2`.
 const thousandsRe =
@@ -31,9 +29,15 @@ interface CleanAmount {
   rest: string;
 }
 
-// '½' --> '1/2'
+// '½' --> '1/2'. A table, because `normalize` is slow.
+const vulgarFractions: ReadonlyMap<string, string> = new Map(
+  Array.from('¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞', (char) => [
+    char,
+    char.normalize('NFKC').replace('⁄', '/'),
+  ]),
+);
 function decodeFraction(text: string): string {
-  return text.normalize('NFKC').replace('⁄', '/');
+  return vulgarFractions.get(text) ?? text;
 }
 
 // '1-1/2 cups' --> '1 1/2', ' cups'
@@ -94,7 +98,13 @@ function cleanAmount(text: string): CleanAmount | undefined {
 export function cleanAmounts(text: string): string | undefined {
   text = text.replaceAll('⁄', '/');
   const lineStart =
-    1 + Math.max(...lineBreaks.map((char) => text.lastIndexOf(char)));
+    1 +
+    Math.max(
+      text.lastIndexOf('\n'),
+      text.lastIndexOf('\r'),
+      text.lastIndexOf('\u2028'),
+      text.lastIndexOf('\u2029'),
+    );
   const line = text.slice(lineStart);
   const start = /^\s*(?:about\s+)?/i.exec(line)?.[0] ?? '';
   const first = cleanAmount(line.slice(start.length));

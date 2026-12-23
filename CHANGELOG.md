@@ -178,6 +178,9 @@ this project follows [Semantic Versioning](https://semver.org/).
   also after another ingredient, as in `1 cup sugar and 1 and 1/2 cups milk`.
 - `1.125/2 cups milk` has no quantity, and is all description. It used to get the quantity
   `1`. It is not clear whether such a text is a fraction or a choice.
+- The parsers no longer take quadratic time for a long line with many spaces, digits or `and`s.
+  20,000 spaces took about 3 seconds, and 50,000 digits and spaces 17 seconds. The Serious
+  Eats rules leave a direction of more than 1000 characters as it is.
 - A time such as `1/0 hours` is left out. It used to give a number that is not finite.
 
 ### Removed
@@ -208,9 +211,6 @@ fixed in a change of its own.
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
-- Some regular expressions take quadratic time on a very long line, in the patterns that
-  split on `and` and `or`: a line with 20,000 spaces takes about 3 seconds. This is only for
-  `parseIngredient` and the parsers. The scrapers parse at most 500 characters of a line.
 - A page with 10,000 ingredient lines of almost 500 characters takes `fn` and `ci` about 5
   seconds. The time grows with the number of lines, and `MAX_ELEMENTS` limits that.
 - The direction of a second ingredient with its own quantity is lost or misplaced.

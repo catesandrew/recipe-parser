@@ -45,7 +45,7 @@ const descriptionMatches: readonly MoveRule[] = [
     action: 'append',
   },
   {
-    re: /(\s+cut\s+into\s+(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|–|to)? *(?:inch|feet|meter)? *pieces?)$/,
+    re: /(\s+cut\s+into\s+(\d+(?:\.\d{1,2})?(?!\d| *\/))? *(\d+ *\/ *\d+)? *(?:-|–|to)? *(?:inch|feet|meter)? *pieces?)$/,
   },
   {
     re: /(\s+cut\s+into\s+wedges)$/,

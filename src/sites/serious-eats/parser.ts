@@ -20,8 +20,9 @@ import {
   type ReplacementRule,
 } from '../rules';
 
+// Without the lookbehind, a match from every space of a long run takes quadratic time.
 const endsWithItemRe =
-  /(\s+from(\s+(?:about))?\s+((?:\d+|one|two|three|four|five|six)(\s+(?:-|–|to)\s+(?:\d+|one|two|three|four|five|six))?)(\s+(?:small|medium|large))?\s+(?:lemons?|limes?|apples?|medium sweet potatos?))$/;
+  /((?<!\s)\s+from(\s+(?:about))?\s+((?:\d+|one|two|three|four|five|six)(\s+(?:-|–|to)\s+(?:\d+|one|two|three|four|five|six))?)(\s+(?:small|medium|large))?\s+(?:lemons?|limes?|apples?|medium sweet potatos?))$/;
 const beginsWithXChickenY =
   /^((?:skinless|skin-on)\s+chicken\s+(?:breasts?|thighs?)(?:\s+or\s+legs)?)(.*)$/;
 const cloveGarlicRe = /^((cloves?)\s+garlic)(.*)$/;
@@ -73,7 +74,7 @@ const descriptionMatches: readonly MoveRule[] = [
     rewrite: nameFruit,
   },
   {
-    re: /(\s+cut\s+into\s+(\d+(?:\.\d{1,2})?(?! *\/))? *(\d+ *\/ *\d+)? *(?:-|–|to)? *(?:inch|feet|meter)? *pieces?)$/,
+    re: /(\s+cut\s+into\s+(\d+(?:\.\d{1,2})?(?!\d| *\/))? *(\d+ *\/ *\d+)? *(?:-|–|to)? *(?:inch|feet|meter)? *pieces?)$/,
   },
   {
     re: /(\s+cut\s+into\s+wedges)$/,
