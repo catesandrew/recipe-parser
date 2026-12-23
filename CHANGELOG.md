@@ -10,6 +10,8 @@ this project follows [Semantic Versioning](https://semver.org/).
 - Times in a recipe are read like the amounts of ingredients. `1-1/2 hours` and `1 and 1/2
 hours` used to give 30 minutes, and `1½ hours` and `1,000 minutes` 0. A time that is not
   clear, such as `1.125/2 hours`, is left out. It used to give 62.5 hours.
+- `2 hard boiled eggs` and `2 soft boiled eggs` keep their name. With the Serious Eats, Food
+  Network and Cook's Illustrated rules, it used to become `hard` or `soft`.
 
 ## [1.0.0] - 2026-12-23
 
@@ -209,7 +211,6 @@ hours` used to give 30 minutes, and `1½ hours` and `1,000 minutes` 0. A time th
 These bugs are older than 1.0.0. The tests freeze most of them, so that each can be
 fixed in a change of its own.
 
-- `2 hard boiled eggs` becomes `hard` in all three parsers.
 - With the Serious Eats rules, `flour for dredging` is its own shopping item. It no
   longer matches `all-purpose flour` in `recommend`.
 - `1½ 14-ounce cans tomatoes` is `uncertain`, and its shopping item is named

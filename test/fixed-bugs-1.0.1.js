@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 
-var mapTimes = require('../dist/sites/mapping').mapTimes,
+var recipeParser = require('../'),
+    parseIngredient = recipeParser.parseIngredient,
+    mapTimes = require('../dist/sites/mapping').mapTimes,
     cpu = require('./helpers/cpu-budget');
 
 // One block for each bug that 1.0.1 fixed.
@@ -77,5 +79,45 @@ describe('a time with a fraction or a thousands separator', function() {
         expect(cpu.fastest(function() { minutesOf(time); }, limit), text).toBeLessThan(limit);
       });
     });
+  });
+});
+
+describe('hard boiled eggs', function() {
+  ['fn', 'ci', 'se'].forEach(function(site) {
+    [
+      ['2 hard boiled eggs', { quantity: '2', description: 'hard boiled eggs' }],
+      ['1 Hard boiled egg, chopped', { quantity: '1', description: 'Hard boiled egg', direction: 'chopped' }],
+      ['6 soft boiled quail eggs', { quantity: '6', description: 'soft boiled quail eggs' }],
+      ['2 large hard boiled eggs', { quantity: '2', measurement: 'large', description: 'hard boiled eggs' }],
+      // As in 1.0.0.
+      ['2 hard-boiled eggs', { quantity: '2', description: 'hard-boiled eggs' }],
+      ['4 hard-cooked eggs', { quantity: '4', description: 'eggs', direction: 'hard-cooked' }],
+      ['2 eggs boiled hard', { quantity: '2', description: 'eggs', direction: 'boiled hard' }],
+      ['2 potatoes boiled with eggs', { quantity: '2', description: 'potatoes', direction: 'boiled with eggs' }],
+      ['1 pound shard boiled eggplant',
+        { quantity: '1', measurement: 'pound', description: 'shard', direction: 'boiled eggplant' }]
+    ].forEach(function([line, expected]) {
+      it('should give `' + expected.description + '` for `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual(expected);
+      });
+    });
+
+    it('should take less than 200 ms of CPU time when there are many for ' + site, function() {
+      ['hard boiled ', 'hard boiled eggs ', ' boiled', 'hard '].forEach(function(text) {
+        var line = '2 ' + text.repeat(100000 / text.length) + 'boiled egg',
+            limit = cpu.budget(200);
+        expect(cpu.fastest(function() { parseIngredient(site, line); }, limit), text).toBeLessThan(limit);
+      });
+    });
+  });
+
+  it('should be the same item as hard-boiled eggs on a shopping list', function() {
+    var items = recipeParser.buildShoppingList([{
+      title: 'Salad',
+      ingredients: ['2 hard boiled eggs', '3 hard-boiled eggs'].map(function(line) { return parseIngredient('se', line); })
+    }]).aisles.flatMap(function(aisle) { return aisle.items; });
+
+    expect(items).toHaveLength(1);
+    expect(items[0].amounts).toStrictEqual([{ amount: 5, unit: 'each' }]);
   });
 });
