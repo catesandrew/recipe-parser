@@ -133,10 +133,12 @@ The ingredient lines, with the `generic` parser. "With an amount" means that
 | Sally's Baking Addiction |    14 |          14 |      14 (100%) |                       2 |
 
 That is 74 of 82 lines, or 90%. The other 8 lines have no number on the page either. The
-last column was judged by hand. What is wrong in those 8 lines:
+last column was judged by hand, with 1.0.0. What was wrong in those 8 lines:
 
 - **Words that two alternatives share.** `light or dark muscovado` becomes `light` and `dark
-muscovado`. This is so on Allrecipes, BBC Good Food and Sally's Baking Addiction.
+muscovado`. This was so on Allrecipes, BBC Good Food and Sally's Baking Addiction. Since
+  1.0.1, both get the shared word, but only after `light`, `dark`, `salted`, `unsalted` and
+  some colors. The pages were not checked again.
 - **A unit word without a number.** `Sprinkles` at the start of a line is read as a unit.
 - **Two ingredients with a comma between them.** In `Sea salt, cracked pepper` the pepper
   becomes the direction.

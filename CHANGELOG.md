@@ -18,6 +18,11 @@ dredging`. It used to be an item of its own on a shopping list, and `recommend` 
 - `1½ 14-ounce cans tomatoes` is 1½ cans of 14 oz on a shopping list, with the name `tomatoes`.
   So are other packages, and `½ 14-ounce can`. The amount used to be `uncertain`, and the name
   `½ 14-ounce cans tomatoes`.
+- The `generic` parser gives both alternatives the name that they share: `light or dark brown sugar` is
+  `light brown sugar` or `dark brown sugar`. It does so only after `light` and `dark`, `salted`
+  and `unsalted`, or two of the colors red, green, yellow, white and black.
+- The `generic` parser splits `1/2 cup each of flour and sugar` into 1/2 cup of flour and 1/2 cup of
+  sugar.
 
 ## [1.0.0] - 2026-12-23
 
@@ -220,6 +225,10 @@ fixed in a change of its own.
 - The Serious Eats and Food Network scrapers were checked on one page each. The Cook's
   Illustrated scraper is unverified, because the site is paywalled. See
   [docs/scraper-status.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/scraper-status.md).
+- With the `generic` parser, `1/2 cup each of lemon and lime juice` stays one ingredient, because
+  the names can share a word. So does any `each` with a name of more than one word, or with
+  more than two names. Other alternatives that share a word, such as `sweet or smoked paprika`, become `sweet`
+  and `smoked paprika`.
 - The scrapers that read JSON-LD lose the headings of ingredient groups, except a line
   that ends in a colon.
 - `1 14-ounce can black beans` gets the quantity `1 to 14` and the description
