@@ -143,7 +143,10 @@ class GenericParser extends BaseRecipeParser {
   protected override adjustAndSplit(descriptions: string[]): SplitDescriptions {
     const [first, second] = descriptions;
     const each = descriptions.length === 2 && eachRe.exec(first)?.[1];
-    if (each && /^[a-z]+$/i.test(second)) {
+    // '1 cup each half and half' is one food.
+    const isOne =
+      first.replace(/^.* /, '').toLowerCase() === second?.toLowerCase();
+    if (each && !isOne && /^[a-z]+$/i.test(second)) {
       return { descriptions: [`each ${each}`, second] };
     }
     const isPair =
