@@ -540,3 +540,49 @@ describe('a time that is divided by zero', function() {
     });
   });
 });
+
+describe('`and` between a whole number and a fraction', function() {
+  ['fn', 'ci', 'se', 'generic'].forEach(function(site) {
+    [
+      ['1 and 1/2 cups milk', '1 1/2'],
+      ['about 2 AND 3/4 cups milk', '2 3/4'],
+      ['1 and \u00bd cups milk', '1 1/2'],
+      ['1 and 1/2 to 2 cups milk', '1 1/2 to 2'],
+      ['1 to 1 and 1/2 cups milk', '1 to 1 1/2']
+    ].forEach(function([line, quantity]) {
+      it('should be read in `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual({ quantity, measurement: 'cups', description: 'milk' });
+      });
+    });
+
+    it('should be read for the second ingredient for ' + site, function() {
+      var milk = { quantity: '1', measurement: 'cup', description: 'milk' },
+          cream = { quantity: '1 1/2', measurement: 'pints', description: 'cream' };
+
+      expect(parseIngredient(site, '1 cup milk and 1 and 1/2 pints cream')).toStrictEqual([milk, cream]);
+      expect(parseIngredient(site, '1 cup milk or 1 and 1/2 pints cream')).toStrictEqual({
+        description: 'Or', isDivider: true, ingredients: [milk, cream]
+      });
+    });
+  });
+
+  ['fn', 'ci', 'se'].forEach(function(site) {
+    // These split as before.
+    [
+      ['1 cup and 2 tablespoons milk', [
+        { quantity: '1', measurement: 'cup' }, { quantity: '2', measurement: 'tablespoons', description: 'milk' }]],
+      ['1 cup and 1/2 teaspoon milk', [
+        { quantity: '1', measurement: 'cup' }, { quantity: '1/2', measurement: 'teaspoon', description: 'milk' }]],
+      ['1 and 2 cups milk', [{ quantity: '1' }, { quantity: '2', measurement: 'cups', description: 'milk' }]],
+      ['1 and 3/2 cups milk', [{ quantity: '1' }, { quantity: '3/2', measurement: 'cups', description: 'milk' }]],
+      ['1 cup type 00 and 1/2 cup milk', [
+        { quantity: '1', measurement: 'cup', description: 'type 00' },
+        { quantity: '1/2', measurement: 'cup', description: 'milk' }]],
+      ['salt and pepper', [{ description: 'kosher salt' }, { description: 'pepper' }]]
+    ].forEach(function([line, expected]) {
+      it('should split `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual(expected);
+      });
+    });
+  });
+});

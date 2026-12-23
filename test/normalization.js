@@ -474,6 +474,10 @@ describe('normalizeIngredient', function() {
       ['1\u00bd lb beef', { amount: 1.5, unit: 'lb', text: '1 1/2 lb' }],
       ['1\u00bd cups milk', { amount: 1.5, unit: 'cup', text: '1 1/2 cups' }],
       ['\u00bd tsp salt', { amount: 0.5, unit: 'tsp', text: '1/2 tsp' }],
+      ['1 and 1/2 cups milk', { amount: 1.5, unit: 'cup', text: '1 1/2 cups' }],
+      ['2 and 1/2 lb beef', { amount: 2.5, unit: 'lb', text: '2 1/2 lb' }],
+      ['1 and 1/2 onions', { amount: 1.5, unit: 'each', text: '1 1/2' }],
+      ['1 and \u00bd cups milk', { amount: 1.5, unit: 'cup', text: '1 1/2 cups' }],
       ['1\u00bd-2 cups milk', { amount: range(1.5, 2), unit: 'cup', text: '1 1/2 to 2 cups' }],
       // Compound amounts
       ['1 lb 4 oz beef', { amount: 1.25, unit: 'lb', text: '1 lb 4 oz' }],
@@ -682,14 +686,6 @@ describe('normalizeIngredient', function() {
 
     // The parsers split these at `and` or `or`.
     [
-      ['1 and 1/2 cups milk', { quantity: '1 and 1/2', measurement: 'cups', description: 'milk' },
-        { amount: 1.5, unit: 'cup', text: '1 and 1/2 cups' }],
-      ['2 and 1/2 lb beef', { quantity: '2 and 1/2', description: 'lb beef' },
-        { amount: 2.5, unit: 'lb', text: '2 and 1/2 lb' }],
-      ['1 and 1/2 onions', { quantity: '1 and 1/2', description: 'onions' },
-        { amount: 1.5, unit: 'each', text: '1 and 1/2' }],
-      ['1 and \u00bd cups milk', { quantity: '1 and 1/2', measurement: 'cups', description: 'milk' },
-        { amount: 1.5, unit: 'cup', text: '1 and 1/2 cups' }],
       ['one and a half cups milk', { quantity: 'one and a half', description: 'cups milk' },
         { amount: 1.5, unit: 'cup', text: 'one and a half cups' }],
       ['1 and a half cups milk', { quantity: '1 and a half', description: 'cups milk' },
@@ -708,8 +704,23 @@ describe('normalizeIngredient', function() {
       });
     });
 
+    it('should join the parts of a list that is split already', function() {
+      var expected = [{
+        quantity: '1 and 1/2', measurement: 'cups', description: 'milk',
+        normalized: { amount: 1.5, unit: 'cup', kind: 'volume', text: '1 and 1/2 cups' }
+      }];
+
+      expect(quantity.normalizeIngredient([
+        { quantity: '1' }, { quantity: '1/2', measurement: 'cups', description: 'milk' }
+      ])).toStrictEqual(expected);
+      expect(quantity.normalizeIngredient(expected)).toStrictEqual(expected);
+      expect(quantity.normalizeIngredient([
+        { quantity: '2', description: 'lb beef or 1' }, { quantity: '1/2', description: 'lb pork' }
+      ])[1].normalized).toStrictEqual({ note: '1/2', uncertain: true, text: '1/2' });
+    });
+
     it('should join only the parts of one amount', function() {
-      var cream = { amount: 1.5, unit: 'cup', kind: 'volume', text: '1 and 1/2 cups' },
+      var cream = { amount: 1.5, unit: 'cup', kind: 'volume', text: '1 1/2 cups' },
           milk = { amount: 1, unit: 'cup', kind: 'volume', text: '1 cup' },
           uncertain = function(text) { return { note: text, uncertain: true, text: text }; };
 
@@ -718,7 +729,8 @@ describe('normalizeIngredient', function() {
         .toStrictEqual([{ amount: range(1, 2), unit: 'cup', kind: 'volume', text: '1 or 2 cups' }]);
       expect(normalize('1 and 2 cups milk')).toStrictEqual([uncertain('1 and 2'), uncertain('1 and 2')]);
       expect(normalize('1 or 1/2 cup milk')).toStrictEqual([uncertain('1 or 1/2'), uncertain('1 or 1/2')]);
-      expect(normalize('2 lb beef or 1 and 1/2 lb pork')[1]).toStrictEqual(uncertain('1/2'));
+      expect(normalize('2 lb beef or 1 and 1/2 lb pork')[1])
+        .toStrictEqual({ amount: 1.5, unit: 'lb', kind: 'mass', text: '1 1/2 lb' });
     });
 
     // The parsers split these into an amount alone, and one with the name.

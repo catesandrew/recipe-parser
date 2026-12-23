@@ -60,7 +60,7 @@ this project follows [Semantic Versioning](https://semver.org/).
   second amount of the same food after the name, as in `1 cup milk plus 2 tablespoons`.
   Numbers in words up to `ninety-nine`, such as `two thirds cup` and `twenty five limes`,
   are read too.
-  The parsers split `1 and 1/2 cups milk` and `1 pound and 4 ounces beef` in two.
+  The parsers split `1 and a half cups milk` and `1 pound and 4 ounces beef` in two.
   `normalizeIngredient` joins the parts.
   Words such as `heaping`, `scant`, `large`, `big` and `US` before a unit become a note, also
   without a number, as in `large pinch thyme`. `drizzle` is a unit.
@@ -174,6 +174,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   `1½-inch-thick steaks`.
 - `1-1/2 cups` gives the quantity `1 1/2`, and not `1 to 1/2`. `1-2`, `1/2-1` and
   `1 1/2-2` are still ranges.
+- `1 and 1/2 cups milk` is one ingredient with the quantity `1 1/2`. It used to split in two,
+  also after another ingredient, as in `1 cup sugar and 1 and 1/2 cups milk`.
 - `1.125/2 cups milk` has no quantity, and is all description. It used to get the quantity
   `1`. It is not clear whether such a text is a fraction or a choice.
 - A time such as `1/0 hours` is left out. It used to give a number that is not finite.
@@ -206,7 +208,6 @@ fixed in a change of its own.
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
-- `1 and 1/2 cups` splits into two ingredients.
 - Some regular expressions take quadratic time on a very long line, in the patterns that
   split on `and` and `or`: a line with 20,000 spaces takes about 3 seconds. This is only for
   `parseIngredient` and the parsers. The scrapers parse at most 500 characters of a line.

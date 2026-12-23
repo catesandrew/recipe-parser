@@ -18,7 +18,7 @@ import type {
 } from '../model/pieces';
 import { compact, zip } from '../util/collections';
 import { trimMultipleWhiteSpace } from '../util/text';
-import { cleanAmounts, commaPattern } from './amounts';
+import { cleanAmounts, commaPattern, isInMixedNumber } from './amounts';
 import { measurements, uncountableWords } from './measurements';
 import {
   findParentheses,
@@ -129,7 +129,17 @@ abstract class BaseRecipeParser implements IngredientParser {
   }
 
   splitAnd(text: string): string[] {
-    return this.splitOnRegex(andSplitterRe, text);
+    const items: string[] = [];
+    for (const item of this.splitOnRegex(andSplitterRe, text)) {
+      const last = items.at(-1);
+      // 'sugar and 1 and 1/2 cups milk' are two items.
+      if (last !== undefined && isInMixedNumber(last, item)) {
+        items[items.length - 1] = `${last} and ${item}`;
+      } else {
+        items.push(item);
+      }
+    }
+    return items;
   }
 
   splitOr(text: string): string[] {

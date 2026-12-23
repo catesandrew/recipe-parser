@@ -757,7 +757,7 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
 
 const wholeNumber = new RegExp(`^${number}$`, 'i');
 
-// The number of a part that is nothing else: the '1' of '1 and 1/2 cups milk'.
+// The number of a part that is nothing else: the '1' of '1 and a half cups milk'.
 function findBareNumber(ingredient: Ingredient): string | undefined {
   const { quantity, measurement, description, alt } = ingredient;
   if (measurement || alt) return undefined;
@@ -786,7 +786,8 @@ function findOwnNumber(
   );
 }
 
-// The parsers split '1 and 1/2 cups milk' into '1' and '1/2 cups milk'. Join the parts to
+// The parsers split '1 and a half cups milk' into '1' and 'a half cups milk'. A list from
+// elsewhere can have '1' and '1/2 cups milk'. Join the parts to
 // one ingredient. When that is not one clear amount, both parts are uncertain.
 function joinNumber(
   first: Ingredient,
@@ -1001,8 +1002,8 @@ export function normalizeFlat(
 /**
  * Add the field `normalized` to what `parseIngredient` returns. The argument does
  * not change, and neither does any other field, with one exception. The parsers split
- * `1 and 1/2 cups milk` into two ingredients, `1` and `1/2 cups milk`. They are joined to
- * one with the quantity `1 and 1/2`, or both are `uncertain`. The `1 cup` and
+ * `1 and a half cups milk` into two ingredients, `1` and `a half cups milk`. They are joined
+ * to one with the quantity `1 and a half`, or both are `uncertain`. The `1 cup` and
  * `2 tablespoons milk` of `1 cup and 2 tablespoons milk` are joined too. The quantity is
  * then `1`, and the description `and 2 tablespoons milk`.
  *
