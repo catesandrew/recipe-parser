@@ -15,6 +15,9 @@ hours` used to give 30 minutes, and `1½ hours` and `1,000 minutes` 0. A time th
 - With the Serious Eats rules, `flour for dredging` is `all-purpose flour` with the direction `for
 dredging`. It used to be an item of its own on a shopping list, and `recommend` did not match it with
   `all-purpose flour`.
+- `1½ 14-ounce cans tomatoes` is 1½ cans of 14 oz on a shopping list, with the name `tomatoes`.
+  So are other packages, and `½ 14-ounce can`. The amount used to be `uncertain`, and the name
+  `½ 14-ounce cans tomatoes`.
 
 ## [1.0.0] - 2026-12-23
 
@@ -214,8 +217,6 @@ dredging`. It used to be an item of its own on a shopping list, and `recommend` 
 These bugs are older than 1.0.0. The tests freeze most of them, so that each can be
 fixed in a change of its own.
 
-- `1½ 14-ounce cans tomatoes` is `uncertain`, and its shopping item is named
-  `½ 14-ounce cans tomatoes`.
 - The Serious Eats and Food Network scrapers were checked on one page each. The Cook's
   Illustrated scraper is unverified, because the site is paywalled. See
   [docs/scraper-status.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/scraper-status.md).

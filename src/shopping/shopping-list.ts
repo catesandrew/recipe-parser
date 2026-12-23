@@ -216,14 +216,21 @@ function splitName(ingredient: Ingredient): { name: string; alt?: string } {
 
   const fraction = /^[\u00bc-\u00be\u2150-\u215e]/.exec(whole)?.[0] ?? '';
   // 'a pinch of salt' has a copy of the quantity before it, which is not in the text.
+  const added = removeStart(
+    normalized.text,
+    `${quantity}${fraction}${measurement}`,
+  );
+  // The '½ 14 ounce can' of '2 limes and ½ 14-ounce can beans' has the fraction already.
   const taken =
-    removeStart(normalized.text, `${quantity}${fraction}${measurement}`) ??
-    normalized.text;
+    added === undefined &&
+    /^[\u00bc-\u00be\u2150-\u215e] \d/.test(normalized.text)
+      ? normalized.text
+      : fraction + (added ?? normalized.text);
 
-  const name = removeStart(whole, fraction + taken);
+  const name = removeStart(whole, taken);
   if (name)
     return { name: name.replace(/^(?:of the mill )?(?:of )?/i, ''), alt };
-  const rest = alt && removeStart(`${whole} ${alt}`, fraction + taken);
+  const rest = alt && removeStart(`${whole} ${alt}`, taken);
   // In '2 cloves' the unit is also the name.
   return rest && rest !== alt ? { name: rest } : { name: whole, alt };
 }

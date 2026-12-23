@@ -48,6 +48,10 @@ const attachedUnitRe = /(\d)(tbsps?|tsps?|oz|lbs?|kg|mg|ml|cl|dl|g|l)\b/gi;
 const multipackRe =
   /^(\d+) ?[x×] ?(\d+(?:\.\d+)?) (g|kg|ml|cl|l|oz) (?=(?:tin|can|jar|pack|packet|bag|bottle|carton|pouch)(?:e?s)?\b)/i;
 
+// The size in '1½ 14-ounce cans', which would be read as '1½ to 14'.
+const packageSizeRe =
+  /^(\s*(?:\d+ ?)?[¼-¾⅐-⅞]) ?(\d+(?:\.\d+)?(?: ?[¼-¾⅐-⅞]| \d+\/\d+)?[- ](?:ounces?|oz|pounds?|lbs?|grams?|g|kg|ml|l)\.?) (?=(?:tin|can|jar|pack|packet|package|box|container|bag|bottle|carton|pouch)(?:e?s)? [a-z])/i;
+
 // 'nuts ((such as almonds))' --> 'nuts (such as almonds)'. The patterns of the base parser
 // end at the first `)`. Text without a pair for each parenthesis stays as it is.
 function flattenParentheses(text: string): string {
@@ -68,7 +72,8 @@ function flattenParentheses(text: string): string {
 function normalize(text: string): string {
   const spaced = text
     .slice(0, MAX_INGREDIENT_LENGTH)
-    .replace(attachedUnitRe, '$1 $2'); // '200g' --> '200 g'
+    .replace(attachedUnitRe, '$1 $2') // '200g' --> '200 g'
+    .replace(packageSizeRe, '$1 ($2) ');
   return flattenParentheses(decodeFractions(spaced))
     .replace(/\s+/g, ' ')
     .replace(/\( ?, ?/g, '(') // 'thyme (, or oregano)'
