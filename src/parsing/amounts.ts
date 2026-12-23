@@ -15,9 +15,18 @@ const mixedRe =
   /^([1-9]\d*)(?:-|\s+and\s+)(\d+ *\/ *\d+|[¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/i;
 // `1.5/2` can mean 0.75, or 1.5 or 2.
 const decimalFractionRe = /^(?:\d+ +)?(?:\d+\.\d+ *\/ *\d|\d+ *\/ *\d+\.\d)/;
-// The size of a thing and not an amount: `½-inch-thick steaks`. A `½-inch piece` is an
-// amount to the parsers.
-const sizeRe = /^ *(?:- *)?(?:inch(?! pieces?\b)|[a-z]+-[a-z])/i;
+// The size of a thing and not an amount: `½-inch-thick steaks`, `½-pound burgers` or
+// `½-to-1-pound lobsters`. A `½-inch piece` is an amount to the parsers. A name can have a
+// hyphen too, as in `½ hard-boiled egg`, so only these words are sizes.
+const sizeUnit =
+  '(?:foot|feet|pounds?|lbs?|ounces?|oz|centimeters?|cm|millimeters?|mm|quarts?|' +
+  'gallons?|liters?|grams?|g|kilograms?|kg)';
+const sizeRe = new RegExp(
+  '^ *(?:(?:- *)?inch(?! pieces?\\b)|' +
+    `- *(?:${sizeUnit}|thick|long|wide|(?:to|or)[- ]*\\d[^ ]*(?: \\d+/\\d+)?-(?:inch|${sizeUnit}))\\b|` +
+    `${sizeUnit}-(?:thick|long|wide)\\b)`,
+  'i',
+);
 
 // A comma that does not belong to a number such as `1,000`.
 export const commaPattern =

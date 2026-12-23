@@ -488,9 +488,9 @@ export function checkNormalized(value: unknown): NormalizedQuantity {
 }
 
 // What cannot follow a number that stands alone: a size, a cut number or a joiner, as in
-// '-inch pieces', '000 g', 'quarter cup' and '-2 cups'.
+// '-inch pieces', 'inch-thick steaks', '000 g', 'quarter cup' and '-2 cups'.
 const continuesNumber =
-  /^(?:[-\u2013\u2014+&/*×%°\d]|\.\d|"(?![a-z])|e\d|(?:x|to|or|and|plus|minus|less|inch|inches|half|third|quarter|fourth|fifth|sixth|eighth)(?![\w'\u2019-]))/i;
+  /^(?:[-\u2013\u2014+&/*×%°\d]|\.\d|"(?![a-z])|e\d|(?:cm|inch|mm)-|(?:x|to|or|and|plus|minus|less|inch|inches|half|third|quarter|fourth|fifth|sixth|eighth)(?![\w'\u2019-]))/i;
 
 // These letters are units only before the name of a food: 'T butter', but not 'T bone'.
 const isLetterUnit = /^[tc]\.?$/i;

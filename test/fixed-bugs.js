@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 
-var parseIngredient = require('../').parseIngredient,
+var recipeParser = require('../'),
+    parseIngredient = recipeParser.parseIngredient,
+    normalizeIngredient = recipeParser.normalizeIngredient,
     mapTimes = require('../dist/sites/mapping').mapTimes,
     decodeFractions = require('../dist/util').decodeFractions,
     cpu = require('./helpers/cpu-budget');
@@ -470,6 +472,59 @@ describe('vulgar fractions', function() {
     ].forEach(function([line, expected]) {
       it('should stay in `' + line + '` for ' + site, function() {
         expect(parseIngredient(site, line)).toStrictEqual(expected);
+      });
+    });
+  });
+
+  // The hyphen is a part of the name, and not of a size.
+  [
+    'all-purpose flour', 'bone-in chicken breasts', 'center-cut chops', 'cold-pressed oil', 'cream-style corn',
+    'deep-fried shallots', 'dry-roasted peanuts', 'extra-virgin olive oil', 'farm-raised trout', 'fat-free milk',
+    'fire-roasted tomatoes', 'five-spice powder', 'free-range eggs', 'freeze-dried berries', 'grass-fed steaks',
+    'gluten-free buns', 'half-and-half', 'hard-boiled eggs', 'hard-cooked eggs', 'low-fat yogurt',
+    'low-sodium broth', 'non-dairy milk', 'oil-packed tuna', 'old-fashioned oats', 'pan-fried noodles',
+    'pre-baked crusts', 'semi-sweet chocolate', 'skin-on salmon', 'soft-boiled eggs', 'store-bought crusts',
+    'sun-dried tomatoes', 'thick-cut chops', 'long-grain rice', 'wide-mouth jars', 'g-free buns'
+  ].forEach(function(name) {
+    ['fn', 'ci', 'se'].forEach(function(site) {
+      it('should be read before `' + name + '` for ' + site, function() {
+        var expected = parseIngredient(site, '1 1/2 ' + name);
+
+        expect(expected.quantity).toBe('1 1/2');
+        ['1\u00bd ', '1 \u00bd ', '1-1/2 ', '1-\u00bd ', '1 and 1/2 '].forEach(function(number) {
+          expect(parseIngredient(site, number + name)).toStrictEqual(expected);
+        });
+        expect(normalizeIngredient(parseIngredient(site, '1\u00bd ' + name)).normalized.uncertain).toBeUndefined();
+      });
+    });
+  });
+
+  it('should keep the shopping name after them, so that a recommendation finds the food', function() {
+    ['hard-boiled eggs', 'bone-in chicken breasts'].forEach(function(name) {
+      var recipe = { title: 'Dinner', ingredients: [parseIngredient('se', '1\u00bd ' + name)] };
+
+      expect(recipeParser.buildShoppingList([recipe])).toStrictEqual(recipeParser.buildShoppingList([
+        { title: 'Dinner', ingredients: [parseIngredient('se', '1 1/2 ' + name)] }
+      ]));
+      expect(recipeParser.recommend([name], [recipe])[0].score).toBe(1);
+    });
+  });
+
+  // Sizes of one thing, so there is no amount.
+  [
+    '-inch-thick steaks', ' inch-thick steaks', '-inch steaks', '-pound steaks', '-lb steaks', '-ounce steaks',
+    '-oz steaks', '-cm slices', '-centimeter slices', '-mm slices', '-quart pots', '-gallon pots', '-liter pots',
+    '-gram bars', '-g bars', '-kg hams', '-foot loaves', '-thick slices', '-long beans', '-wide noodles',
+    ' cm-thick slices', '-pound-heavy hams', '-to-3-pound hams', '-to-2 1/2-inch strips', '-or-2-inch strips'
+  ].forEach(function(size) {
+    ['fn', 'ci', 'se'].forEach(function(site) {
+      it('should not be read before `' + size + '` for ' + site, function() {
+        ['1\u00bd', '\u00bd', '1-1/2'].forEach(function(number) {
+          var parsed = parseIngredient(site, number + size);
+
+          expect(parsed).toStrictEqual({ description: number + size });
+          expect(normalizeIngredient(parsed).normalized).toMatchObject({ uncertain: true });
+        });
       });
     });
   });
