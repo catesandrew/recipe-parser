@@ -121,3 +121,53 @@ describe('hard boiled eggs', function() {
     expect(items[0].amounts).toStrictEqual([{ amount: 5, unit: 'each' }]);
   });
 });
+
+describe('flour for dredging', function() {
+  var itemsOf = function(lines) {
+    return recipeParser.buildShoppingList([{
+      title: 'Cutlets', ingredients: lines.map(function(line) { return parseIngredient('se', line); })
+    }]).aisles.flatMap(function(aisle) { return aisle.items; });
+  };
+
+  [
+    ['flour for dredging', { description: 'all-purpose flour', direction: 'for dredging' }],
+    ['Flour for dredging', { description: 'all-purpose flour', direction: 'for dredging' }],
+    ['1 cup flour for dredging', {
+      quantity: '1', measurement: 'cup', description: 'all-purpose flour', direction: 'for dredging'
+    }],
+    ['1 cup flour for dredging, sifted', {
+      quantity: '1', measurement: 'cup', description: 'all-purpose flour', direction: 'for dredging, sifted'
+    }],
+    ['rice flour for dredging', { description: 'rice flour', direction: 'for dredging' }],
+    // As in 1.0.0.
+    ['flour, for dredging', { description: 'all-purpose flour', direction: 'for dredging' }],
+    ['cornstarch for dredging', { description: 'cornstarch for dredging' }],
+    ['1 cup flour plus more for dredging', {
+      quantity: '1', measurement: 'cup', description: 'all-purpose flour plus more for dredging'
+    }],
+    ['4 flour tortillas for dredging', { quantity: '4', description: 'flour tortillas for dredging' }]
+  ].forEach(function([line, expected]) {
+    it('should name the food of `' + line + '`', function() {
+      expect(parseIngredient('se', line)).toStrictEqual(expected);
+    });
+  });
+
+  it('should match all-purpose flour in a recommendation, but no other flour', function() {
+    var scoreOf = function(have, line) {
+      return recipeParser.recommend([have], [{ title: 'Cutlets', ingredients: [parseIngredient('se', line)] }])
+        .map(function(found) { return found.score; });
+    };
+
+    expect(scoreOf('all-purpose flour', 'flour for dredging')).toStrictEqual([1]);
+    expect(scoreOf('all-purpose flour', 'rice flour for dredging')).not.toContain(1);
+    expect(scoreOf('flour tortillas', 'flour for dredging')).not.toContain(1);
+  });
+
+  it('should be added up on a shopping list only with the same flour, and like units', function() {
+    expect(itemsOf(['2 cups flour', '1 cup flour for dredging']).map(function(item) {
+      return [item.name, item.amounts, item.notes];
+    })).toStrictEqual([['all-purpose flour', [{ amount: 3, unit: 'cup' }], ['for dredging']]]);
+    expect(itemsOf(['2 cups flour', 'flour for dredging'])[0].amounts).toStrictEqual([{ amount: 2, unit: 'cup' }]);
+    expect(itemsOf(['2 cups flour', '1 cup rice flour for dredging', '4 flour tortillas'])).toHaveLength(3);
+  });
+});
