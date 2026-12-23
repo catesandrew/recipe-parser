@@ -150,6 +150,10 @@ const packages: ReadonlySet<Unit> = new Set<Unit>([
 ]);
 const sizes = /^(?:extra[- ]large|large|medium|small|mini|whole)(?![\w-])/i;
 
+// The '1/2-inch pieces' of '1 1/2-inch pieces', and the '1/2-inch piece' of one piece.
+const inchFraction = /^\d+\/\d+ ?-? ?(?:inch|")/i;
+const inchPiece = /^\d+\/\d+ ?-? ?inch piece(?!\w)/i;
+
 // '1½' and '1 ½' -> '1 1/2'
 function cleanText(text: string): string {
   return text
@@ -339,6 +343,14 @@ export function normalizeQuantity(text: string): NormalizedQuantity {
     if (!unit && hasAmount) return unclear(text);
     notes.push(unit ? size : rest);
     return build(text, undefined, unit, notes);
+  }
+
+  // 'a 2 1/2-inch piece' and 2 pieces of 1/2 inch look the same. Only one piece is clear.
+  if (
+    inchFraction.test(parsed.rest) &&
+    !(parsed.amount === 1 && inchPiece.test(parsed.rest))
+  ) {
+    return unclear(text);
   }
 
   let { amount } = parsed;
