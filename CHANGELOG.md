@@ -10,7 +10,9 @@ this project follows [Semantic Versioning](https://semver.org/).
 - A time in a recipe is read like the amounts of ingredients when the text is only that time, with or
   without a label. `1-1/2 hours` used to give 30 minutes, like `1 and 1/2 hours`, and `1½ hours` and
   `1,000 minutes` gave 0. A time that is not clear, such as `1.125/2 hours`, is left out. It used to
-  give 62.5 hours. A text with more than one time or number is read as before.
+  give 62.5 hours. A text with more than one time or number is read as before. Only the words
+  `hour`, `hours`, `minute` and `minutes` in lower case, after a normal space, are read this way:
+  `1½ hrs`, `1½ Hours` and `1½hours` still give 0.
 - `2 hard boiled eggs` and `2 soft boiled eggs` keep their name. With the Serious Eats, Food
   Network and Cook's Illustrated rules, it used to become `hard` or `soft`.
 - With the Serious Eats rules, `flour for dredging` is `all-purpose flour` with the direction `for
@@ -251,6 +253,8 @@ minutes`, and `20 minutes active, 1 hour total` is 80. In such a text, and in `1
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
+- With the `generic` parser, `1 cup each mac and cheese` and `1/4 cup each sweet and sour` are split
+  in two, as if they were two ingredients.
 - A page with 10,000 ingredient lines of almost 500 characters takes `fn` and `ci` about 5
   seconds. The time grows with the number of lines, and `MAX_ELEMENTS` limits that.
 - The direction of a second ingredient with its own quantity is lost or misplaced.
