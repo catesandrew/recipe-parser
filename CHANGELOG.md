@@ -164,6 +164,9 @@ this project follows [Semantic Versioning](https://semver.org/).
 - With the Serious Eats rules, `4 flour tortillas` keeps its name. It used to become
   `all-purpose flour`. Only `flour` itself does, and the words after it, as in
   `1 cup flour plus 2 tablespoons`, are no longer lost.
+- `1,000 g` is 1000 g, and `1,250.5 g` is 1250.5 g. The quantity used to be `1`, and the rest
+  was taken for a direction. A comma counts as a thousands separator only before exactly three
+  digits, and not after a leading `0`. `1,5` and `0,500` are still cut at the comma.
 
 ### Removed
 
@@ -193,7 +196,7 @@ fixed in a change of its own.
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
-- Other quantities are still read wrongly, with no warning. `1,000 g` gives `1`, `1½ cups`
+- Other quantities are still read wrongly, with no warning. `1½ cups`
   gives `1`, `1-1/2` gives `1 to 1/2`, `1.125/2 cups` gives `1`, and `1 and 1/2 cups` splits
   into two ingredients. In times, `1/0 hours` gives a number that is not finite.
 - Some regular expressions take quadratic time on a very long line, in the patterns that

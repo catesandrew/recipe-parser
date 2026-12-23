@@ -1053,12 +1053,13 @@
     "parser": "ci",
     "input": "1,000 g flour",
     "result": {
-      "quantity": "1",
-      "alt": "000 g flour",
+      "quantity": "1000",
+      "description": "g flour",
       "normalized": {
-        "note": "1 000 g flour",
-        "uncertain": true,
-        "text": "1 000 g flour"
+        "amount": 1000,
+        "unit": "g",
+        "kind": "mass",
+        "text": "1000 g"
       }
     }
   },
@@ -2253,12 +2254,13 @@
     "parser": "se",
     "input": "1,000 g flour",
     "result": {
-      "quantity": "1",
-      "alt": "000 g flour",
+      "quantity": "1000",
+      "description": "g flour",
       "normalized": {
-        "note": "1 000 g flour",
-        "uncertain": true,
-        "text": "1 000 g flour"
+        "amount": 1000,
+        "unit": "g",
+        "kind": "mass",
+        "text": "1000 g"
       }
     }
   },

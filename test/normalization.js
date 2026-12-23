@@ -568,7 +568,7 @@ describe('normalizeIngredient', function() {
       ['1 cup minus 1 tbsp flour', '1 cup minus 1 tbsp'], ['1 cup to 2 cups milk', '1 cup to 2 cups'],
       ['1 cup/240 ml milk', '1 cup 240 ml'], ['1 quarter cup milk', '1 quarter cup milk'],
       ['1e3 g flour', '1 e3 g flour'], ['1 000 g flour', '1 to 000 g'],
-      ['1,000 g flour', '1 000 g flour'], ['1 1/2 1/2 cups milk', '1 1/2 to 1/2 cups'],
+      ['0,500 g flour', '0 500 g flour'], ['1 1/2 1/2 cups milk', '1 1/2 to 1/2 cups'],
       ['1 1/0 cups milk', '1 1/0 cups'], ['2% milk', '2 % milk'],
       ['3 pounds \u00bd-inch-thick steaks', '3 pounds \u00bd-inch-thick steaks'],
       ['2 \u00bd-inch pieces ginger', '2 \u00bd-inch pieces ginger'], ['1\u00bd-2 cups milk', '1 \u00bd-2 cups milk'],

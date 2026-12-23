@@ -366,3 +366,53 @@ describe('foods whose name starts with another food', function() {
     });
   });
 });
+
+describe('a number with thousands separators', function() {
+  // The line, and its quantity, measurement and description.
+  [
+    ['1,000 grams milk', '1000', 'grams', 'milk'],
+    ['10,000 grams milk', '10000', 'grams', 'milk'],
+    ['1,250.5 grams milk', '1250.5', 'grams', 'milk'],
+    ['1,000,000 grams milk', '1000000', 'grams', 'milk'],
+    ['about 1,000 grams milk', '1000', 'grams', 'milk'],
+    ['1,000 to 1,500 grams milk', '1000 to 1500', 'grams', 'milk'],
+    ['500-1,000 grams milk', '500 to 1000', 'grams', 'milk'],
+    ['3/4 to 1,000 grams milk', '3/4 to 1000', 'grams', 'milk'],
+    ['1,000 limes', '1000', undefined, 'limes']
+  ].forEach(function([line, quantity, measurement, description]) {
+    ['fn', 'ci', 'se', 'generic'].forEach(function(site) {
+      it('should be read in `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toEqual({ quantity, measurement, description });
+      });
+    });
+  });
+
+  ['fn', 'ci', 'se'].forEach(function(site) {
+    it('should be read after the name for ' + site, function() {
+      expect(parseIngredient(site, '8 cups milk, about 1,900 grams, warm')).toStrictEqual({
+        quantity: '8', measurement: 'cups', description: 'milk', direction: 'warm', alt: 'about 1,900 grams'
+      });
+      expect(parseIngredient(site, '1 cup milk and 1,000 grams flour')[1]).toMatchObject({
+        quantity: '1000', measurement: 'grams'
+      });
+      expect(parseIngredient(site, '3 (1,000-gram) bags rice')).toStrictEqual({
+        quantity: '3 (1,000-gram)', measurement: 'bags', description: 'rice'
+      });
+    });
+
+    // Lists, decimals with a comma, and what is not clear.
+    [
+      ['1, 2 cups', { quantity: '1', alt: '2 cups' }],
+      ['1,5 cups milk', { quantity: '1', alt: '5 cups milk' }],
+      ['1,50 grams milk', { quantity: '1', alt: '50 grams milk' }],
+      ['0,500 grams milk', { quantity: '0', alt: '500 grams milk' }],
+      ['1,0000 grams milk', { quantity: '1', alt: '0000 grams milk' }],
+      ['1,000 2 cups milk', { quantity: '1', alt: '000 2 cups milk' }],
+      ['1,000/2 cups milk', { quantity: '1', alt: '000/2 cups milk' }]
+    ].forEach(function([line, expected]) {
+      it('should not be read in `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual(expected);
+      });
+    });
+  });
+});

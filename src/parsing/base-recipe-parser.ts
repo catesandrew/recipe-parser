@@ -18,6 +18,7 @@ import type {
 } from '../model/pieces';
 import { compact, zip } from '../util/collections';
 import { trimMultipleWhiteSpace } from '../util/text';
+import { cleanAmounts, commaPattern } from './amounts';
 import { measurements, uncountableWords } from './measurements';
 import {
   findParentheses,
@@ -81,11 +82,13 @@ const quantityRe =
 const punctStr = '[-!"#$%&\'()\\*+,\\.\\/:;<=>?@\\^_`{|}~]';
 const frontParenthesesRe = /^\(([^)]*)\)(.*)$/;
 
-const commaSplitterRe = /,/;
+const commaSplitterRe = new RegExp(commaPattern);
 const andSplitterRe = /(?:\s+)?\band\s+/i;
 const orSplitterRe = /(?:\s+)?\bor\s+/i;
 
-const directionTokenizer = new natural.RegexpTokenizer({ pattern: /[,_]/ });
+const directionTokenizer = new natural.RegexpTokenizer({
+  pattern: new RegExp(`${commaPattern}|_`),
+});
 // Instead of [^A-Za-z0-9_] for \W, I customized it to
 // include the hyphen for words like half-and-half.
 const wordTokenizer = new natural.RegexpTokenizer({
@@ -158,7 +161,7 @@ abstract class BaseRecipeParser implements IngredientParser {
   // The first item is the quantity, or what comes before the `to` in it. The
   // second item is what comes after the `to`.
   parseQuantity(text: string): QuantityParts[] {
-    const matches = text.replaceAll('⁄', '/').match(this._quantityRe);
+    const matches = cleanAmounts(text).match(this._quantityRe);
     if (!matches) {
       return [];
     }
@@ -171,7 +174,7 @@ abstract class BaseRecipeParser implements IngredientParser {
   // The text after the quantity.
   pruneQuantity(text: string): string {
     // quantityRe can match an empty string, so it matches any text.
-    const matches = text.replaceAll('⁄', '/').match(this._quantityRe);
+    const matches = cleanAmounts(text).match(this._quantityRe);
     return matches ? matches[5] : '';
   }
 
