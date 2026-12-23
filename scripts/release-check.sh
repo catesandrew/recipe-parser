@@ -42,8 +42,8 @@ elif ! node -e '
     !Number.isNaN(time) &&
     new Date(time).toISOString().startsWith(date);
   process.exit(valid && date <= today ? 0 : 1);
-' -- "$released" "$(date +%F)"; then
-  fail "CHANGELOG.md needs a date, today or earlier, for $version: $heading"
+' -- "$released" "$(date -u +%F)"; then
+  fail "CHANGELOG.md needs a date, today (UTC) or earlier, for $version: $heading"
 else
   ok "CHANGELOG.md dates $version $released"
 fi
@@ -100,6 +100,7 @@ fi
 if npm view "$name" name version versions maintainers --json \
   --userconfig "$scratch/empty.npmrc" --registry "$registry" \
   >"$scratch/view.json" 2>"$scratch/view.log"; then
+  # shellcheck disable=SC2016 # The ${} are JavaScript.
   if message=$(node -e '
     const [file, owner, version] = process.argv.slice(1);
     const view = JSON.parse(fs.readFileSync(file, "utf8"));
