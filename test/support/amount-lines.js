@@ -39,6 +39,11 @@ var targeted = [
     handNames = [
       'sun-dried tomatoes','half-and-half','cups low-fat milk','skin-on chicken thighs','cups all-purpose flour','-inch piece ginger','-inch cubes beef','(14-ounce) cans beans','-pound lobster','pound pork loin','hard-boiled eggs','bone-in chicken breasts','long-grain rice','thick-cut bacon slices','wide-mouth jars','foot-long hot dogs','inch-thick steaks','-inch pieces ginger',' inch pieces ginger','-inch-thick steaks'],
     handLines = [
+      '1,000 Island dressing', 'about 1,000 Islands dressing', '1,000 island dressing', '2,000 Calorie bars', '1,000-calorie bars',
+      '1 cup milk or 1,000 Island dressing', '1 to 1,000 Island dressings',
+      '1 and 1.5/2 cups milk', '1 and 1/2.5 cups milk', '1 or 1.5/2 cups milk', '2 1/2 and 1.5/2 cups milk',
+      'milk or 1 and 1/2.5 cups cream', '1 and 1 1.5/2 cups milk', '1 and about 1.5/2 cups milk',
+      '1 (15-oz) and 1.5/2 cups milk', '1/2 - and 1.5/2 cups milk', '2and 1.5/2 cups milk',
       '1\u00bd long-stemmed artichokes',
       '\u00bd thick-skinned orange',
       '2 \u00bd-inch pieces ginger',
@@ -169,7 +174,10 @@ exports.follow = function(library, site, line, have) {
   var parsed = [].concat(library.parseIngredient(site, line)),
       recipe = { title: 'Dinner', ingredients: parsed },
       names = namesIn(library.buildShoppingList([recipe])),
-      normalized = parsed.flatMap(function(item) { return library.normalizeIngredient(item.ingredients || item); }).flat();
+      // The whole line, because the amount of a part can depend on the part before it.
+      normalized = [library.normalizeIngredient(library.parseIngredient(site, line))].flat().flatMap(function(item) {
+        return item.ingredients || item;
+      });
 
   return {
     amounts: normalized.map(function(item) {

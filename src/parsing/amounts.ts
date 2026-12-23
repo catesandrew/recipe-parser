@@ -18,7 +18,7 @@ const separator = ' *(?:-|–|to) *';
 // Words that make a size of the number before them, or that join it to another amount.
 const unsafeWord =
   '(?:in|inch|inches|foot|feet|ft|cm|mm|centimet(?:er|re)s?|millimet(?:er|re)s?|met(?:er|re)s?|' +
-  'pieces?|cubes?|slices?|strips?|chunks?|and|or|to|by|x|plus|minus|less)';
+  'pieces?|cubes?|slices?|strips?|chunks?|and|or|to|by|x|plus|minus|less|islands?)';
 const measure =
   '(?:pounds?|lbs?|ounces?|oz|quarts?|qts?|pints?|pts?|gallons?|gals?|lit(?:er|re)s?|l|ml|' +
   'grams?|g|kilograms?|kg|cups?|tablespoons?|tbsps?|teaspoons?|tsps?)';
@@ -45,9 +45,12 @@ const mixedRe = new RegExp(`^${mixed}$`, 'i');
 const gluedRe = new RegExp(`^${glued}$`);
 
 // `1.5/2` can mean 0.75, or 1.5 or 2.
-const unclearRe = new RegExp(
-  String.raw`^\s*(?:about\s+)?(?:${plain}${separator})?(?:\d+ +)?` +
-    String.raw`(?:\d+\.\d+ *[\/⁄] *\d+(?:\.\d+)?|\d+ *[\/⁄] *\d+\.\d+)${beforeFood}`,
+const unclear =
+  String.raw`\s*(?:about\s+)?(?:${plain}${separator})?(?:\d+ +)?` +
+  String.raw`(?:\d+\.\d+ *[\/⁄] *\d+(?:\.\d+)?|\d+ *[\/⁄] *\d+\.\d+)${beforeFood}`;
+const unclearRe = new RegExp(`^${unclear}`, 'iu');
+const joinedUnclearRe = new RegExp(
+  String.raw`[\d¼-¾⅐-⅞][^\d¼-¾⅐-⅞\p{L}(]*(?:\([^()]*\)\s*)?(?:and|or)\s${unclear}`,
   'iu',
 );
 
@@ -73,15 +76,39 @@ function rewriteAmount(amount: string): string {
   return whole ? `${whole} ${value}` : value;
 }
 
+// A name, as in `1,000 Island dressing`. The `i` of `amountsRe` ignores the case.
+const capitalRe = /\s+\p{Lu}/uy;
+
 export function rewriteAmounts(text: string): string {
   return text.replace(
     amountsRe,
-    (_match, before: string, first: string, joiner = '', second = '') =>
-      before + rewriteAmount(first) + joiner + rewriteAmount(second),
+    (
+      match: string,
+      before: string,
+      first: string,
+      joiner = '',
+      second = '',
+      offset: number,
+    ) => {
+      capitalRe.lastIndex = offset + match.length;
+      if (
+        (thousandsRe.test(first) || thousandsRe.test(second)) &&
+        capitalRe.test(text)
+      ) {
+        return match;
+      }
+      return before + rewriteAmount(first) + joiner + rewriteAmount(second);
+    },
   );
 }
 
 // Whether the text starts with an amount that nobody can read, such as `1.5/2 cups`.
 export function isUnclearAmount(text: string): boolean {
   return unclearRe.test(text);
+}
+
+// Whether such an amount comes after another number, as in `1 and 1.5/2 cups`. Then all of
+// it is unclear, and not only the second part.
+export function hasJoinedUnclearAmount(text: string): boolean {
+  return joinedUnclearRe.test(text);
 }

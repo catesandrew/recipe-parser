@@ -92,6 +92,7 @@ describe('the search for amounts', function() {
 
         expect(cpu.fastest(function() { amounts.rewriteAmounts(line); }, limit)).toBeLessThan(limit);
         expect(cpu.fastest(function() { amounts.isUnclearAmount(line); }, limit)).toBeLessThan(limit);
+        expect(cpu.fastest(function() { amounts.hasJoinedUnclearAmount(line); }, limit)).toBeLessThan(limit);
       });
     });
   });
