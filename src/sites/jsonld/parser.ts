@@ -47,7 +47,6 @@ const attachedUnitRe = /(\d)(tbsps?|tsps?|oz|lbs?|kg|mg|ml|cl|dl|g|l)\b/gi;
 function normalize(text: string): string {
   const spaced = text
     .slice(0, MAX_INGREDIENT_LENGTH)
-    .replace(/(\d)(?=[¼-¾⅐-⅞])/g, '$1 ') // '1½' --> '1 ½'
     .replace(attachedUnitRe, '$1 $2'); // '200g' --> '200 g'
   return decodeFractions(spaced).replace(/\s+/g, ' ').trim();
 }

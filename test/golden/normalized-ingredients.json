@@ -521,14 +521,14 @@
     "parser": "ci",
     "input": "1½ cups milk",
     "result": {
-      "quantity": "1",
+      "quantity": "1 1/2",
       "measurement": "cups",
-      "description": "½ milk",
+      "description": "milk",
       "normalized": {
         "amount": 1.5,
         "unit": "cup",
         "kind": "volume",
-        "text": "1 ½ cups"
+        "text": "1 1/2 cups"
       }
     }
   },
@@ -536,13 +536,13 @@
     "parser": "ci",
     "input": "1½ lb beef",
     "result": {
-      "quantity": "1",
-      "description": "½ lb beef",
+      "quantity": "1 1/2",
+      "description": "lb beef",
       "normalized": {
         "amount": 1.5,
         "unit": "lb",
         "kind": "mass",
-        "text": "1 ½ lb"
+        "text": "1 1/2 lb"
       }
     }
   },
@@ -550,10 +550,11 @@
     "parser": "ci",
     "input": "½ lime",
     "result": {
-      "description": "½ lime",
+      "quantity": "1/2",
+      "description": "lime",
       "normalized": {
         "amount": 0.5,
-        "text": "½",
+        "text": "1/2",
         "unit": "each",
         "kind": "count"
       }
@@ -563,12 +564,13 @@
     "parser": "ci",
     "input": "½ tsp salt",
     "result": {
-      "description": "½ tsp salt",
+      "quantity": "1/2",
+      "description": "tsp salt",
       "normalized": {
         "amount": 0.5,
         "unit": "tsp",
         "kind": "volume",
-        "text": "½ tsp"
+        "text": "1/2 tsp"
       }
     }
   },
@@ -628,12 +630,17 @@
     "parser": "ci",
     "input": "1½-2 cups milk",
     "result": {
-      "quantity": "1",
-      "description": "½-2 cups milk",
+      "quantity": "1 1/2 to 2",
+      "measurement": "cups",
+      "description": "milk",
       "normalized": {
-        "note": "1 1/2-2 cups milk",
-        "uncertain": true,
-        "text": "1 ½-2 cups milk"
+        "amount": {
+          "min": 1.5,
+          "max": 2
+        },
+        "unit": "cup",
+        "kind": "volume",
+        "text": "1 1/2 to 2 cups"
       }
     }
   },
@@ -641,11 +648,16 @@
     "parser": "ci",
     "input": "¼ to ½ tsp salt",
     "result": {
-      "description": "¼ to ½ tsp salt",
+      "quantity": "1/4 to 1/2",
+      "description": "tsp salt",
       "normalized": {
-        "note": "1/4 to 1/2",
-        "uncertain": true,
-        "text": "¼ to ½"
+        "amount": {
+          "min": 0.25,
+          "max": 0.5
+        },
+        "unit": "tsp",
+        "kind": "volume",
+        "text": "1/4 to 1/2 tsp"
       }
     }
   },
@@ -1722,14 +1734,14 @@
     "parser": "se",
     "input": "1½ cups milk",
     "result": {
-      "quantity": "1",
+      "quantity": "1 1/2",
       "measurement": "cups",
-      "description": "½ milk",
+      "description": "milk",
       "normalized": {
         "amount": 1.5,
         "unit": "cup",
         "kind": "volume",
-        "text": "1 ½ cups"
+        "text": "1 1/2 cups"
       }
     }
   },
@@ -1737,13 +1749,13 @@
     "parser": "se",
     "input": "1½ lb beef",
     "result": {
-      "quantity": "1",
-      "description": "½ lb beef",
+      "quantity": "1 1/2",
+      "description": "lb beef",
       "normalized": {
         "amount": 1.5,
         "unit": "lb",
         "kind": "mass",
-        "text": "1 ½ lb"
+        "text": "1 1/2 lb"
       }
     }
   },
@@ -1751,10 +1763,11 @@
     "parser": "se",
     "input": "½ lime",
     "result": {
-      "description": "½ lime",
+      "quantity": "1/2",
+      "description": "lime",
       "normalized": {
         "amount": 0.5,
-        "text": "½",
+        "text": "1/2",
         "unit": "each",
         "kind": "count"
       }
@@ -1764,12 +1777,13 @@
     "parser": "se",
     "input": "½ tsp salt",
     "result": {
-      "description": "½ tsp salt",
+      "quantity": "1/2",
+      "description": "tsp salt",
       "normalized": {
         "amount": 0.5,
         "unit": "tsp",
         "kind": "volume",
-        "text": "½ tsp"
+        "text": "1/2 tsp"
       }
     }
   },
@@ -1829,12 +1843,17 @@
     "parser": "se",
     "input": "1½-2 cups milk",
     "result": {
-      "quantity": "1",
-      "description": "½-2 cups milk",
+      "quantity": "1 1/2 to 2",
+      "measurement": "cups",
+      "description": "milk",
       "normalized": {
-        "note": "1 1/2-2 cups milk",
-        "uncertain": true,
-        "text": "1 ½-2 cups milk"
+        "amount": {
+          "min": 1.5,
+          "max": 2
+        },
+        "unit": "cup",
+        "kind": "volume",
+        "text": "1 1/2 to 2 cups"
       }
     }
   },
@@ -1842,11 +1861,16 @@
     "parser": "se",
     "input": "¼ to ½ tsp salt",
     "result": {
-      "description": "¼ to ½ tsp salt",
+      "quantity": "1/4 to 1/2",
+      "description": "tsp salt",
       "normalized": {
-        "note": "1/4 to 1/2",
-        "uncertain": true,
-        "text": "¼ to ½"
+        "amount": {
+          "min": 0.25,
+          "max": 0.5
+        },
+        "unit": "tsp",
+        "kind": "volume",
+        "text": "1/4 to 1/2 tsp"
       }
     }
   },

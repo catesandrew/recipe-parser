@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 
 var parseIngredient = require('../').parseIngredient,
     mapTimes = require('../dist/sites/mapping').mapTimes,
+    decodeFractions = require('../dist/util').decodeFractions,
     cpu = require('./helpers/cpu-budget');
 
 // One block for each bug that 1.0.0 fixed.
@@ -414,5 +415,66 @@ describe('a number with thousands separators', function() {
         expect(parseIngredient(site, line)).toStrictEqual(expected);
       });
     });
+  });
+});
+
+describe('vulgar fractions', function() {
+  // The line, and its quantity.
+  [
+    ['1½ cups milk', '1 1/2'],
+    ['1 ½ cups milk', '1 1/2'],
+    ['2¼ cups milk', '2 1/4'],
+    ['3¾ cups milk', '3 3/4'],
+    ['10⅞ cups milk', '10 7/8'],
+    ['½ cups milk', '1/2'],
+    ['⅓ cups milk', '1/3'],
+    ['⅔ cups milk', '2/3'],
+    ['⅛ cups milk', '1/8'],
+    ['about 1½ cups milk', '1 1/2'],
+    ['1½-2 cups milk', '1 1/2 to 2'],
+    ['1–1½ cups milk', '1 to 1 1/2'],
+    ['½ to ¾ cups milk', '1/2 to 3/4']
+  ].forEach(function([line, quantity]) {
+    ['fn', 'ci', 'se', 'generic'].forEach(function(site) {
+      it('should be read in `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual({ quantity, measurement: 'cups', description: 'milk' });
+      });
+    });
+  });
+
+  ['fn', 'ci', 'se'].forEach(function(site) {
+    it('should be read for the second ingredient, and in parentheses, for ' + site, function() {
+      expect(parseIngredient(site, '1 cup milk and ½ cup cream')).toStrictEqual([
+        { quantity: '1', measurement: 'cup', description: 'milk' },
+        { quantity: '1/2', measurement: 'cup', description: 'cream' }
+      ]);
+      expect(parseIngredient(site, '4 tablespoons (½ stick) margarine')).toStrictEqual({
+        quantity: '4', measurement: 'tablespoons', description: 'margarine', alt: '½ stick'
+      });
+    });
+
+    it('should be read in the size of a piece for ' + site, function() {
+      expect(parseIngredient(site, '1½-inch piece ginger')).toStrictEqual({
+        quantity: '1', measurement: '1 1/2-inch piece', description: 'ginger'
+      });
+    });
+
+    // The size of the things, and not how many.
+    [
+      ['2 ½-inch pieces ginger', { quantity: '2', description: '½-inch pieces ginger' }],
+      ['½-inch-thick steaks', { description: '½-inch-thick steaks' }],
+      ['1½-inch-thick steaks', { description: '1½-inch-thick steaks' }],
+      ['1 cup milk and 1½-inch-thick steaks', [
+        { quantity: '1', measurement: 'cup', description: 'milk' }, { description: '1½-inch-thick steaks' }
+      ]]
+    ].forEach(function([line, expected]) {
+      it('should stay in `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual(expected);
+      });
+    });
+  });
+
+  it('should not run into the number before them when they are decoded', function() {
+    expect(decodeFractions('1½ to 2 ¼ cups, ⅔ full')).toBe('1 1/2 to 2 1/4 cups, 2/3 full');
   });
 });

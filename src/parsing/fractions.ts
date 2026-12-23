@@ -34,6 +34,8 @@ export function substituteFraction(str?: string | null): string {
 }
 
 export function decodeFractions(str: string): string {
+  // '1½' is '1 1/2', and not '11/2'
+  str = str.replace(/(\d)(?=[¼-¾⅐-⅞])/g, '$1 ');
   // Decode literal fractions
   for (const [text, char] of Object.entries(fractions)) {
     str = str.replaceAll(char, text);
