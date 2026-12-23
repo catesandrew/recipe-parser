@@ -12,8 +12,14 @@ function timed(run) {
   return { result, ms: (user + system) / 1000 };
 }
 
-function fastest(run) {
-  return Math.min(timed(run).ms, timed(run).ms, timed(run).ms);
+// The CPU time of the fastest of three runs. A run that takes more than 4 times `limit` is
+// not noise, so it is the last one: a slow version then fails soon.
+function fastest(run, limit = Infinity) {
+  let ms = Infinity;
+  for (let i = 0; i < 3 && (i === 0 || ms <= 4 * limit); i++) {
+    ms = Math.min(ms, timed(run).ms);
+  }
+  return ms;
 }
 
 const childrenOf = (node) => node.children || [];

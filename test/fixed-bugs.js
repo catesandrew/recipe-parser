@@ -648,8 +648,12 @@ describe('`and` between a whole number and a fraction', function() {
   });
 });
 
-describe('a line of 100,000 characters', { timeout: 120000 }, function() {
-  var size = 100000,
+// Long enough for a version that takes quadratic time to need much more than the limit, and
+// short enough for it to fail within seconds.
+describe('a line of 20,000 to 100,000 characters', { timeout: 120000 }, function() {
+  var size = 20000,
+      // Some slow versions did little work for each character.
+      longSize = 100000,
       fill = function(text, length) { return text.repeat(Math.ceil(length / text.length)).slice(0, length); },
       spaces = fill(' ', size),
       digits = fill('9', size / 2) + fill(' ', size / 2) + '/',
@@ -688,28 +692,29 @@ describe('a line of 100,000 characters', { timeout: 120000 }, function() {
     }],
     ['many `and`', 'a and '.repeat(size / 6) + 'a', hasItems(Math.floor(size / 6) + 1)],
     ['many `1 and`', '1 and '.repeat(size / 6) + '1', hasItems(Math.floor(size / 6) + 1)],
-    ['many `and 1/2 or 1`', '1' + ' and 1/2 or 1'.repeat(size / 13), function(result) {
+    ['many `and 1/2 or 1`', '1' + ' and 1/2 or 1'.repeat(longSize / 13), function(result) {
       expect(result).toStrictEqual([
         { quantity: '1 1/2', description: 'or 1' },
-        { quantity: '1/2', description: 'or 1' + ' and 1/2 or 1'.repeat(Math.floor(size / 13) - 2) }
+        { quantity: '1/2', description: 'or 1' + ' and 1/2 or 1'.repeat(Math.floor(longSize / 13) - 2) }
       ]);
     }],
     ['many `and 1/2`', '1' + ' and 1/2'.repeat(size / 8), function(result) {
       expect(result).toStrictEqual([{ quantity: '1 1/2' }].concat(
         Array.from({ length: size / 8 - 1 }, function() { return { quantity: '1/2' }; })));
     }],
-    ['many `and` with a long direction', 'a and '.repeat(size / 12) + 'a, ' + fill('b ', size / 2),
-      hasItems(Math.floor(size / 12) + 1)],
-    ['many `or` with a long direction', 'a or '.repeat(size / 10) + 'a, ' + fill('b ', size / 2),
-      hasItems(size / 10 + 1)],
+    ['many `and` with a long direction', 'a and '.repeat(longSize / 12) + 'a, ' + fill('b ', longSize / 2),
+      hasItems(Math.floor(longSize / 12) + 1)],
+    ['many `or` with a long direction', 'a or '.repeat(longSize / 10) + 'a, ' + fill('b ', longSize / 2),
+      hasItems(longSize / 10 + 1)],
     ['many thousands separators', '1 lime, 1' + fill(',000', size), description('lime')],
     ['many vulgar fractions', '1 lime ' + fill('\u00bd', size), description('lime ' + fill('\u00bd', size))]
   ].forEach(function([name, line, check]) {
     ['fn', 'ci', 'se'].forEach(function(site) {
       it('should take less than 200 ms of CPU time with ' + name + ' for ' + site, function() {
-        var parsed;
+        var limit = cpu.budget(200),
+            parsed;
 
-        expect(cpu.fastest(function() { parsed = parseIngredient(site, line); })).toBeLessThan(cpu.budget(200));
+        expect(cpu.fastest(function() { parsed = parseIngredient(site, line); }, limit)).toBeLessThan(limit);
         check(parsed);
       });
     });
