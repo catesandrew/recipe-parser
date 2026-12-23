@@ -14,6 +14,11 @@ import type {
   Recipe,
   RecipeTime,
 } from '../model/recipe';
+import {
+  hasJoinedUnclearAmount,
+  isUnclearAmount,
+  rewriteAmounts,
+} from '../parsing/amounts';
 import type { Nutrition, Rating } from './jsonld/extractor';
 import type { Duration } from './jsonld/values';
 import type { IngredientLine } from './page';
@@ -113,19 +118,31 @@ const hoursRe =
 const minutesRe =
   /(?!\d{16})(\d{1,15}(?:\.\d+)?(?!\d| ?\/))? ?(\d{1,15} ?\/ ?\d{1,15})? ?minutes?/;
 const lineBreakRe = /[\n\r\u2028\u2029]/;
+// The space before a new amount: that before `1½` in `1 hour 1½ minutes`, but not in `1 to
+// 1½ hours`.
+const nextAmountRe =
+  /(?<=[^\d¼-¾⅐-⅞/–-]|\p{L} [–-])(?<![\d¼-¾⅐-⅞] (?:and|or|to)) (?=[\d¼-¾⅐-⅞])/iu;
+// What is before the first amount. `rewriteAmounts` reads an amount only at the start.
+const beforeAmountRe = /^(?:(?!hour|minute)[^\d¼-¾⅐-⅞])+/;
 
-// '1 1/2 hours 5 minutes' --> 95
+// '1 1/2 hours 5 minutes' --> 95, and NaN when it is not clear, as in '1.5/2 hours'
 function parseMinutes(text: string): number {
-  const units: [RegExp, number][] = [
-    [hoursRe, 60],
-    [minutesRe, 1],
+  const units: [RegExp, RegExp, number][] = [
+    [/hour/, hoursRe, 60],
+    [/minute/, minutesRe, 1],
   ];
   // Only the last line counts. Single spaces keep the patterns fast.
   const line = (text.split(lineBreakRe).pop() ?? '').replace(/ +/g, ' ');
+  const amounts = line.replaceAll('⁄', '/').split(nextAmountRe);
   let minutes = 0;
 
-  for (const [re, multiplier] of units) {
-    const [, whole, part] = line.match(re) || [];
+  for (const [unitRe, re, multiplier] of units) {
+    const amount = (amounts.find((item) => unitRe.test(item)) ?? '').replace(
+      beforeAmountRe,
+      '',
+    );
+    if (isUnclearAmount(amount) || hasJoinedUnclearAmount(amount)) return NaN;
+    const [, whole, part] = rewriteAmounts(amount).match(re) || [];
     if (whole) {
       minutes += Math.trunc(Number(whole) * multiplier);
     }
@@ -143,7 +160,7 @@ function mapTime(
 ): RecipeTime[] {
   if (time === undefined) return [];
   const minutes = typeof time === 'string' ? parseMinutes(time) : time.minutes;
-  // '1/0 hours'
+  // '1/0 hours', '1.5/2 hours'
   if (!Number.isFinite(minutes)) return [];
   return [{ kind, hours: Math.floor(minutes / 60), minutes: minutes % 60 }];
 }
