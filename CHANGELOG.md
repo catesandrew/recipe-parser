@@ -12,6 +12,9 @@ hours` used to give 30 minutes, and `1½ hours` and `1,000 minutes` 0. A time th
   clear, such as `1.125/2 hours`, is left out. It used to give 62.5 hours.
 - `2 hard boiled eggs` and `2 soft boiled eggs` keep their name. With the Serious Eats, Food
   Network and Cook's Illustrated rules, it used to become `hard` or `soft`.
+- With the Serious Eats rules, `flour for dredging` is `all-purpose flour` with the direction `for
+dredging`. It used to be an item of its own on a shopping list, and `recommend` did not match it with
+  `all-purpose flour`.
 
 ## [1.0.0] - 2026-12-23
 
@@ -211,8 +214,6 @@ hours` used to give 30 minutes, and `1½ hours` and `1,000 minutes` 0. A time th
 These bugs are older than 1.0.0. The tests freeze most of them, so that each can be
 fixed in a change of its own.
 
-- With the Serious Eats rules, `flour for dredging` is its own shopping item. It no
-  longer matches `all-purpose flour` in `recommend`.
 - `1½ 14-ounce cans tomatoes` is `uncertain`, and its shopping item is named
   `½ 14-ounce cans tomatoes`.
 - The Serious Eats and Food Network scrapers were checked on one page each. The Cook's

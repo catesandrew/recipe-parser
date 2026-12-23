@@ -48,6 +48,11 @@ const descriptionMatches: readonly MoveRule[] = [
     re: /((?:\s+plus\s+(?:extra|additional))?\s+for\s+(?:(dusting|drizzling|shaving|sprinkling)))$/,
   },
   {
+    re: /(?<=\bflour)(\s+for\s+dredging)$/i,
+    join: ', ',
+    action: 'append',
+  },
+  {
     re: /(\s+for\s+work\s+surface)$/,
   },
   {
@@ -187,6 +192,11 @@ const descriptionReplacements: readonly ReplacementRule[] = [
   {
     // Not 'flour tortillas', where it says what kind of tortillas.
     re: /^flour(?=$|[,.;:*()]|\s+(?:[a-z]+ed(?:\s+(?:once|twice))?$|(?:about|as|at|for|from|if|in|plus|such\s+as|to|with)\b|[-–]\s))/,
+    replacement: 'all-purpose flour',
+  },
+  {
+    // It often starts the line, so with a capital too.
+    re: /^flour(?=\s+for\s+dredging$)/i,
     replacement: 'all-purpose flour',
   },
 ];
