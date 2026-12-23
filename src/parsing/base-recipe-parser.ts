@@ -18,7 +18,11 @@ import type {
 } from '../model/pieces';
 import { compact, zip } from '../util/collections';
 import { trimMultipleWhiteSpace } from '../util/text';
-import { isUnclearAmount, rewriteAmounts } from './amounts';
+import {
+  hasJoinedUnclearAmount,
+  isUnclearAmount,
+  rewriteAmounts,
+} from './amounts';
 import { measurements, uncountableWords } from './measurements';
 import {
   findParentheses,
@@ -99,6 +103,9 @@ abstract class BaseRecipeParser implements IngredientParser {
   protected _measurements: readonly string[] = measurements;
   // Its groups are the two amounts of a range, and then the rest of the line.
   protected _quantityRe: RegExp = quantityRe;
+  // Whether to read a part of `1.5/2`. In `1 and 1.5/2 cups`, the numbers of both parts
+  // show `normalizeIngredient` that neither is clear.
+  private _readsUnclear = false;
 
   // Template methods. A site parser implements them to correct what the general
   // rules get wrong. Returning undefined keeps the pieces as they are.
@@ -150,10 +157,14 @@ abstract class BaseRecipeParser implements IngredientParser {
       });
   }
 
+  private isUnclear(text: string): boolean {
+    return !this._readsUnclear && isUnclearAmount(text);
+  }
+
   isQuantity(text?: string): boolean {
     return (
       !!text &&
-      (isUnclearAmount(text) ||
+      (this.isUnclear(text) ||
         this.parseQuantity(text).some((qty) => qty.whole || qty.part))
     );
   }
@@ -162,7 +173,7 @@ abstract class BaseRecipeParser implements IngredientParser {
   // second item is what comes after the `to`. The list is empty when the amount is not
   // clear.
   parseQuantity(text: string): QuantityParts[] {
-    if (isUnclearAmount(text)) return [];
+    if (this.isUnclear(text)) return [];
     const matches = text.replaceAll('⁄', '/').match(this._quantityRe);
     if (!matches) {
       return [];
@@ -176,7 +187,7 @@ abstract class BaseRecipeParser implements IngredientParser {
   // The text after the quantity. It is all of the text when the amount is not clear.
   pruneQuantity(text: string): string {
     // quantityRe can match an empty string, so it matches any text.
-    if (isUnclearAmount(text)) return text;
+    if (this.isUnclear(text)) return text;
     const matches = text.replaceAll('⁄', '/').match(this._quantityRe);
     return matches ? matches[5] : '';
   }
@@ -433,6 +444,7 @@ abstract class BaseRecipeParser implements IngredientParser {
   }
 
   parseIngredient(text: string): ParsedIngredient {
+    this._readsUnclear = hasJoinedUnclearAmount(text);
     const pieces = this.getAllPieces(rewriteAmounts(text));
 
     const ingredients = zip<
