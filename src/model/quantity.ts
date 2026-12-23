@@ -1,4 +1,4 @@
-import { cleanAmounts } from '../parsing/amounts';
+import { isUnclearAmount } from '../parsing/amounts';
 import { plural } from '../parsing/inflect';
 import {
   addPart,
@@ -346,8 +346,11 @@ export function normalizeQuantity(text: string): NormalizedQuantity {
   }
 
   // 'a 2 1/2-inch piece' and 2 pieces of 1/2 inch look the same. Only one piece is clear.
+  // With '\u00bd', the fraction is still in the description, and an uncertain amount would
+  // leave it in the name of the shopping item.
   if (
     inchFraction.test(parsed.rest) &&
+    !/[\u00bc-\u00be\u2150-\u215e]/.test(text) &&
     !(parsed.amount === 1 && inchPiece.test(parsed.rest))
   ) {
     return unclear(text);
@@ -488,9 +491,9 @@ export function checkNormalized(value: unknown): NormalizedQuantity {
 }
 
 // What cannot follow a number that stands alone: a size, a cut number or a joiner, as in
-// '-inch pieces', 'inch-thick steaks', '000 g', 'quarter cup' and '-2 cups'.
+// '-inch pieces', '000 g', 'quarter cup' and '-2 cups'.
 const continuesNumber =
-  /^(?:[-\u2013\u2014+&/*×%°\d]|\.\d|"(?![a-z])|e\d|(?:cm|inch|mm)-|(?:x|to|or|and|plus|minus|less|inch|inches|half|third|quarter|fourth|fifth|sixth|eighth)(?![\w'\u2019-]))/i;
+  /^(?:[-\u2013\u2014+&/*×%°\d]|\.\d|"(?![a-z])|e\d|(?:x|to|or|and|plus|minus|less|inch|inches|half|third|quarter|fourth|fifth|sixth|eighth)(?![\w'\u2019-]))/i;
 
 // These letters are units only before the name of a food: 'T butter', but not 'T bone'.
 const isLetterUnit = /^[tc]\.?$/i;
@@ -744,8 +747,7 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
   // The parsers leave an amount that is not clear, such as '1.5/2 cups', in the description.
   if (
     !measurement &&
-    (startsWithNumber.test(description) ||
-      cleanAmounts(description) === undefined)
+    (startsWithNumber.test(description) || isUnclearAmount(description))
   ) {
     return { ...ingredient, normalized: unclear(start(description)) };
   }
