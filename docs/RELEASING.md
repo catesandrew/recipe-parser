@@ -6,6 +6,22 @@ version cannot be replaced, and its number can never be used again.
 A real publish needs a tag whose commit is on `master`. The workflow stops a manual run
 from a branch with `dry_run` off, and a tag on a side branch, before it builds anything.
 
+## What the workflow does
+
+It has two jobs, so that the code of the dependencies never runs where it could publish:
+
+- `build` can only read the repository. It checks the tag, installs the dependencies, runs
+  `release:check` and every gate, and packs the package once. It uploads the artifact
+  `package`: the tarball, such as `recipe-parser-1.0.0.tgz`, and its SHA-256 in a file
+  next to it. It also passes the file name and the hash to the next job.
+- `publish` can request an npm identity (`id-token: write`). It has no checkout and
+  installs nothing. It downloads the artifact, compares the tarball with the hash from
+  `build`, and publishes that file with `npm publish <tarball> --provenance`.
+
+The provenance on npm names the repository, the commit and the workflow run that published
+the tarball. npm requires `repository.url` in `package.json` to match the repository. The
+provenance does not describe the build itself: the hash links the two jobs.
+
 ## Once: configure trusted publishing
 
 With [trusted publishing](https://docs.npmjs.com/trusted-publishers), npm accepts the
@@ -34,13 +50,22 @@ gh secret set NPM_TOKEN --repo catesandrew/recipe-parser # asks for the value
 
 ## Rehearse
 
-A dry run does everything except `release:check` and the upload:
+A dry run runs both jobs. It skips only the tag guard, `release:check` and the upload to
+npm:
 
 ```sh
 gh workflow run release.yml --repo catesandrew/recipe-parser --ref master -f dry_run=true
 ```
 
-It does not prove that npm accepts the trusted publisher. Only a real publish does.
+To inspect the tarball that a release would publish, download the artifact of the run.
+`gh run list` shows the run id:
+
+```sh
+gh run list --repo catesandrew/recipe-parser --workflow release.yml
+gh run download <run-id> --repo catesandrew/recipe-parser --name package --dir package
+```
+
+A dry run does not prove that npm accepts the trusted publisher. Only a real publish does.
 
 ## Release
 
@@ -79,8 +104,7 @@ The commands use 1.0.0.
    npm view recipe-parser version dist-tags
    ```
 
-The workflow installs the dependencies, runs `release:check` and every gate, and then
-runs `npm publish --provenance --access public`. Any failure stops it before the publish.
+Any failure in `build` stops the workflow before `publish` starts.
 
 ## When something goes wrong
 
