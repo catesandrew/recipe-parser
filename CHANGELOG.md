@@ -171,7 +171,7 @@ this project follows [Semantic Versioning](https://semver.org/).
   `1/2 to 3/4`. They used to stay in the description, and `1½` gave `1`. From a page,
   the Serious Eats scraper even read `11/2`. The fraction stays in the
   description of `2 ½-inch pieces ginger`, where it is a size, and so does all of
-  `1½-inch-thick steaks`.
+  `1½-inch-thick steaks` and of `1½-pound steaks`. `1½ hard-boiled eggs` is an amount.
 - `1-1/2 cups` gives the quantity `1 1/2`, and not `1 to 1/2`. `1-2`, `1/2-1` and
   `1 1/2-2` are still ranges.
 - `1 and 1/2 cups milk` is one ingredient with the quantity `1 1/2`. It used to split in two,
