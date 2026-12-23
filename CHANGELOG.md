@@ -176,6 +176,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   `1 1/2-2` are still ranges.
 - `1 and 1/2 cups milk` is one ingredient with the quantity `1 1/2`. It used to split in two,
   also after another ingredient, as in `1 cup sugar and 1 and 1/2 cups milk`.
+- The normalized amount of `1 1/2-inch pieces ginger` is `uncertain`. It used to be 1 piece,
+  with the note `1/2 inch`. So is that of `3 1/2-inch pieces`, which can also be 3 pieces.
 - `1.125/2 cups milk` has no quantity, and is all description. It used to get the quantity
   `1`. It is not clear whether such a text is a fraction or a choice.
 - The parsers no longer take quadratic time for a long line with many spaces, digits or `and`s.

@@ -178,7 +178,9 @@ describe('normalizeQuantity', function() {
     ['3 (10-ounce) bags', { amount: 3, unit: 'bag', note: '10-ounce' }],
     ['1 (14 1/2 ounces) can', { amount: 1, unit: 'can', note: '14 1/2 ounces' }],
     ['1 14-ounce can', { amount: 1, unit: 'can', note: '14-ounce' }],
-    ['3 1/2-inch pieces', { amount: 3, unit: 'piece', note: '1/2-inch' }],
+    // One piece, of 1/2 or of 1 1/2 inches.
+    ['1 1/2-inch piece', { amount: 1, unit: 'piece', note: '1/2-inch' }],
+    ['3 (1/2-inch) pieces', { amount: 3, unit: 'piece', note: '1/2-inch' }],
     ['1 (1- by 3-inch) strip', { amount: 1, unit: 'strip', note: '1- by 3-inch' }],
     ['8 ounces each', { amount: 8, unit: 'oz', note: 'each' }],
     ['about 2 tablespoons', { amount: 2, unit: 'tbsp', note: 'about' }],
@@ -234,6 +236,9 @@ describe('normalizeQuantity', function() {
     '1 cup/240 ml', '1 cup 240 ml', '1 lb 16 oz', '1 lb 450 g', '1 lb 2 cups', '1 to 2 lb 4 oz', '1 lb 4 oz 2',
     '1 cup and a half', '1 cup to 2 cups', '1 cup or 2', '2 14', '2 14 oz',
     '2 to 14 ounce cans', '2 x 400', '2 x 2 inch', '2 x 400g 3', '1/0 x 400g', '14-ounce can', '1/2 inch thick',
+    // 3 pieces of 1/2 inch, or pieces of 3 1/2 inches.
+    '3 1/2-inch pieces', '1 1/2 inch pieces', '1 1/2-inch pieces', '2 1/2-inch piece', '1 1/2 inch', '1 1/2" pieces',
+    '2 to 3 1/2-inch pieces',
     '1 metric cup', '1 imperial pint', '2% milk', '1,5 l', '1.2.3', '-1 cup'
   ].forEach(function(text) {
     it('should be uncertain about ' + JSON.stringify(text), function() {
@@ -585,6 +590,10 @@ describe('normalizeIngredient', function() {
       ['1 1/0 cups milk', '1 1/0 cups'], ['2% milk', '2 % milk'],
       ['3 pounds \u00bd-inch-thick steaks', '3 pounds \u00bd-inch-thick steaks'],
       ['2 \u00bd-inch pieces ginger', '2 \u00bd-inch pieces ginger'],
+      // The size of the pieces, and not how many.
+      ['1\u00bd-inch pieces ginger', '1 1/2 inch pieces'], ['1-1/2-inch pieces ginger', '1 1/2 inch pieces'],
+      ['1 and 1/2-inch pieces ginger', '1 1/2 inch pieces'], ['1 1/2 inch pieces ginger', '1 1/2 inch pieces'],
+      ['1 1/2-inch pieces ginger', '1 1/2 inch pieces'], ['2-1/2 inch pieces', '2 1/2 inch pieces'],
       // The number can be a part of the name.
       ['five spice powder', 'five spice powder'], ['seven grain crackers', 'seven grain crackers'],
       ['a good olive oil', 'a good olive'],
