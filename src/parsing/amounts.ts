@@ -11,6 +11,8 @@ const separatorRe = /^ *(?:-|–|to(?= *[\d¼-¾⅐-⅞])) */i;
 
 // `1½`, `1 ½` or `½`, but not `1½2` or `½/3`.
 const vulgarRe = /^(?:(\d+)( *))?([¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/;
+// `1-1/2`, which is `1 1/2`. The groups are the whole number and the fraction.
+const mixedRe = /^([1-9]\d*)-(\d+ *\/ *\d+|[¼-¾⅐-⅞])(?!\.?\d| *\/|[¼-¾⅐-⅞])/;
 // The size of a thing and not an amount: `½-inch-thick steaks`. A `½-inch piece` is an
 // amount to the parsers.
 const sizeRe = /^ *-? *(?:inch(?! pieces?\b)|[a-z]+-[a-z])/i;
@@ -25,6 +27,11 @@ interface CleanAmount {
   rest: string;
 }
 
+// '½' --> '1/2'
+function decodeFraction(text: string): string {
+  return text.normalize('NFKC').replace('⁄', '/');
+}
+
 // Cleans the amount at the start of the text. Without an amount that is clear, the result
 // is `undefined`.
 function cleanAmount(text: string): CleanAmount | undefined {
@@ -37,10 +44,24 @@ function cleanAmount(text: string): CleanAmount | undefined {
       ? /^ *-? *inch|^-[a-z]/i.test(rest)
       : sizeRe.test(rest);
     if (!isSize) {
-      const fraction = char.normalize('NFKC').replace('⁄', '/');
+      const fraction = decodeFraction(char);
       return { amount: whole ? `${whole} ${fraction}` : fraction, rest };
     }
     if (whole && !space) return undefined;
+  }
+
+  const mixed = mixedRe.exec(text);
+  if (mixed) {
+    const [match, whole, part = ''] = mixed;
+    const fraction = decodeFraction(part);
+    const [numerator = 0, denominator = 0] = fraction.split('/').map(Number);
+    // '1-3/2' can only be a range.
+    if (numerator > 0 && numerator < denominator) {
+      const rest = text.slice(match.length);
+      return sizeRe.test(rest)
+        ? undefined
+        : { amount: `${whole} ${fraction}`, rest };
+    }
   }
 
   const thousands = thousandsRe.exec(text)?.[0];

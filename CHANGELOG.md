@@ -172,6 +172,8 @@ this project follows [Semantic Versioning](https://semver.org/).
   the Serious Eats scraper even read `11/2`. The fraction stays in the
   description of `2 ½-inch pieces ginger`, where it is a size, and so does all of
   `1½-inch-thick steaks`.
+- `1-1/2 cups` gives the quantity `1 1/2`, and not `1 to 1/2`. `1-2`, `1/2-1` and
+  `1 1/2-2` are still ranges.
 
 ### Removed
 
@@ -201,7 +203,7 @@ fixed in a change of its own.
   `juice of 1 orange`. Only lemons and limes give both their name.
 - In `2 inch piece ginger and turmeric`, the second ingredient gets the quantity `2`
   instead of `1`.
-- Other quantities are still read wrongly, with no warning. `1-1/2` gives `1 to 1/2`, `1.125/2 cups` gives `1`, and `1 and 1/2 cups` splits
+- Other quantities are still read wrongly, with no warning. `1.125/2 cups` gives `1`, and `1 and 1/2 cups` splits
   into two ingredients. In times, `1/0 hours` gives a number that is not finite.
 - Some regular expressions take quadratic time on a very long line, in the patterns that
   split on `and` and `or`: a line with 20,000 spaces takes about 3 seconds. This is only for

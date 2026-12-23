@@ -315,7 +315,7 @@ describe('a fraction with a numerator of several digits', function() {
       ['1 to 16/3 tablespoons milk', '1 to 16/3'],
       ['1 11/16 tablespoons milk', '1 11/16'],
       ['1 1/2 tablespoons milk', '1 1/2'],
-      ['1-1/2 tablespoons milk', '1 to 1/2'],
+      ['1-1/2 tablespoons milk', '1 1/2'],
       ['2 1/4 tablespoons milk', '2 1/4'],
       ['1/2 tablespoons milk', '1/2']
     ].forEach(function([line, quantity]) {
@@ -476,5 +476,39 @@ describe('vulgar fractions', function() {
 
   it('should not run into the number before them when they are decoded', function() {
     expect(decodeFractions('1½ to 2 ¼ cups, ⅔ full')).toBe('1 1/2 to 2 1/4 cups, 2/3 full');
+  });
+});
+
+describe('a hyphen between a whole number and a fraction', function() {
+  ['fn', 'ci', 'se', 'generic'].forEach(function(site) {
+    [
+      ['1-1/2 cups milk', '1 1/2'],
+      ['about 2-3/4 cups milk', '2 3/4'],
+      ['1-\u00bd cups milk', '1 1/2'],
+      ['1-1/2-2 cups milk', '1 1/2 to 2'],
+      ['1-1/2 to 2-1/2 cups milk', '1 1/2 to 2 1/2'],
+      ['1 to 1-1/2 cups milk', '1 to 1 1/2'],
+      // Still ranges.
+      ['1-2 cups milk', '1 to 2'],
+      ['1/2-1 cups milk', '1/2 to 1'],
+      ['1/2-3/4 cups milk', '1/2 to 3/4'],
+      ['1 1/2-2 cups milk', '1 1/2 to 2'],
+      ['1-1 1/2 cups milk', '1 to 1 1/2'],
+      ['1-3/2 cups milk', '1 to 3/2'],
+      ['0-1/2 cups milk', '0 to 1/2'],
+      // Not clear, so it stays as it was. The normalized amount is `uncertain`.
+      ['1 - 1/2 cups milk', '1 to 1/2'],
+      ['1-1/0 cups milk', '1 to 1/0']
+    ].forEach(function([line, quantity]) {
+      it('should be read in `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual({ quantity, measurement: 'cups', description: 'milk' });
+      });
+    });
+
+    it('should not be read in the size of a thing for ' + site, function() {
+      expect(parseIngredient(site, '1-1/2-inch-thick steaks')).toStrictEqual({
+        description: '1-1/2-inch-thick steaks'
+      });
+    });
   });
 });
