@@ -512,3 +512,31 @@ describe('a hyphen between a whole number and a fraction', function() {
     });
   });
 });
+
+describe('a fraction with a decimal', function() {
+  // It can also be a choice, such as 1.5 or 2 cups, so nothing is guessed.
+  ['fn', 'ci', 'se', 'generic'].forEach(function(site) {
+    ['1.125/2 cups milk', '1.5 / 2 cups milk', '1/2.5 cups milk', '1 1.5/2 cups milk', '1 to 1.5/2 cups milk'
+    ].forEach(function(line) {
+      it('should stay in the description of `' + line + '` for ' + site, function() {
+        expect(parseIngredient(site, line)).toStrictEqual({ description: line });
+      });
+    });
+
+    it('should not give the second ingredient the quantity of the first for ' + site, function() {
+      expect(parseIngredient(site, '3 cups sugar and 1.125/2 cups milk')).toStrictEqual([
+        { quantity: '3', measurement: 'cups', description: 'sugar' }, { description: '1.125/2 cups milk' }
+      ]);
+    });
+  });
+});
+
+describe('a time that is divided by zero', function() {
+  it('should be left out', function() {
+    ['1/0 hours', '0/0 minutes', '1 1/0 hours 5 minutes'].forEach(function(time) {
+      expect(mapTimes({ prepTime: time, totalTime: '1 1/2 hours' })).toStrictEqual([
+        { kind: 30, hours: 1, minutes: 30 }
+      ]);
+    });
+  });
+});

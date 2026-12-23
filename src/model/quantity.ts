@@ -1,3 +1,4 @@
+import { cleanAmounts } from '../parsing/amounts';
 import { plural } from '../parsing/inflect';
 import {
   addPart,
@@ -728,7 +729,12 @@ function normalizeOne(ingredient: Ingredient): Ingredient {
           : unclear(start(`${number} ${name}`)),
     };
   }
-  if (!measurement && startsWithNumber.test(description)) {
+  // The parsers leave an amount that is not clear, such as '1.5/2 cups', in the description.
+  if (
+    !measurement &&
+    (startsWithNumber.test(description) ||
+      cleanAmounts(description) === undefined)
+  ) {
     return { ...ingredient, normalized: unclear(start(description)) };
   }
 
