@@ -16,15 +16,12 @@ recipes to MacGourmet Deluxe.
 
 ## Install
 
-The package is not on npm yet. It needs Node.js 24 or later.
-
 ```sh
-git clone https://github.com/catesandrew/recipe-parser
-cd recipe-parser
-npm ci # also builds dist/
+npm install recipe-parser
 ```
 
-The package has an ES module build, a CommonJS build and type declarations.
+The package needs Node.js 24 or later. It has an ES module build, a CommonJS build and
+type declarations.
 
 ## Parse ingredients
 
@@ -452,6 +449,7 @@ The command line prints at most 2000 characters of each text, and ends a longer 
 ## Development
 
 ```sh
+npm ci # also builds dist/
 npm test # builds first
 npm run typecheck
 npm run lint

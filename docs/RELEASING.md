@@ -139,22 +139,45 @@ A dry run fails with `You cannot publish over the previously published versions`
 version in `package.json` is already on npm. So rehearse a later release after its version
 bump is on `master`. Between a release and the next bump, expect that failure.
 
+## Before tagging
+
+- [ ] The GitHub environment `npm` exists, with `catesandrew` as the required reviewer, and
+      with deployment rules for the tags `v*` and the branch `master` only.
+- [ ] The tag ruleset for `v*` is active.
+- [ ] The trusted publisher is configured on npmjs.com, with `npm` as the environment name.
+- [ ] A dry run on `master` passes, after the release pull request is merged:
+
+  ```sh
+  gh workflow run release.yml --repo catesandrew/recipe-parser --ref master -f dry_run=true
+  ```
+
+- [ ] The log of its Publish step does not say `requires you to be logged in`.
+- [ ] The date in `CHANGELOG.md` is the day of the tag, in UTC. If not, change it through a
+      pull request first. `release:check` accepts any date that is not in the future.
+- [ ] `npm run release:check -- v1.0.0` passes on an up-to-date `master`.
+
+Then tag the commit, as in step 3 below:
+
+```sh
+git tag -a v1.0.0 -m "v1.0.0"
+git push origin v1.0.0 # publishes the package
+```
+
 ## Release
 
 The commands use 1.0.0.
 
 1. On a branch, prepare the files:
    - `CHANGELOG.md`: replace `Unreleased` in `## [1.0.0] - Unreleased` with the date, as
-     `YYYY-MM-DD` in UTC. Check that the known issues are current.
-   - `README.md`: for 1.0.0, replace "The package is not on npm yet" and the clone
-     instructions under Install with `npm install recipe-parser`.
+     `YYYY-MM-DD` in UTC. Check that the known issues are current, and that the last lines
+     link the version to its tag.
    - `package.json`: for a later version, run
      `npm version <version> --no-git-tag-version`.
 
 2. Commit, check, and merge the branch through a pull request:
 
    ```sh
-   git add CHANGELOG.md README.md package.json package-lock.json
+   git add CHANGELOG.md package.json package-lock.json
    git commit -m "Release 1.0.0"
    npm run release:check
    ```
