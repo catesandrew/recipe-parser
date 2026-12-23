@@ -17,8 +17,34 @@ concurrency:
 permissions: {}
 
 jobs:
-  # Installs the dependencies and runs their code, so it gets no secret and no id-token.
-  build:
+  # Runs every gate, and with them most of the code of the dependencies. Nothing from this
+  # job is published.
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: npm ci
+      # Also checks that the tag is the version in package.json. A dry run skips this,
+      # so that it can run before the changelog has a date.
+      - if: ${{ !inputs.dry_run }}
+        run: npm run release:check
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run smoke:pack
+      - run: npm run check:package
+      - run: npm run check:goldens
+
+  # Makes the tarball. The only dependency code that it runs is the build itself.
+  pack:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -28,8 +54,10 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # The guard below needs the history of master.
+          # The guard below needs the history of master. Its fetch needs no credentials,
+          # because the repository is public.
           fetch-depth: 0
+          persist-credentials: false
       # A real publish comes only from a version tag whose commit is on master. A manual
       # run from a branch, or a tag on a side branch, stops here.
       - name: Guard a real publish
@@ -49,18 +77,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
-      - run: npm ci
-      # Also checks that the tag is the version in package.json. A dry run skips this,
-      # so that it can run before the changelog has a date.
-      - if: ${{ !inputs.dry_run }}
-        run: npm run release:check
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test
-      - run: npm run smoke:pack
-      - run: npm run check:package
-      - run: npm run check:goldens
+      - run: npm ci --ignore-scripts
+      - run: npm run build
       # Without scripts, so that it packs the dist/ that is already there.
       - name: Pack
         id: pack
@@ -85,10 +103,12 @@ jobs:
 
   # Can publish, so it runs no code of the repository or of its dependencies.
   publish:
-    needs: build
+    needs: [check, pack]
     runs-on: ubuntu-latest
+    # The trusted publisher on npm names this environment. Dry runs use it too: that is the
+    # only way to rehearse the login to npm.
+    environment: npm
     permissions:
-      contents: read
       # npm trusted publishing and provenance need it.
       id-token: write
     steps:
@@ -101,13 +121,13 @@ jobs:
           name: package
       - name: Verify the tarball
         env:
-          TARBALL: ${{ needs.build.outputs.tarball }}
-          SHA256: ${{ needs.build.outputs.sha256 }}
+          TARBALL: ${{ needs.pack.outputs.tarball }}
+          SHA256: ${{ needs.pack.outputs.sha256 }}
         run: echo "$SHA256  $TARBALL" | sha256sum --check --strict
       - name: Publish
         env:
           DRY_RUN: ${{ inputs.dry_run }}
-          TARBALL: ${{ needs.build.outputs.tarball }}
+          TARBALL: ${{ needs.pack.outputs.tarball }}
           # Only a fallback: npm tries trusted publishing first. The secret does not
           # need to exist when trusted publishing is configured.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
