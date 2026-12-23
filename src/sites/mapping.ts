@@ -125,22 +125,40 @@ const nextAmountRe =
 // What is before the first amount. `rewriteAmounts` reads an amount only at the start.
 const beforeAmountRe = /^(?:(?!hour|minute)[^\d¼-¾⅐-⅞])+/;
 
+// What joins the ends of a range, or alternatives, in different units: the ` to ` of `45
+// minutes to 1½ hours`. The ends of `30 to 45 minutes` have one unit, and `1 hour and 30
+// minutes` is a sum. The groups are the first unit, and `or`.
+const joinedTimeRe =
+  /(?<=(hour|minute)s?)(?:,? \(?(?:(?:up )?to|(or)) | ?[-–—] ?)(?:(?:about|approximately|around|nearly|roughly|up to) |~ ?)?(?=[\d¼-¾⅐-⅞](?:[\d¼-¾⅐-⅞ .,/–-]|and |or |to )*(?!\1)(?:hour|minute))/g;
+
+// One time and nothing else, after `rewriteAmounts`: '1 1/2 hours', '30 to 45 minutes' or
+// '1 hour 30 minutes'. It is not clear what '1–1/2 hours' or '1 hour 15' means.
+const part = String.raw`\d+ ?\/ ?\d+`;
+const mixedOrWhole = String.raw`(?:\d+ ${part}|\d+(?:\.\d+)?)`;
+const joiner = ' ?(?:-|–|to|or) ?';
+const timeAmount = `(?:(?:${part}${joiner})?${part}|(?:(?:${mixedOrWhole}|${part})${joiner})?${mixedOrWhole})`;
+const singleTimeRe = new RegExp(
+  `^${timeAmount} ?(?:hours?(?:,? (?:and )?${timeAmount} ?minutes?)?|minutes?)(?![a-z]|,? (?:and )?\\d)(?!.*(?:hour|minute))`,
+);
+
+// '1½ hours 5 minutes' --> ['1½ hours', '5 minutes']
+function splitAmounts(line: string): string[] {
+  return line
+    .split(nextAmountRe)
+    .map((amount) => amount.replace(beforeAmountRe, ''));
+}
+
 // '1 1/2 hours 5 minutes' --> 95, and NaN when it is not clear, as in '1.5/2 hours'
-function parseMinutes(text: string): number {
+function addMinutes(line: string): number {
   const units: [RegExp, RegExp, number][] = [
     [/hour/, hoursRe, 60],
     [/minute/, minutesRe, 1],
   ];
-  // Only the last line counts. Single spaces keep the patterns fast.
-  const line = (text.split(lineBreakRe).pop() ?? '').replace(/ +/g, ' ');
-  const amounts = line.replaceAll('⁄', '/').split(nextAmountRe);
+  const amounts = splitAmounts(line);
   let minutes = 0;
 
   for (const [unitRe, re, multiplier] of units) {
-    const amount = (amounts.find((item) => unitRe.test(item)) ?? '').replace(
-      beforeAmountRe,
-      '',
-    );
+    const amount = amounts.find((item) => unitRe.test(item)) ?? '';
     if (isUnclearAmount(amount) || hasJoinedUnclearAmount(amount)) return NaN;
     const [, whole, part] = rewriteAmounts(amount).match(re) || [];
     if (whole) {
@@ -152,6 +170,33 @@ function parseMinutes(text: string): number {
     }
   }
   return minutes;
+}
+
+// '45 minutes to 1½ hours' --> 90, the longest time. The result is NaN when it is not clear.
+function parseMinutes(text: string): number {
+  // Only the last line counts. Single spaces keep the patterns fast.
+  const line = (text.split(lineBreakRe).pop() ?? '')
+    .replace(/ +/g, ' ')
+    .replaceAll('⁄', '/');
+  const joiners = [...line.matchAll(joinedTimeRe)];
+  let longest = 0;
+  let start = 0;
+
+  if (!joiners.length) return addMinutes(line);
+  for (const [index, joined] of [undefined, ...joiners].entries()) {
+    const time = line.slice(start, joiners[index]?.index);
+    const minutes = addMinutes(time);
+    const isSingle = singleTimeRe.test(
+      splitAmounts(time).map(rewriteAmounts).join(' ').trimStart(),
+    );
+    // `1 hour - 30 minutes` can be a sum, or a range the wrong way around.
+    const isRange = joined && !joined[2];
+    if (!isSingle || (isRange && !(minutes > longest))) return NaN;
+    longest = Math.max(longest, minutes);
+    const next = joiners[index];
+    if (next) start = next.index + next[0].length;
+  }
+  return longest;
 }
 
 function mapTime(

@@ -47,11 +47,52 @@ describe('a time with a fraction or a thousands separator', function() {
       });
     });
 
+  // The longest time: the end of a range, or the longest alternative.
+  [
+    ['45 minutes to 1\u00bd hours', 90], ['30 minutes to 1\u00bd hours', 90], ['30 minutes \u2013 1\u00bd hours', 90],
+    ['30 minutes or 1\u00bd hours', 90], ['30 to 45 minutes or 1\u00bd hours', 90], ['30 minutes to 1-1/2 hours', 90],
+    ['45 minutes to 1 1/2 hours', 90], ['30 minutes to 1 hour', 60], ['30 minutes - 1 hour', 60],
+    ['30 minutes\u20141 hour', 60], ['45 minutes to 1 and 1/2 hours', 90], ['Prep: 30 minutes to about 1 hour', 60],
+    ['30 minutes (or 1 hour)', 60], ['1 hour or 30 minutes', 60], ['90 minutes or 1 hour', 90],
+    ['45 minutes to 1 hour 15 minutes', 75], ['1 hour 30 minutes to 2 hours', 120],
+    ['1 hour 30 minutes to 1 hour and 45 minutes', 105], ['30 minutes to 1 to 2 hours', 120],
+    ['30 minutes or 1 hour or 90 minutes', 90]
+  ].forEach(function([text, minutes]) {
+    it('should be ' + minutes + ' minutes at most in `' + text + '`', function() {
+      expect(minutesOf(text)).toStrictEqual([minutes]);
+    });
+  });
+
+  // A sum or a range the wrong way around, or more times than the two that are joined.
+  ['1 hour to 30 minutes', '1 hour - 30 minutes', '1 hour plus 30 minutes to 1 hour', '5 minutes plus 30 minutes to 1 hour',
+    'Prep 10 minutes, cook 30 minutes to 1 hour', '30 minutes to 1 hour (10 minutes active)',
+    '30 minutes to 1,5 hours', '30 minutes to 1\u20131/2 hours', '30 minutes or 1\u20131/2 hours',
+    '30 minutes to 1.5/2 hours', '30 minutes to 1/0 hours', '30 minutes to 1-hour', '30 minutes to 1 hour 15',
+    '10 minutes or 30 minutes or 1 hour'].forEach(function(text) {
+    it('should be left out when a range is not clear, as in `' + text + '`', function() {
+      expect(minutesOf(text)).toStrictEqual([]);
+    });
+  });
+
+  [
+    ['1 hour 30 minutes', 90], ['1 hour and 30 minutes', 90], ['1 hour, 30 minutes', 90], ['1 hour, and 30 minutes', 90],
+    ['30 minutes and 1 hour', 90], ['1 hour plus 30 minutes', 90], ['30 minutes plus 1 hour', 90],
+    ['1 to 2 hours 30 minutes', 150], ['1-2 hours', 120], ['30 to 45 minutes', 45], ['1 hour to 1 hour 30 minutes', 90],
+    ['prep 20 minutes - cook 1 hour', 80]
+  ].forEach(function([text, minutes]) {
+    it('should still be ' + minutes + ' minutes in `' + text + '`', function() {
+      expect(oldMinutesOf(text)).toStrictEqual([minutes]);
+      expect(minutesOf(text)).toStrictEqual([minutes]);
+    });
+  });
+
   it('should not change any other time', function() {
-    var words = ['1', '2', '45', '1/2', '15/2', '1 / 2', '1.5', '1.125', '1-2', '-', '\u2013', 'to', 'or', 'about', 'plus',
+    var words = ['1', '2', '45', '1/2', '15/2', '1 / 2', '1.5', '1.125', '1-2', '-', '\u2013', 'to', 'or', 'and', 'about', 'plus',
           'hour', 'hours', 'minute', 'minutes', 'Hours', ',', '(', ')', ':', 'Prep'],
         // These are new, or not clear.
-        changed = /\d ?- ?\d+ ?\/|\.\d+ ?\/|\/ ?\d+\./,
+        changed = /\d(?: ?- ?| and )\d+ ?\/|\.\d+ ?\/|\/ ?\d+\./,
+        // Two times in different units.
+        joined = /(hour|minute)s?(?:,? \(?(?:to|or) | ?[-\u2013] ?)(?:about )?\d(?:[\d ,./\u2013-]|and |to |or )*(?!\1)(?:hour|minute)/,
         seed = 7,
         random = function(max) {
           seed = (seed * 16807) % 2147483647;
@@ -62,7 +103,7 @@ describe('a time with a fraction or a thousands separator', function() {
     for (var i = 0; i < 100000; i++) {
       var text = Array.from({ length: 1 + random(8) }, function() { return words[random(words.length)]; })
         .join(random(4) ? ' ' : '');
-      if (changed.test(text)) continue;
+      if (changed.test(text) || joined.test(text)) continue;
       count++;
       if (minutesOf(text).join() !== oldMinutesOf(text).join()) {
         expect(minutesOf(text), text).toStrictEqual(oldMinutesOf(text));
@@ -72,7 +113,8 @@ describe('a time with a fraction or a thousands separator', function() {
   });
 
   it('should take less than 200 ms of CPU time', function() {
-    ['1 ', '1\u00bd ', 'a 1 ', 'x', '1 and ', '1,000 ', '(', ': ', '- ', '\u00bd', '1.5/2 ', ' to '].forEach(function(text) {
+    ['1 ', '1\u00bd ', 'a 1 ', 'x', '1 and ', '1,000 ', '(', ': ', '- ', '\u00bd', '1.5/2 ', ' to ', '1 hour to ', '1 minute to 1 hour or ',
+      '1 hour - 1 1 1 ', '1/2 to '].forEach(function(text) {
       ['', ' hours'].forEach(function(end) {
         var time = text.repeat(100000 / text.length) + end,
             limit = cpu.budget(200);

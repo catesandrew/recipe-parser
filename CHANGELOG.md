@@ -7,17 +7,21 @@ this project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- Times in a recipe are read like the amounts of ingredients. `1-1/2 hours` and `1 and 1/2
-hours` used to give 30 minutes, and `1½ hours` and `1,000 minutes` 0. A time that is not
+- Times in a recipe are read like the amounts of ingredients. `1-1/2 hours` used to give 30
+  minutes, like `1 and 1/2 hours`, and `1½ hours` and `1,000 minutes` gave 0. A time that is not
   clear, such as `1.125/2 hours`, is left out. It used to give 62.5 hours.
+- A time with `to`, `or` or a dash between minutes and hours is the longest of them. `30 minutes to
+1 hour` is 60 minutes. It used to be the sum, 90. A time is left out when that is not clear, as in
+  `1 hour - 30 minutes`. `1 hour 30 minutes` and `1 hour and 30 minutes` are still sums.
 - `2 hard boiled eggs` and `2 soft boiled eggs` keep their name. With the Serious Eats, Food
   Network and Cook's Illustrated rules, it used to become `hard` or `soft`.
 - With the Serious Eats rules, `flour for dredging` is `all-purpose flour` with the direction `for
 dredging`. It used to be an item of its own on a shopping list, and `recommend` did not match it with
   `all-purpose flour`.
 - `1½ 14-ounce cans tomatoes` is 1½ cans of 14 oz on a shopping list, with the name `tomatoes`.
-  So are other packages, and `½ 14-ounce can`. The amount used to be `uncertain`, and the name
-  `½ 14-ounce cans tomatoes`.
+  So are other packages, and `½ 14-ounce can`. This applies to a fraction in one character, such as
+  `½`. The amount used to be `uncertain`, and the name `½ 14-ounce cans tomatoes`, or `-ounce cans
+tomatoes` with the `generic` parser.
 - The `generic` parser gives both alternatives the name that they share: `light or dark brown sugar` is
   `light brown sugar` or `dark brown sugar`. It does so only after `light` and `dark`, `salted`
   and `unsalted`, or two of the colors red, green, yellow, white and black.
@@ -236,6 +240,8 @@ fixed in a change of its own.
   of `2 12 oz steaks`, which gets the quantity `2 to 12`, and of any other range of a
   volume or a mass whose end is at least 4 times its start, or that a counted unit follows,
   as in `2 6 oz fillets`.
+- `1 1/2 14-ounce cans tomatoes`, without the character `½`, still gets the quantity `1 1/2 to 14`, also
+  with the `generic` parser. Its amount is `uncertain`.
 - `4 6 oz steaks` gets the quantity `4 to 6`, exactly like `4-6 oz steaks`. Its normalized
   amount is therefore a range of 4 to 6 oz, and that of `2 3 lb chickens` 2 to 3 lb.
 - With the Serious Eats rules, `zest and juice of 1 orange` splits into `zest` and

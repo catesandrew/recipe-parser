@@ -76,6 +76,7 @@ describe('generic ingredient parser', function() {
       { quantity: '1/2', measurement: 'cup', description: 'of lemon and lime juice', direction: 'each' }],
     ['1/2 cup each red and green grapes',
       { quantity: '1/2', measurement: 'cup', description: 'red and green grapes', direction: 'each' }],
+    ['1 cup each half and half', { quantity: '1', measurement: 'cup', description: 'half and half', direction: 'each' }],
     ['1 cup each peeled and diced', { quantity: '1', measurement: 'cup', description: 'peeled and diced', direction: 'each' }],
     ['light or dark brown sugar', alternatives({}, 'light brown sugar', 'dark brown sugar')],
     ['1 cup packed light or dark brown sugar, sifted', alternatives(
