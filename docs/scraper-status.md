@@ -77,6 +77,77 @@ duration with one of them is left out, unless it is zero.
 `HowToSection`, instructions and images that are plain strings, and a yield that is a
 number or an array.
 
+## Sites that the generic scraper reads
+
+On 2026-12-22 the `generic` scraper was run on one saved page of each of these sites. The
+source of every page is the same: saved by the user from their browser. These sites have no
+scraper of their own. `scraperForUrl` returns `generic` for every host that it does not know.
+
+| Site                     | JSON-LD blocks                                                    | Recipe in  | `@type`                        | Steps                         | `recipeYield`       | `image`                  |
+| ------------------------ | ----------------------------------------------------------------- | ---------- | ------------------------------ | ----------------------------- | ------------------- | ------------------------ |
+| Allrecipes               | 1                                                                 | An array   | Array: `Recipe`, `NewsArticle` | `HowToStep`                   | Array: number, text | One `ImageObject`        |
+| BBC Good Food            | 4: `VideoObject`, `Recipe`, `BreadcrumbList`, a node with no type | The second | String                         | `HowToStep`                   | Number              | Array of 1 `ImageObject` |
+| Budget Bytes             | 1                                                                 | `@graph`   | String                         | `HowToStep` with a name       | Array: number, text | Array of 4 URLs          |
+| Epicurious               | 1                                                                 | The object | String                         | `HowToStep`                   | String              | Array of 3 URLs          |
+| King Arthur Baking       | 1                                                                 | `@graph`   | String                         | `HowToStep`, then `HowToTip`  | Array: number, text | One `ImageObject`        |
+| Minimalist Baker         | 1                                                                 | `@graph`   | String                         | `HowToStep` with a name       | Array: number, text | Array of 4 URLs          |
+| RecipeTin Eats           | 2: the `@graph`, `NewsArticle`                                    | The first  | String                         | `HowToStep` with a name       | Array: number       | Array of 4 URLs          |
+| Sally's Baking Addiction | 1                                                                 | `@graph`   | String                         | `HowToStep`, some with a name | Array: number, text | Array of 4 URLs          |
+
+The `@graph` of King Arthur Baking has only the recipe. The others also have an `Article`, a
+`WebPage`, an `ImageObject`, a `BreadcrumbList`, a `WebSite`, a `Person` and, except on
+RecipeTin Eats, an `Organization`. On Budget Bytes and RecipeTin Eats the author of the recipe
+is a reference to that `Person`. No page has a `HowToSection` or a `FAQPage`.
+
+Every page gives a title, a summary, a date, the ingredients, the directions, a yield, an
+image, an author and tags. The other fields:
+
+| Site                     | Directions     | Prep, cook, total | Category | Rating | Nutrition | Video |
+| ------------------------ | -------------- | ----------------- | -------- | ------ | --------- | ----- |
+| Allrecipes               | 13             | Yes               | Yes      | Yes    | Yes       | No    |
+| BBC Good Food            | 12             | Yes               | Yes      | Yes    | Yes       | No    |
+| Budget Bytes             | 13             | Yes               | Yes      | No     | Yes       | No    |
+| Epicurious               | 3              | No                | No       | Yes    | No        | No    |
+| King Arthur Baking       | 16, and 2 tips | Yes               | No       | Yes    | Yes       | No    |
+| Minimalist Baker         | 7              | Yes               | Yes      | Yes    | Yes       | No    |
+| RecipeTin Eats           | 8              | Yes               | Yes      | Yes    | Yes       | No    |
+| Sally's Baking Addiction | 8              | Yes               | Yes      | Yes    | No        | Yes   |
+
+"No" means that the JSON-LD of the recipe does not have the field. BBC Good Food has a
+video in a block of its own, which nothing links to the recipe. Its rating is in a block of
+its own too, but with the `@id` of the recipe, so the scraper adds it. The two tips of King
+Arthur Baking become notes.
+
+The ingredient lines, with the `generic` parser. "With an amount" means that
+`normalizeIngredient` gives a number:
+
+| Site                     | Lines | With a name | With an amount | Lines that parse poorly |
+| ------------------------ | ----: | ----------: | -------------: | ----------------------: |
+| Allrecipes               |    18 |          18 |       16 (89%) |                       2 |
+| BBC Good Food            |     4 |           4 |        3 (75%) |                       1 |
+| Budget Bytes             |    11 |          11 |      11 (100%) |                       0 |
+| Epicurious               |     7 |           7 |        4 (57%) |                       1 |
+| King Arthur Baking       |     9 |           9 |        8 (89%) |                       0 |
+| Minimalist Baker         |    11 |          11 |      11 (100%) |                       2 |
+| RecipeTin Eats           |     8 |           8 |        7 (88%) |                       0 |
+| Sally's Baking Addiction |    14 |          14 |      14 (100%) |                       2 |
+
+That is 74 of 82 lines, or 90%. The other 8 lines have no number on the page either. The
+last column was judged by hand. What is wrong in those 8 lines:
+
+- **Words that two alternatives share.** `light or dark muscovado` becomes `light` and `dark
+muscovado`. This is so on Allrecipes, BBC Good Food and Sally's Baking Addiction.
+- **A unit word without a number.** `Sprinkles` at the start of a line is read as a unit.
+- **Two ingredients with a comma between them.** In `Sea salt, cracked pepper` the pepper
+  becomes the direction.
+- **Alternatives in parentheses.** Of `(or sub rye or oat flour)` only the first one is kept,
+  with the word `sub`.
+- **A second pair of parentheses.** After `3 cups (410g) flour (sifted)` the second pair stays
+  in the description.
+
+An amount with two units, such as `300ml/½ pint milk`, is not read well either. The BBC Good
+Food page has one, but after the first amount.
+
 ## The limits on the markup
 
 `loadPage` in `src/sites/page.ts` gives the `se`, `fn` and `ci` extractors an empty
@@ -158,6 +229,11 @@ The tests in `test/scrapers.js` never contact a site. They run on two kinds of p
 - `<site>-json-ld.html` is reduced from the real page: the same nesting, classes and
   JSON-LD shape, with invented text. The JSON-LD has as many ingredients, steps and tags
   as the real page. The HTML lists are cut to one item.
+
+`test/fixtures/jsonld/site-*.html` are for the sites of the `generic` scraper. They have the
+JSON-LD shape and keys of the real pages, but fewer items, and all their text, amounts,
+addresses and dates are invented. `test/generic-scraper.js` compares the recipes with
+`test/golden/jsonld/`.
 
 ## Automated requests
 

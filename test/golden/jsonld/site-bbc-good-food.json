@@ -1,0 +1,157 @@
+[
+  {
+    "title": "Swede Mash",
+    "authors": [
+      "Ada Example"
+    ],
+    "datePublished": "2001-02-03T04:05:06+00:00",
+    "servings": "6",
+    "image": {
+      "src": "https://example.com/mash.jpg"
+    },
+    "summaries": [
+      "Invented mash."
+    ],
+    "ingredients": [
+      {
+        "quantity": "2",
+        "measurement": "kg",
+        "description": "swede"
+      },
+      {
+        "description": "Or",
+        "isDivider": true,
+        "ingredients": [
+          {
+            "quantity": "50",
+            "measurement": "g",
+            "description": "butter",
+            "direction": "or 40 ml/1 1/2fl oz rapeseed oil, for the pan"
+          },
+          {
+            "quantity": "50",
+            "measurement": "g",
+            "description": "lard",
+            "direction": "or 40 ml/1 1/2fl oz rapeseed oil, for the pan"
+          }
+        ]
+      },
+      {
+        "quantity": "3 (250 g)",
+        "measurement": "tins",
+        "description": "white beans",
+        "direction": "drained"
+      },
+      {
+        "description": "black pepper to serve"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "2kg swede": {
+          "quantity": "2",
+          "measurement": "kg",
+          "description": "swede"
+        }
+      },
+      {
+        "50g butter or lard (for the pan), or 40ml/1½fl oz rapeseed oil": {
+          "description": "Or",
+          "isDivider": true,
+          "ingredients": [
+            {
+              "quantity": "50",
+              "measurement": "g",
+              "description": "butter",
+              "direction": "or 40 ml/1 1/2fl oz rapeseed oil, for the pan"
+            },
+            {
+              "quantity": "50",
+              "measurement": "g",
+              "description": "lard",
+              "direction": "or 40 ml/1 1/2fl oz rapeseed oil, for the pan"
+            }
+          ]
+        }
+      },
+      {
+        "3 x 250g tins white beans, drained": {
+          "quantity": "3 (250 g)",
+          "measurement": "tins",
+          "description": "white beans",
+          "direction": "drained"
+        }
+      },
+      {
+        "black pepper to serve": {
+          "description": "black pepper to serve"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": 3,
+        "name": "Baked Goods"
+      },
+      {
+        "id": 181,
+        "name": "Meats"
+      },
+      {
+        "id": 44,
+        "name": "Desserts"
+      }
+    ],
+    "procedures": [
+      {
+        "text": "Boil the swede."
+      },
+      {
+        "text": "Mash it with the butter."
+      }
+    ],
+    "notes": [],
+    "times": [
+      {
+        "kind": 9,
+        "hours": 0,
+        "minutes": 15
+      },
+      {
+        "kind": 30,
+        "hours": 0,
+        "minutes": 50
+      }
+    ],
+    "cookTime": "PT35M",
+    "totalTime": "PT50M",
+    "tags": [
+      "Swede",
+      "Mash",
+      "Side",
+      "Side dish",
+      "British"
+    ],
+    "nutrition": {
+      "calories": "99 calories",
+      "fatContent": "2 grams fat"
+    },
+    "rating": {
+      "value": 3,
+      "count": 8
+    },
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/site-bbc-good-food",
+      "path": "/recipes/site-bbc-good-food?ref=1",
+      "href": "https://example.com/recipes/site-bbc-good-food?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/site-bbc-good-food'>2001-02-03T04:05:06+00:00</a></li></ul>"
+  }
+]

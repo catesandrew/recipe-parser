@@ -89,7 +89,11 @@ this project follows [Semantic Versioning](https://semver.org/).
   that could not be compared. Each option can be `undefined`.
 - The site id `generic`, for `getParser`, `getScraper` and `--parser`. Its scraper reads
   the schema.org `Recipe` of any page, from JSON-LD or else from microdata. Its parser
-  does not throw.
+  does not throw. It was checked on one saved page each of eight sites, which
+  docs/scraper-status.md lists. It adds a rating that is in another block with the `@id` of
+  the recipe, and makes `notes` of the tips between the steps. The parser reads doubled and
+  nested parentheses, `2 x 400g tins`, `and/or`, `1 tsp each salt and pepper` and
+  `5 drops of food coloring`.
 - `scraperForUrl(url)` and `siteForUrl(url)`. They choose `generic` for a site without a
   scraper of its own. Simple Green Smoothies and Cook's Country are not aliases of
   `generic`, because there was no saved page to check. America's Test Kitchen and Cook's

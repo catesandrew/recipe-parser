@@ -380,15 +380,19 @@ console.log(recipe.title, recipe.totalTime, recipe.ingredients);
 
 The list of recipes is empty if the page has none. If it has several, you get the first
 of the most complete ones. `authors`, `cookTime`, `videoUrl`, `nutrition` and `rating`
-are set too, if the page has them.
+are set too, if the page has them. Tips between the steps (`HowToTip`) become `notes`.
 
 The scraper limits what it reads from a page, and leaves out the rest. For example, it
 skips a JSON-LD block of more than 1,000,000 characters, and reads at most 300
 ingredients. `src/sites/jsonld/limits.ts` lists every limit.
 
-It was written from the schema.org specification. The tests use hand-made pages, and it
-was also run on the two saved pages that [the table below](#scrapers-are-experimental) is
-about. Check that a site allows you to scrape it.
+Every host without a scraper of its own goes through the `generic` scraper. It was checked on
+one page each of these sites, saved from a browser on 2026-12-22: Allrecipes, BBC Good Food,
+Budget Bytes, Epicurious, King Arthur Baking, Minimalist Baker, RecipeTin Eats and Sally's
+Baking Addiction. One page does not show that every page of a site works.
+[docs/scraper-status.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/scraper-status.md#sites-that-the-generic-scraper-reads)
+says what it found on each. The tests use pages with invented text. Check that a site allows
+you to scrape it.
 
 Simple Green Smoothies has no scraper of its own, and `cc` for Cook's Country is still
 the scraper for the HTML of 2014. Neither is an alias of `generic`, because there was no

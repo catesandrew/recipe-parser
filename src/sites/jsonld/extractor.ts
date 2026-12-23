@@ -56,6 +56,7 @@ export interface Step {
   header?: string;
   text: string;
   image?: string;
+  isTip?: true; // Advice, such as how to store the food. It is not a step.
 }
 
 // The URLs can be relative to the page.
@@ -139,6 +140,21 @@ function readBlocks(html: string): unknown[] {
   return blocks;
 }
 
+// A page can say more about a recipe in a node with the same `@id` and no type, such as
+// its rating. Each one is added to one recipe only, so the time stays linear.
+function addParts(
+  recipes: readonly JsonObject[],
+  parts: Map<string, JsonObject>,
+): JsonObject[] {
+  return recipes.map((recipe) => {
+    const id = recipe['@id'];
+    const part = typeof id === 'string' ? parts.get(id) : undefined;
+    if (typeof id !== 'string' || !part) return recipe;
+    parts.delete(id);
+    return { ...part, ...recipe };
+  });
+}
+
 // Search level by level, so that a recipe comes before the ones inside it. The
 // recipe can be anywhere: in a list, in `@graph`, under `mainEntity`, ...
 function findRecipes(blocks: unknown[]): {
@@ -147,6 +163,11 @@ function findRecipes(blocks: unknown[]): {
 } {
   const recipes: JsonObject[] = [];
   const index = new Map<string, JsonObject>();
+  const parts = new Map<string, JsonObject>();
+  const finish = () => ({
+    recipes: addParts(recipes, parts),
+    resolve: createResolve(index),
+  });
   let level = blocks;
   let count = 0;
 
@@ -154,8 +175,7 @@ function findRecipes(blocks: unknown[]): {
     const next: unknown[] = [];
     for (const value of level) {
       if (typeof value !== 'object' || value === null) continue;
-      if (++count > MAX_NODES)
-        return { recipes, resolve: createResolve(index) };
+      if (++count > MAX_NODES) return finish();
 
       if (isObject(value)) {
         const id = value['@id'];
@@ -164,12 +184,15 @@ function findRecipes(blocks: unknown[]): {
         if (typeof id === 'string' && !isReference && !index.has(id)) {
           index.set(id, value);
         }
+        if (typeof id === 'string' && !isReference && !value['@type']) {
+          if (!parts.has(id)) parts.set(id, value);
+        }
       }
       next.push(...Object.values(value).slice(0, MAX_ARRAY_LENGTH));
     }
     level = next;
   }
-  return { recipes, resolve: createResolve(index) };
+  return finish();
 }
 
 // This does not follow the references inside the result, so a cycle does no harm.
@@ -237,10 +260,12 @@ function readStepNode(
 
   if (inner.length && !hasType(node, 'HowToStep')) {
     // The heading of a section goes on its first step.
-    const [first, ...rest] = inner;
+    const first = inner.find((step) => !step.isTip) ?? inner[0];
     const section = hasType(node, 'ItemList') ? undefined : name;
     const header = compact([section, first.header]).join(': ');
-    return header ? [{ ...first, header }, ...rest] : inner;
+    return header
+      ? inner.map((step) => (step === first ? { ...step, header } : step))
+      : inner;
   }
 
   // A step can hold its text in HowToDirection and HowToTip items.
@@ -254,10 +279,11 @@ function readStepNode(
   // Many sites repeat the start of the text, or a number, as the name.
   const start = name?.replace(/(?:\.{3}|…)$/, '').trim();
   if (start && !text.startsWith(start) && !/^step ?\d*$/i.test(start)) {
-    step.header = name;
+    step.header = name?.replace(/ ?:$/, '');
   }
   const image = firstUrl(resolve(node.image), imageKeys);
   if (image) step.image = image;
+  if (hasType(node, 'HowToTip')) step.isTip = true;
   return [step];
 }
 

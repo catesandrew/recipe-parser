@@ -1,0 +1,118 @@
+[
+  {
+    "title": "Charred Leeks",
+    "authors": [
+      "Ada Example"
+    ],
+    "datePublished": "2001-02-03T04:05:06.000-05:00",
+    "servings": "3 servings",
+    "image": {
+      "src": "https://example.com/x.jpg"
+    },
+    "summaries": [
+      "Invented leeks on a grill."
+    ],
+    "ingredients": [
+      {
+        "quantity": "5",
+        "description": "leeks"
+      },
+      {
+        "measurement": "Large handful",
+        "description": "basil"
+      },
+      {
+        "description": "Sea salt",
+        "direction": "cracked pepper"
+      },
+      {
+        "quantity": "4",
+        "measurement": "tablespoons",
+        "description": "walnut oil",
+        "direction": "warmed"
+      }
+    ],
+    "saveIngredients": [
+      {
+        "5 leeks": {
+          "quantity": "5",
+          "description": "leeks"
+        }
+      },
+      {
+        "Large handful of basil": {
+          "measurement": "Large handful",
+          "description": "basil"
+        }
+      },
+      {
+        "Sea salt, cracked pepper": {
+          "description": "Sea salt",
+          "direction": "cracked pepper"
+        }
+      },
+      {
+        "4 tablespoons walnut oil, warmed": {
+          "quantity": "4",
+          "measurement": "tablespoons",
+          "description": "walnut oil",
+          "direction": "warmed"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": 181,
+        "name": "Meats"
+      },
+      {
+        "id": 71,
+        "name": "Vegetable"
+      },
+      {
+        "id": 21,
+        "name": "Side Dishes"
+      },
+      {
+        "id": 58,
+        "name": "Fish"
+      },
+      {
+        "id": 62,
+        "name": "Seafood"
+      }
+    ],
+    "procedures": [
+      {
+        "text": "Char the leeks."
+      },
+      {
+        "text": "Dress them."
+      }
+    ],
+    "notes": [],
+    "times": [],
+    "tags": [
+      "leek",
+      "side",
+      "grill"
+    ],
+    "rating": {
+      "value": 2.5,
+      "count": 6
+    },
+    "parsedUrl": {
+      "protocol": "https:",
+      "slashes": true,
+      "auth": null,
+      "host": "example.com",
+      "port": null,
+      "hostname": "example.com",
+      "hash": null,
+      "pathname": "/recipes/site-epicurious",
+      "path": "/recipes/site-epicurious?ref=1",
+      "href": "https://example.com/recipes/site-epicurious?ref=1"
+    },
+    "publicationPage": "<ul><li><a href='https://example.com/recipes/site-epicurious'>2001-02-03T04:05:06.000-05:00</a></li></ul>"
+  }
+]

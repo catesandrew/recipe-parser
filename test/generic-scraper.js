@@ -35,8 +35,8 @@ describe('generic scraper', function() {
     });
   });
 
-  it('should have a golden for each of at least 12 fixtures', function() {
-    expect(goldens.names.length).toBeGreaterThanOrEqual(12);
+  it('should have a golden for each of at least 23 fixtures', function() {
+    expect(goldens.names.length).toBeGreaterThanOrEqual(23);
   });
 
   it('should return no recipe for a page without one', async function() {
@@ -65,6 +65,33 @@ describe('generic scraper', function() {
     expect(recipe.categories).toStrictEqual([{ id: 22, name: 'Soups' }]);
     expect(recipe.course).toStrictEqual({ id: 2, name: 'Main' });
     expect(recipe.tags).toStrictEqual(['Soup', 'thai', 'Main Course', 'Brand New']);
+  });
+
+  it('should make notes of the tips between the steps', async function() {
+    var recipe = (await scrape({
+      name: 'Test',
+      recipeInstructions: [
+        { '@type': 'HowToSection', name: 'Dough', itemListElement: [
+          { '@type': 'HowToTip', text: 'Chill the bowl.' },
+          { '@type': 'HowToStep', text: 'Mix.' }
+        ] },
+        { '@type': 'HowToStep', text: 'Bake.' },
+        { '@type': 'HowToTip', text: 'Freezes well.' }
+      ]
+    }))[0];
+
+    expect(recipe.procedures.map(function(step) { return [step.header, step.text]; }))
+      .toStrictEqual([['Dough', 'Mix.'], [undefined, 'Bake.']]);
+    expect(recipe.notes).toStrictEqual([{ text: 'Chill the bowl.' }, { text: 'Freezes well.' }]);
+  });
+
+  it('should cut the colon at the end of the name of a step', async function() {
+    var recipe = (await scrape({
+      name: 'Test',
+      recipeInstructions: [{ '@type': 'HowToStep', name: 'Part 2: Shape the buns: ', text: 'Roll.' }]
+    }))[0];
+
+    expect(recipe.procedures[0].header).toBe('Part 2: Shape the buns');
   });
 
   ['main-dish', 'Main_Dish', 'MAIN DISH', 'main - dish', ' main-course '].forEach(function(category) {

@@ -193,6 +193,20 @@ describe('schema.org extractor', function() {
     });
   });
 
+  it('should add what another block says about the same recipe', function() {
+    var rating = { '@id': '#soup', name: 'Other', aggregateRating: { ratingValue: 4.5, reviewCount: 12 } },
+        soup = { '@type': 'Recipe', '@id': '#soup', name: 'Soup' },
+        read = function() { return extract(Array.from(arguments, function(node) { return block(JSON.stringify(node)); }).join('')); };
+
+    [read(soup, rating), read(rating, soup)].forEach(function(page) {
+      expect(page.title).toBe('Soup');
+      expect(page.rating).toStrictEqual({ value: 4.5, count: 12 });
+    });
+    expect(read(soup, Object.assign({}, rating, { '@id': '#pie' })).rating).toBe(undefined);
+    // A node with a type of its own is something else.
+    expect(read(soup, Object.assign({ '@type': 'Product' }, rating)).rating).toBe(undefined);
+  });
+
   it('should leave out numbers that are not finite', function() {
     ['1e999', '-1e999', '[1e999]', '{"value":1e999}'].forEach(function(number) {
       var page = extract(block('{"@type":"Recipe","name":"Test","recipeYield":' + number + ',"keywords":[' + number + '],' +
