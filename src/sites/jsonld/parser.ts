@@ -2,6 +2,7 @@ import type { ParsedIngredient } from '../../model/ingredient';
 import type {
   Adjustable,
   Adjusted,
+  Measurement,
   SplitDescriptions,
   StrippedParentheses,
 } from '../../model/pieces';
@@ -43,12 +44,37 @@ const abbreviations = [
 
 const attachedUnitRe = /(\d)(tbsps?|tsps?|oz|lbs?|kg|mg|ml|cl|dl|g|l)\b/gi;
 
-// Give the amounts the form that the quantity pattern reads.
+// '2 x 400 g tins'
+const multipackRe =
+  /^(\d+) ?[x×] ?(\d+(?:\.\d+)?) (g|kg|ml|cl|l|oz) (?=(?:tin|can|jar|pack|packet|bag|bottle|carton|pouch)(?:e?s)?\b)/i;
+
+// 'nuts ((such as almonds))' --> 'nuts (such as almonds)'. The patterns of the base parser
+// end at the first `)`. Text without a pair for each parenthesis stays as it is.
+function flattenParentheses(text: string): string {
+  let depth = 0;
+  let result = '';
+  for (const char of text) {
+    if (char === '(' && ++depth > 1) continue;
+    if (char === ')' && --depth !== 0) {
+      if (depth < 0) return text;
+      continue;
+    }
+    result += char;
+  }
+  return depth === 0 ? result : text;
+}
+
+// Give the amounts and notes the form that the patterns read.
 function normalize(text: string): string {
   const spaced = text
     .slice(0, MAX_INGREDIENT_LENGTH)
     .replace(attachedUnitRe, '$1 $2'); // '200g' --> '200 g'
-  return decodeFractions(spaced).replace(/\s+/g, ' ').trim();
+  return flattenParentheses(decodeFractions(spaced))
+    .replace(/\s+/g, ' ')
+    .replace(/\( ?, ?/g, '(') // 'thyme (, or oregano)'
+    .replace(/\band\/or\b/gi, 'or')
+    .trim()
+    .replace(multipackRe, '$1 ($2 $3) ');
 }
 
 // The parser for a site without rules of its own. Unlike the others, it does not
@@ -57,6 +83,7 @@ class GenericParser extends BaseRecipeParser {
   protected override _words = [
     'chopped',
     'cracked',
+    'each', // '1 tsp each salt and pepper'
     'finely',
     'fresh',
     'freshly',
@@ -70,6 +97,14 @@ class GenericParser extends BaseRecipeParser {
   ];
   protected override _measurements = [...measurements, ...abbreviations];
   protected override _quantityRe = quantityRe;
+
+  // '5 drops of food coloring'
+  override getMeasurement(text: string): Measurement {
+    const measurement = super.getMeasurement(text);
+    return measurement.matched
+      ? { ...measurement, pruned: measurement.pruned.replace(/^of /i, '') }
+      : measurement;
+  }
 
   protected override stripParentheses(
     parentheses: string,
