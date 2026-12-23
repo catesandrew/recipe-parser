@@ -627,6 +627,16 @@ describe('a line of 100,000 characters', { timeout: 120000 }, function() {
     }],
     ['many `and`', 'a and '.repeat(size / 6) + 'a', hasItems(Math.floor(size / 6) + 1)],
     ['many `1 and`', '1 and '.repeat(size / 6) + '1', hasItems(Math.floor(size / 6) + 1)],
+    ['many `and 1/2 or 1`', '1' + ' and 1/2 or 1'.repeat(size / 13), function(result) {
+      expect(result).toStrictEqual([
+        { quantity: '1 1/2', description: 'or 1' },
+        { quantity: '1/2', description: 'or 1' + ' and 1/2 or 1'.repeat(Math.floor(size / 13) - 2) }
+      ]);
+    }],
+    ['many `and 1/2`', '1' + ' and 1/2'.repeat(size / 8), function(result) {
+      expect(result).toStrictEqual([{ quantity: '1 1/2' }].concat(
+        Array.from({ length: size / 8 - 1 }, function() { return { quantity: '1/2' }; })));
+    }],
     ['many `and` with a long direction', 'a and '.repeat(size / 12) + 'a, ' + fill('b ', size / 2),
       hasItems(Math.floor(size / 12) + 1)],
     ['many `or` with a long direction', 'a or '.repeat(size / 10) + 'a, ' + fill('b ', size / 2),

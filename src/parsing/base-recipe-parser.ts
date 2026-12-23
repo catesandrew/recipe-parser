@@ -129,17 +129,20 @@ abstract class BaseRecipeParser implements IngredientParser {
   }
 
   splitAnd(text: string): string[] {
-    const items: string[] = [];
-    for (const item of this.splitOnRegex(andSplitterRe, text)) {
-      const last = items.at(-1);
+    // The parts of each item, which are joined only once, so that many parts take linear
+    // time.
+    const items: string[][] = [];
+    let previous: string | undefined;
+    for (const part of this.splitOnRegex(andSplitterRe, text)) {
       // 'sugar and 1 and 1/2 cups milk' are two items.
-      if (last !== undefined && isInMixedNumber(last, item)) {
-        items[items.length - 1] = `${last} and ${item}`;
+      if (previous !== undefined && isInMixedNumber(previous, part)) {
+        items.at(-1)?.push(part);
       } else {
-        items.push(item);
+        items.push([part]);
       }
+      previous = part;
     }
-    return items;
+    return items.map((parts) => parts.join(' and '));
   }
 
   splitOr(text: string): string[] {
