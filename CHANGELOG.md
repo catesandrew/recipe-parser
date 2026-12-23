@@ -7,12 +7,10 @@ this project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- Times in a recipe are read like the amounts of ingredients. `1-1/2 hours` used to give 30
-  minutes, like `1 and 1/2 hours`, and `1½ hours` and `1,000 minutes` gave 0. A time that is not
-  clear, such as `1.125/2 hours`, is left out. It used to give 62.5 hours.
-- A time with `to`, `or` or a dash between minutes and hours is the longest of them. `30 minutes to
-1 hour` is 60 minutes. It used to be the sum, 90. A time is left out when that is not clear, as in
-  `1 hour - 30 minutes`. `1 hour 30 minutes` and `1 hour and 30 minutes` are still sums.
+- A time in a recipe is read like the amounts of ingredients when the text is only that time, with or
+  without a label. `1-1/2 hours` used to give 30 minutes, like `1 and 1/2 hours`, and `1½ hours` and
+  `1,000 minutes` gave 0. A time that is not clear, such as `1.125/2 hours`, is left out. It used to
+  give 62.5 hours. A text with more than one time or number is read as before.
 - `2 hard boiled eggs` and `2 soft boiled eggs` keep their name. With the Serious Eats, Food
   Network and Cook's Illustrated rules, it used to become `hard` or `soft`.
 - With the Serious Eats rules, `flour for dredging` is `all-purpose flour` with the direction `for
@@ -229,6 +227,11 @@ fixed in a change of its own.
 - The Serious Eats and Food Network scrapers were checked on one page each. The Cook's
   Illustrated scraper is unverified, because the site is paywalled. See
   [docs/scraper-status.md](https://github.com/catesandrew/recipe-parser/blob/master/docs/scraper-status.md).
+- A text with more than one time gives the sum of the first hours and the first minutes, also when it is
+  a range or says one time twice. `45 minutes to 1 1/2 hours` is 135 minutes, and `30 minutes to 1
+hour`, `between 30 minutes and 1 hour` and `30 minutes/1 hour` are 90. So is `1 hour to 2 hours 30
+minutes`, and `20 minutes active, 1 hour total` is 80. In such a text, and in `1 to 1½ hours`, the new amounts of 1.0.1 are not
+  read: `45 minutes to 1½ hours` is 45 minutes, and `30 minutes to 1-1/2 hours` is 60.
 - With the `generic` parser, `1/2 cup each of lemon and lime juice` stays one ingredient, because
   the names can share a word. So does any `each` with a name of more than one word, or with
   more than two names. Other alternatives that share a word, such as `sweet or smoked paprika`, become `sweet`
