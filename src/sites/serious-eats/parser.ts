@@ -185,7 +185,7 @@ const descriptionReplacements: readonly ReplacementRule[] = [
   },
   {
     // Not 'flour tortillas', where it says what kind of tortillas.
-    re: /^flour(?=$|[,.;:*()]|\s+(?:[a-z]+ed$|(?:about|as|at|for|from|if|in|plus|to|with)\b))/,
+    re: /^flour(?=$|[,.;:*()]|\s+(?:[a-z]+ed(?:\s+(?:once|twice))?$|(?:about|as|at|for|from|if|in|plus|such\s+as|to|with)\b|[-–]\s))/,
     replacement: 'all-purpose flour',
   },
 ];
