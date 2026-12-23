@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project follows [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-22
 
 ### Changed
 
@@ -214,4 +214,4 @@ fixed in a change of its own.
 `npm audit` reports advisories for parse5 and css-what, which cheerio 1.x depends on.
 There is no fix that is not a breaking change: npm only offers cheerio 0.22.
 
-[1.0.0]: https://github.com/catesandrew/recipe-parser
+[1.0.0]: https://github.com/catesandrew/recipe-parser/releases/tag/v1.0.0
