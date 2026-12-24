@@ -1,6 +1,6 @@
 {
   "name": "recipe-parser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Parse the ingredient lines of cooking websites into structured data",
   "keywords": [
     "recipe",
